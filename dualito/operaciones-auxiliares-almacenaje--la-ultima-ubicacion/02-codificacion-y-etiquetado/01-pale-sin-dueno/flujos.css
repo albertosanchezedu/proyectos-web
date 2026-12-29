@@ -176,7 +176,6 @@
 .mv.osc:has(.fCl,.fSol) .hora{color:#15131c!important}.mv.osc:has(.fCl,.fSol) .bat i{background:#15131c!important}.mv.osc:has(.fCl,.fSol) .bat b{border-color:#15131c99!important;background:linear-gradient(90deg,#15131c 75%,transparent 75%) content-box!important}
 /* tutorial: hueco fijo entre la cara de Dualito y el texto */
 .mv .foco .fb{padding-inline:calc(16*var(--u))!important;box-sizing:border-box}
-.and .foco .fb{right:calc(88*var(--u))!important;left:calc(10*var(--u))!important}
 /* más contraste en «Menos mal que…» */
 .cmp.ko .franja small{color:#fff!important;font-weight:600!important}.cmp.ko:not(.fr1):not(.fr2) .franja{background:linear-gradient(90deg,transparent,#a8480af5 18% 82%,transparent)!important}
 .mv .ayu.ab::after{content:"";position:absolute;inset:calc(-9*var(--u))}
@@ -210,10 +209,6 @@
 .mv .fBri{inset:0;box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 calc(6*var(--u)) calc(26*var(--u)) #ef7d22b3}
 .fAqui{position:absolute;z-index:42;pointer-events:none;display:flex;align-items:center;gap:calc(12*var(--u));height:calc(48*var(--u));padding:0 calc(20*var(--u)) 0 calc(12*var(--u));border-radius:99px;font:700 calc(17*var(--u))/1 Int;color:#15131c;background:linear-gradient(150deg,#fffffff2,#ffffffd1);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff99,0 calc(16*var(--u)) calc(34*var(--u)) calc(-14*var(--u)) #000b;white-space:nowrap}
 .pc .fAqui{font-size:calc(20*var(--u));height:calc(56*var(--u))}
-.fAqui .ar{position:relative;flex:none;width:calc(26*var(--u));height:calc(26*var(--u))}
-.fAqui .ar::before{content:"";position:absolute;inset:28%;border-radius:50%;background:#ef7d22}
-.fAqui .ar::after{content:"";position:absolute;inset:0;border-radius:50%;border:calc(2.5*var(--u)) solid #ef7d22;animation:fAr 1.7s ease-out infinite}
-@keyframes fAr{from{transform:scale(.4);opacity:1}to{transform:scale(1.15);opacity:0}}
 .fAqui.sube{left:calc(28*var(--u));top:calc(106*var(--u))}.mv .fAqui.sube{left:50%;translate:-50% 0;top:calc(var(--st) + 88*var(--u))}
 .fAqui.fuera{left:62%;translate:-50% 0;top:36%}.mv .fAqui.fuera{left:50%;top:auto;bottom:33%}
 .s:not(.cuOn)>.fAqui.fuera{display:none}
@@ -224,15 +219,7 @@
 .fQuieta .fVis,.fQuieta .fVis *{animation-play-state:running!important}
 /* portada con partida guardada */
 .fCero{all:unset;cursor:pointer;display:inline-block;margin-top:calc(14*var(--u));padding:calc(12*var(--u)) calc(18*var(--u));font:600 calc(17*var(--u))/1 Int;color:#ffffffd9;border-radius:99px}
-.fCero:hover{background:#ffffff1f}.fCero:focus-visible{outline:calc(3*var(--u)) solid #fff}
-/* créditos */
-.fCre{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:calc(22*var(--u));background:#0b0f1ab3}
-.fCreC{box-sizing:border-box;width:min(100%,calc(420*var(--u)));padding:calc(26*var(--u));border-radius:calc(28*var(--u));background:#fbfaf6;color:#15131c;text-align:left;box-shadow:0 calc(30*var(--u)) calc(70*var(--u)) calc(-24*var(--u)) #000}
-.fCreC small{display:block;font:600 calc(14*var(--u))/1.2 Int;color:#c4580a}.fCreC>b{display:block;margin-top:calc(6*var(--u));font:800 calc(25*var(--u))/1.15 Bri;letter-spacing:-.02em;text-wrap:balance}
-.fCreC p{margin:calc(12*var(--u)) 0 calc(20*var(--u));font:500 calc(17*var(--u))/1.45 Int}
-.fCreC>div{display:flex;flex-wrap:wrap;gap:calc(10*var(--u));align-items:center}
-.duo .fCreC .fRei{min-height:calc(50*var(--u));font-size:calc(17*var(--u));padding:0 calc(22*var(--u))!important}
-.fCrX{all:unset;cursor:pointer;min-height:calc(50*var(--u));padding:0 calc(18*var(--u));display:inline-flex;align-items:center;font:700 calc(17*var(--u))/1 Int;color:#15131c}
+@media(hover:hover) and (pointer:fine){.fCero:hover{background:#ffffff1f}}.fCero:focus-visible{outline:calc(3*var(--u)) solid #fff}
 /* ratón y panel táctil, los dos gestos a la vez */
 .foco .gesto .tpad{display:none}
 .pc .foco .gesto.g1 .raton{left:34%}.pc .foco .gesto.g1 .tpad{display:block;position:absolute;left:68%;top:50%;translate:-50% -50%;width:calc(104*var(--u));height:calc(76*var(--u));border-radius:calc(14*var(--u));background:#ffffffeb;box-shadow:0 6px 16px #0006}
@@ -268,8 +255,6 @@
 .mv .fTres{height:calc(230*var(--u))}
 /* copiar el código */
 .duo .fCopN{display:inline-flex!important;align-items:center;justify-content:center;gap:calc(10*var(--u))}.fCopN .iCop{width:1.25em;height:1.25em;flex:none}
-/* Dualito en la comprobación en móvil: baja poco a poco del segundo al cuarto plano, hasta que la franja le tapa los pies. No cambia de tamaño */
-.mv .cmp .st.s2[src*="/dc"]{margin-top:0;transform:translateY(0);top:28%!important}.mv .cmp .st.s3[src*="/dc"]{top:40%!important}.mv .cmp .st.s4[src*="/dc"]{top:43%!important}
 /* códigos: alto fijo para que las tres muestras y el botón entren a la vista */
 .fHoja .lab svg{height:calc(74*var(--u))}.fHoja .fRef .lab svg{height:calc(64*var(--u))}.fHoja .cajas3 .lab svg{height:calc(70*var(--u))}.fHoja .fLarga .lab svg{height:calc(46*var(--u))}
 .mv .fHoja .lab svg{height:calc(58*var(--u))}.mv .fHoja .fRef .lab svg{height:calc(48*var(--u))}.mv .fHoja .cajas3 .lab svg{height:calc(44*var(--u))}.mv .fHoja .fLarga .lab svg{height:calc(26*var(--u))}
@@ -305,6 +290,143 @@ body.fUna header,body.fUna main>:not(.zona-v):not(#fMapa){display:none!important
 .fUna .fpI{order:-1;flex:1 0 100%}
 .cuB [hidden]{display:none!important}
 .s .pie{pointer-events:none}.s>.ayu.ab{z-index:7;cursor:pointer}
-.duo .fCero{color:#1d4e89}.duo .fCero:hover{background:#1d4e8914}
+.duo .fCero{color:#1d4e89}@media(hover:hover) and (pointer:fine){.duo .fCero:hover{background:#1d4e8914}}
 .mv .fPan>.fSalta{top:calc(9*var(--u));min-height:calc(28*var(--u));font-size:calc(13*var(--u))}.mv .fPan>.fSalta::before{inset:calc(-9*var(--u))}
 .mv .fHoja .fLarga .cab2{padding-left:calc(13*var(--u))!important}
+
+/* ================= 29 de diciembre, tarde: segunda vuelta de Alberto ================= */
+/* ---- juego normal: una pantalla que llena el aparato. El panel de tres pantallas usa ?panel ---- */
+body.fJuego{position:fixed;inset:0;margin:0;background:#0b0f1a;overflow:hidden;overscroll-behavior:none}
+.fJuego .cab,.fJuego .nav,.fJuego .notas,.fJuego #fPaso,.fJuego #fDev,.fJuego #fMapa,.fJuego .cap,.fJuego .hw{display:none!important}
+.fJuego main,.fJuego .zona-v,.fJuego .duo,.fJuego .duo>div:not([hidden]){display:contents}
+.fJuego .duo>div[hidden]{display:none}
+.fJuego .duo .pc,.fJuego .duo .mv{position:fixed;inset:0;margin:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;touch-action:none}
+.fJuego .duo .pc{width:min(100vw,200vh);width:min(100vw,200dvh);height:min(100vh,66.7vw);height:min(100dvh,66.7vw)}
+.fJuego .duo .mv{width:min(100vw,66vh);width:min(100vw,66dvh);height:100vh;height:100dvh}
+.fJuego .pc .s{--u:min(100cqw/1440,100cqh/810)}
+.fJuego .ios .s{--u:min(100cqw/393,100cqh/700);--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
+.fJuego .and .s{--u:min(100cqw/360,100cqh/660);--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
+@media(orientation:landscape) and (max-height:480px) and (pointer:coarse){body.fJuego::after{content:"Gira el móvil para jugar";position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0f1a;color:#fff;font:700 24px/1.2 Bri}}
+/* pantallas bajas (el navegador del móvil se come la parte de arriba y la de abajo): los retos y la solución caben enteros */
+.fHoja .fTabs{flex:none!important}
+@container (min-aspect-ratio:52/100){.fJuego .mv .fHoja .cajas3 .lab svg{height:calc(34*var(--u))}.fJuego .mv .fHoja .cajas3 .cj{padding:calc(4*var(--u))!important}.fJuego .mv .fHoja .cajas3 .lab.mini{padding:calc(6*var(--u)) calc(10*var(--u))!important;gap:calc(3*var(--u))!important}.fJuego .mv .fHoja .cajas3 .cab2{padding-bottom:calc(3*var(--u))!important;margin-bottom:calc(4*var(--u))!important;padding-left:calc(13*var(--u))!important}.fJuego .mv .fHoja .fCu{gap:calc(10*var(--u))}
+.fJuego .mv .fHoja .fLarga .lab svg{height:calc(13*var(--u))}.fJuego .mv .fHoja:has(.fLarga) .fRef .lab svg{height:calc(20*var(--u))}.fJuego .mv .fHoja:has(.fLarga) .fCu{gap:calc(7*var(--u))}.fJuego .mv .fHoja .fLarga{gap:calc(5*var(--u))!important}.fJuego .mv .fHoja .fLarga .lab .hr{line-height:1.15!important}
+.fJuego .mv .f-resp>.fPan .dice{height:calc(17*var(--u)*1.5)!important}.fJuego .mv .f-resp>.fSol{bottom:calc(var(--sb) + 172*var(--u))}
+.fJuego .mv .solc .fChk{width:calc(32*var(--u));height:calc(32*var(--u))}.fJuego .mv .solc .lab svg{height:calc(34*var(--u))}}
+/* ---- «¿Lo vemos en grande?» ---- */
+.fGra{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:calc(24*var(--u));background:#0b0f1a99;-webkit-backdrop-filter:blur(calc(8*var(--u)));backdrop-filter:blur(calc(8*var(--u)))}
+.fGra>div{display:grid;justify-items:center;gap:calc(12*var(--u));text-align:center}
+.fGra b{margin-bottom:calc(8*var(--u));font:800 calc(30*var(--u))/1.1 Bri;letter-spacing:-.025em;color:#fff}.pc .fGra b{font-size:calc(46*var(--u))}
+.duo .s .fGra .b.p{display:inline-flex;align-items:center;justify-content:center;gap:calc(12*var(--u));min-height:calc(60*var(--u));padding:0 calc(28*var(--u));font-size:calc(19*var(--u));background:#fff!important;color:#15131c!important;box-shadow:0 0 0 calc(6*var(--u)) #ffffff2e,0 calc(14*var(--u)) calc(44*var(--u)) calc(-12*var(--u)) #000}
+.pc .s .fGra .b.p{min-height:calc(72*var(--u));font-size:calc(23*var(--u))}
+.fGra .b.p svg{width:1.35em;height:1.35em;stroke-width:3}
+.fGno{all:unset;cursor:pointer;min-height:calc(44*var(--u));padding:0 calc(20*var(--u));display:inline-flex;align-items:center;border-radius:99px;font:600 calc(17*var(--u))/1 Int;color:#ffffffd9;transition:background-color .18s,color .18s,scale .18s}.pc .fGno{font-size:calc(19*var(--u))}
+/* ---- visor: el halo de la cara viaja con ella ---- */
+.fVis .vh{inset:auto;left:0;top:0;background:none}
+/* ---- avisos con dibujo propio: icono y texto centrados en la píldora ---- */
+.fAqui{justify-content:center;gap:calc(9*var(--u));padding:0 calc(20*var(--u)) 0 calc(17*var(--u))}
+.fAqui span{display:block;line-height:1}
+.fFle{flex:none;width:1.25em;height:1.25em;display:block}
+.fAqui .fFle{width:calc(23*var(--u));height:calc(23*var(--u));color:#ef7d22;animation:fSube 1.1s cubic-bezier(.45,0,.4,1) infinite alternate}.pc .fAqui .fFle{width:calc(27*var(--u));height:calc(27*var(--u))}
+@keyframes fSube{from{transform:translateY(calc(3*var(--u)))}to{transform:translateY(calc(-4*var(--u)))}}
+.fAqui .fDed{flex:none;width:calc(29*var(--u));height:calc(29*var(--u));overflow:visible}.pc .fAqui .fDed{width:calc(34*var(--u));height:calc(34*var(--u))}
+.fDed .on{stroke:#ef7d22;transform-origin:12px 9.5px;animation:fOnT 1.5s ease-out infinite}.fDed .ma{fill:#fff;transform-origin:14px 24px;animation:fMaT 1.5s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes fMaT{0%,45%,100%{transform:none}22%{transform:translateY(2.2px) scale(.94)}}
+@keyframes fOnT{0%,18%{opacity:0;transform:scale(.6)}38%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.3)}}
+/* ---- «Mantén para saltar»: fuera del cuadro, justo encima de «Siguiente». No mueve nada ---- */
+.pc .fPan>.fSalta,.mv .fPan>.fSalta{top:auto;bottom:calc(100% + 10*var(--u));right:calc(20*var(--u));background:#fbfaf6d9;color:#15131cb3;box-shadow:none}
+.pc .fPan>.fSalta{right:calc(168*var(--u));bottom:calc(100% + 14*var(--u))}
+.mv .fPan>.fSalta{right:calc(14*var(--u));bottom:calc(100% + 8*var(--u))}
+.mv .fAqui.fuera{bottom:45%}
+.and .foco .fSalta{padding:0 calc(10*var(--u));font-size:calc(12.5*var(--u))}
+.and .duo .fCl .fGuar,.duo .and .fCl .fGuar{font-size:calc(16.5*var(--u));gap:calc(6*var(--u))}
+/* ---- tutorial de investigar: siempre abajo, con aire sobre los puntos y sin pegarse al visor ---- */
+.foco .fe{margin-top:calc(15*var(--u))!important}.mv .foco .fe{margin-top:calc(13*var(--u))!important}
+.and .foco .fb{right:calc(104*var(--u))!important;left:calc(10*var(--u))!important}
+/* ---- cambio de lugar: la foto, algo más grande para que no asome el borde de la acera ---- */
+.ven img{inset:-7%;width:114%;height:114%}
+/* ---- cuaderno del reto: los colores del móvil, también en ordenador ---- */
+.pc .s.s .barra.reto{background:linear-gradient(180deg,#343d5e 0,#343d5ed9 100%)!important;box-shadow:inset 0 0 0 1px #ffffff26,0 14px 30px -18px #000a!important}
+.pc .s.s.cuMorf .barra.reto{background:transparent!important;box-shadow:none!important}
+.pc .cuB.cuR:before{display:none!important}
+.pc .s .cuB.cuR{box-shadow:inset 0 0 0 1px #ffffff26,0 24px 50px -24px #000a!important}
+/* ---- comprobación de Dualito en móvil: crece y baja, plano a plano, con el cuerpo siempre centrado (se mide por el centro del cuerpo) ---- */
+.mv .cmp .st[src*="/dc"]{width:auto!important;max-width:none!important;margin:0!important;translate:calc(-50% + var(--dx,0%)) -50%!important}
+.mv .cmp .st.s1[src*="/dc"]{height:21%!important;top:47%!important}
+.mv .cmp .st.s2[src*="/dc"]{height:27%!important;top:51%!important}
+.mv .cmp .st.s3[src*="/dc"]{height:35%!important;top:57%!important}
+.mv .cmp .st.s4[src*="/dc"]{height:44%!important;top:64%!important}
+.mv .cmp:has([src*="/dc"]) .sig3.q{top:30%;left:73%}.mv .cmp:has([src*="/dc"]) .sig3.e{top:31%;right:76%!important}
+/* ---- caso cerrado: película antigua por detrás y aviso que respira ---- */
+.fPeli{position:absolute;inset:0;overflow:hidden;opacity:.5;transition:opacity 1.2s;pointer-events:none}.fin .fPeli{opacity:1}
+.fPeli i{position:absolute;display:block}
+.fPeli .mo{left:var(--x);top:var(--y);width:calc(var(--z)*var(--u));height:calc(var(--z)*var(--u));border-radius:50%;background:#ffe2bd;animation:fMo var(--t) linear var(--d) infinite}
+@keyframes fMo{0%{transform:translate(0,calc(60*var(--u)));opacity:0}20%{opacity:.75}55%{transform:translate(var(--q),calc(-40*var(--u)));opacity:.35}80%{opacity:.7}100%{transform:translate(0,calc(-140*var(--u)));opacity:0}}
+.fPeli .pe{left:var(--x);top:var(--y);width:calc(46*var(--u));height:calc(26*var(--u));border-top:calc(2*var(--u)) solid #fff3df;border-radius:50%;rotate:var(--g);opacity:0;animation:fPe 7s steps(1) var(--d) infinite}
+@keyframes fPe{0%,3%{opacity:.5}3.1%,41%{opacity:0}41.1%,43%{opacity:.35;transform:translate(calc(120*var(--u)),calc(-60*var(--u)))}43.1%,100%{opacity:0}}
+.fPeli .ra{top:0;bottom:0;left:22%;width:max(1px,calc(1.5*var(--u)));background:#fff3df;opacity:.16;animation:fRa 5.2s steps(1) infinite}.fPeli .ra.b{left:71%;animation-duration:7.4s;animation-delay:-3s}
+@keyframes fRa{0%{transform:none;opacity:.2}9%{transform:translateX(calc(5*var(--u)))}14%{opacity:0}52%{transform:translateX(calc(-190*var(--u)));opacity:.16}58%{transform:translateX(calc(-184*var(--u)))}66%{opacity:0}100%{opacity:0}}
+.fCine .fSello,.fCine p,.fCine .fToca{z-index:1}
+.fToca.on{animation:fTq 1.5s ease-in-out infinite alternate}@keyframes fTq{from{opacity:1}to{opacity:.32}}
+.fToca{font-size:calc(18*var(--u));color:#fff}
+/* ---- créditos: la misma tarjeta de Cubic Lab, que sale del «?» ---- */
+.fCre{position:absolute;inset:0;z-index:60;background:#0b0f1a66;-webkit-backdrop-filter:blur(calc(5*var(--u)));backdrop-filter:blur(calc(5*var(--u)))}
+.fCreC{position:absolute;right:calc(18*var(--u));bottom:calc(var(--sb,0px) + 72*var(--u));box-sizing:border-box;width:min(calc(340*var(--u)),calc(100% - 36*var(--u)));padding:calc(24*var(--u)) calc(22*var(--u)) calc(18*var(--u));border-radius:calc(26*var(--u));background:#fff;color:#15131c;text-align:center;transform-origin:100% 100%;box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) calc(-16*var(--u)) #0009;display:grid;justify-items:center;gap:calc(10*var(--u))}
+.pc .fCreC{width:calc(400*var(--u));padding:calc(30*var(--u)) calc(28*var(--u)) calc(22*var(--u));bottom:calc(86*var(--u));right:calc(20*var(--u))}
+.fCrT{display:inline-flex;align-items:center;gap:calc(13*var(--u));font:800 calc(25*var(--u))/1 Bri;letter-spacing:-.025em}.pc .fCrT{font-size:calc(30*var(--u))}
+.fCrT .cara{--w:calc(46*var(--u));box-shadow:0 0 0 calc(var(--w)*.07) #f1eee6}.pc .fCrT .cara{--w:calc(54*var(--u))}
+.fCre .cara,.fCre .cara *{animation:none!important}.fCre .cara .arcos{display:none!important}
+.fCreC em{font:600 calc(15*var(--u))/1.3 Int;color:#bf5508;text-wrap:balance}.fCreC p{margin:0;font:500 calc(15*var(--u))/1.45 Int;color:#15131cc7}.fCreC a{font-weight:700;color:#15131c;text-underline-offset:3px}
+.pc .fCreC em,.pc .fCreC p{font-size:calc(17*var(--u))}
+.duo .s .fCreC .fRei{display:inline-flex;align-items:center;justify-content:center;gap:calc(10*var(--u));width:100%;box-sizing:border-box;min-height:calc(50*var(--u));margin:calc(4*var(--u)) 0;font-size:calc(17*var(--u));padding:0 calc(18*var(--u))!important}.fRei svg{width:1.2em;height:1.2em;stroke-width:3}
+.fCreC small{padding-top:calc(12*var(--u));border-top:1px solid #15131c1a;font:500 calc(11.500*var(--u))/1.45 Int;color:#15131c99}.pc .fCreC small{font-size:calc(13*var(--u))}
+.fCrX{all:unset;box-sizing:border-box;position:absolute;right:calc(16*var(--u));bottom:calc(var(--sb,0px) + 14*var(--u));width:calc(46*var(--u));height:calc(46*var(--u));display:grid;place-items:center;cursor:pointer;border-radius:50%;background:#15131c;color:#fff;transition:scale .18s,background-color .18s}.fCrX svg{width:50%;height:50%;stroke-width:3}
+.pc .fCrX{right:calc(20*var(--u));bottom:calc(20*var(--u))}
+.duo .mv .s .ayu.ab{display:grid;width:calc(46*var(--u))!important;height:calc(46*var(--u))!important;right:calc(16*var(--u))!important;bottom:calc(var(--sb,0px) + 14*var(--u))!important;font-size:calc(20*var(--u))!important}
+.duo .pc .s .ayu.ab{width:calc(46*var(--u));height:calc(46*var(--u));right:calc(20*var(--u));bottom:calc(20*var(--u))!important;font-size:calc(20*var(--u))}
+/* ---- copiar el código: el botón entero contesta y, al copiar, se vuelve azul ---- */
+.fCopN .iCop{width:1.35em;height:1.35em}
+.duo .s .fCopN{transition:background-color .3s,box-shadow .3s,scale .18s,translate .18s}
+.duo .s .fCopN.hecho{background:#1d6fb8!important;color:#fff!important;animation:fHec .7s cubic-bezier(.22,1,.36,1)}
+@keyframes fHec{0%{box-shadow:0 0 0 0 #2f86cfb3;scale:.96}45%{scale:1.03}100%{box-shadow:0 0 0 calc(18*var(--u)) #2f86cf00;scale:1}}
+
+/* ================= respuesta de todo lo que se toca =================
+   Regla: al pasar el cursor, el botón entero se levanta un poco; al pulsar, se hunde. Las flechas de avanzar acompañan; los demás iconos van fijos con su texto.
+   Lo que no es botón (puntos y chispas) solo se ilumina. Nada cambia de sitio ni de tamaño. */
+.duo .s :is(.barra,.barra .chev,.barra .cara,.cuN>div,.cuPk,.cuPk svg,.pstC,.cuNo,.cuVol,.cuIc,.fOp,.fTabs button,.ayu.ab,.fCero,.fSec,.fCrX,.fGno,.fSalta,.fIn,.rad2,.pstB button){transition:background-color .2s,box-shadow .2s,color .2s,filter .2s,scale .18s cubic-bezier(.3,1.35,.5,1),translate .2s cubic-bezier(.22,1,.36,1),rotate .46s cubic-bezier(.3,1.08,.45,1)}
+.duo .s .barra{cursor:pointer}
+/* al pulsar: las piezas de la píldora, no la píldora (al soltar se convierte en el cuaderno) */
+.duo .s .barra.pulsa .cara{scale:.9}.duo .s .barra.pulsa .chev{scale:.86;translate:0 calc(2*var(--u));background:#15131c;color:#fff}.duo .s .barra.reto.pulsa .chev{background:#fff;color:#15131c}
+.duo .s :is(.fOp,.fTabs button,.ayu.ab,.fCero,.fSec,.fCrX,.fGno,.pstB button).pulsa{scale:.95;transition-duration:.08s}
+.duo .s .cuN>div.pulsa{background:#ef7d2221!important}.duo .s .cuN>div b{display:inline-block;transition:transform .3s cubic-bezier(.3,1.35,.5,1)}
+@media(hover:hover) and (pointer:fine){
+.duo .s .b.p:not(.dis):hover{translate:0 calc(-2*var(--u));filter:none;box-shadow:0 calc(12*var(--u)) calc(24*var(--u)) calc(-12*var(--u)) #000a!important;background:#2b2836!important}
+.duo .s .fNarr .b.p:hover,.duo .s .fGra .b.p:hover,.duo .s .mT .cuRin:hover{background:#fff1e2!important}
+.duo .s .b.p:is(.fGuar,.fCopN,.fRei,.fGra *):hover svg{translate:none}
+.duo .s .fCopN.hecho:hover{background:#1d6fb8!important}
+.duo .s .b.at:not(.dis):hover{background:#15131c1f;filter:none}.duo .s .b.at:not(.dis):hover svg{translate:calc(-3*var(--u)) 0}
+.duo .s .barra:hover{box-shadow:inset 0 0 0 calc(2*var(--u)) #ef7d2280,0 calc(18*var(--u)) calc(40*var(--u)) calc(-18*var(--u)) #000b!important}
+.duo .s.cuMorf .barra:hover{box-shadow:none!important}
+.duo .s .barra:hover .chev{translate:0 calc(3*var(--u));background:#ef7d22;color:#1c0d02}.duo .s.cuOn .barra:hover .chev{translate:0 calc(-3*var(--u))}
+.duo .s .barra:hover .cara{scale:1.06}
+.duo .s .cuN>div:hover{background:#ef7d2214!important}.duo .s .cuR .cuN>div:hover{background:#ffffff1a!important}.duo .s .cuN>div:hover b{transform:scale(1.08)}
+.duo .s .cuPk:hover{background-color:#15131c0d!important}.duo .s .cuR .cuPk:hover{background-color:#ffffff1f!important}.duo .s .cuPk:hover svg{translate:0 calc(2*var(--u))}.duo .s .lista .cuPk:hover svg{translate:0 calc(-2*var(--u))}
+.duo .s .pstC:hover{background:#ffffff33;box-shadow:inset 0 0 0 calc(2*var(--u)) #ffb070}
+.duo .s .cuNo:hover{background:#ffffff1f;border-color:#fff!important;color:#fff!important}.duo .s .cuVol:hover{text-decoration:underline;text-underline-offset:.25em;filter:none}
+@media(hover:hover) and (pointer:fine){.duo .s .cuIc:hover{background:#fff;filter:none}}
+.duo .s .fDec .fOp:not(.elg):hover,.duo .s .cj.fOp:not(.elg):hover{box-shadow:inset 0 0 0 calc(2.5*var(--u)) #1d4e8980,0 calc(10*var(--u)) calc(22*var(--u)) calc(-14*var(--u)) #0008;translate:0 calc(-2*var(--u))}
+.duo .s .fTabs button:not(.act):hover{background:#1d4e8914}
+.duo .s .fIn:hover:not(:focus){box-shadow:inset 0 0 0 calc(3*var(--u)) #1d4e8973}
+.duo .s .ayu.ab:hover{background:#15131c;color:#fff}.duo .s .fCrX:hover{background:#ef7d22;color:#1c0d02}
+.duo .s .fSec:hover{background:#ffffff24}.duo .s .fGno:hover{background:#ffffff24;color:#fff}.duo .s .fSalta:hover{color:#15131c;background:#fff}
+.duo .s .pstSi:hover{background:#ff9440!important}.duo .s .pstNo:hover{background:#15131c21!important}
+.duo .s .rad2:hover{scale:1.05}
+}
+@media(prefers-reduced-motion:reduce){.fPeli i,.fAqui svg,.fAqui svg *,.fToca.on{animation:none!important}}
+
+/* arreglos de los jueces (29-12): pestañas del reto, enlace de los créditos y puerta */
+.duo .s .fTabs .act{cursor:default}.duo .s .fTabs button.pulsa{scale:1}.duo .s .fTabs button:not(.act).pulsa b{scale:.95}
+.fCreC a{padding:.7em 0;transition:color .2s}.fCreC a:active{color:#bf5508}
+@media(hover:hover) and (pointer:fine){.duo .s .fTabs button:not(.act):hover{background:#1d4e8914!important}.fCreC a:hover{color:#bf5508}.fPta:hover i{box-shadow:0 0 0 calc(4*var(--u)) #ef7d22,0 0 calc(24*var(--u)) #fff}}
+/* el texto de la píldora cambia mientras se pulsa: el toque lo recibe la caja, que no se va nunca (si no, en ordenador el clic se perdía) */
+.barra .obj *{pointer-events:none}

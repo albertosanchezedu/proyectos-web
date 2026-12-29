@@ -2,88 +2,37 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Dualito · Panel de pantallas</title>
+<title>Dualito · Panel de las tres pantallas</title>
+<!-- Vista de trabajo: el caso elegido en ordenador, iPhone y Galaxy a la vez (el mismo caso con ?panel).
+     lista.js lo escribe herramientas/construir-juego.mjs con todos los casos jugables. -->
 <style>
-  :root { --pag:#f4f1ea; --ink:#15131c; --mute:#5c5866; --navy:#1d4e89; --nar:#bf5508; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #e9e5dc; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, 'Inter', sans-serif; }
-  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 18px; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #fff; }
-  h1 { font-size: 17px; margin: 0 12px 0 0; color: var(--navy); }
-  input { flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 999px; border: 1px solid #d8d2c6; font: inherit; }
-  button, select { padding: 8px 14px; border-radius: 999px; border: 0; background: var(--navy); color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
-  select { background: #fff; color: var(--ink); border: 1px solid #d8d2c6; }
-  .nota { color: var(--mute); font-size: 13px; width: 100%; margin: 0; }
-  main { display: flex; gap: 22px; padding: 22px; align-items: flex-start; justify-content: center; }
-  figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
-  figcaption { font-weight: 600; font-size: 14px; } figcaption small { color: var(--mute); font-weight: 400; }
-  figcaption a { color: var(--nar); margin-left: 6px; font-weight: 500; }
-  .marco { background: #111; padding: 10px; border-radius: 26px; box-shadow: 0 16px 40px rgba(0,0,0,.18); }
-  .movil .marco { border-radius: 40px; padding: 12px; }
-  .vista { overflow: hidden; border-radius: 18px; background: #fff; position: relative; }
-  .movil .vista { border-radius: 30px; }
-  iframe { border: 0; transform-origin: 0 0; position: absolute; top: 0; left: 0; background: #fff; }
-  @media (max-width: 900px) { main { flex-wrap: wrap; } }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #e9e5dc; color: #15131c; font: 600 14px/1.3 system-ui, -apple-system, sans-serif; }
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: #fbf9f5; }
+  header a { color: #1d4e89; margin-left: auto; padding: 8px 14px; border-radius: 999px; background: #fff; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  header a:hover { box-shadow: 0 6px 16px rgba(20, 20, 40, .14); transform: translateY(-1px); } header a:active { transform: scale(.96); }
+  select { max-width: 60vw; padding: 8px 14px; border-radius: 999px; border: 1px solid #d8d2c6; background: #fff; font: inherit; color: inherit; }
+  iframe { flex: 1; width: 100%; border: 0; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Dualito · Panel</h1>
-  <input id="url" aria-label="Dirección que se prueba">
-  <select id="zoom" aria-label="Tamaño">
-    <option value="auto">Ajustar</option><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1">100 %</option>
-  </select>
-  <button id="recargar">Recargar las tres</button>
-  <p class="nota">Las tres pantallas cargan la misma dirección con su tamaño real. Cada una es independiente: puedes jugar en cualquiera. En un iPhone o Galaxy de verdad, usa el enlace «abrir».</p>
+  <span id="uno"></span>
+  <select id="caso" aria-label="Caso que se ve"></select>
+  <a id="jugar" target="_blank" rel="noopener">Jugar normal</a>
 </header>
-<main id="vistas"></main>
+<iframe id="vista" title="El caso en ordenador, iPhone y Galaxy" allow="clipboard-write; fullscreen; accelerometer; gyroscope; camera; autoplay"></iframe>
+<script src="lista.js"></script>
 <script>
-  // Tamaños CSS reales: ordenador portátil, iPhone 15/16 y Samsung Galaxy S23+/S24+.
-  const EQUIPOS = [
-    { id: 'pc', nombre: 'Ordenador', w: 1440, h: 900, movil: false },
-    { id: 'iphone', nombre: 'iPhone', w: 393, h: 852, movil: true },
-    { id: 'galaxy', nombre: 'Samsung Galaxy', w: 412, h: 915, movil: true },
-  ];
-  const q = new URLSearchParams(location.search);
-  const porDefecto = q.get('url') || '../';
-  const $url = document.getElementById('url'), $zoom = document.getElementById('zoom'), $v = document.getElementById('vistas');
-  $url.value = porDefecto;
-  $v.innerHTML = EQUIPOS.map(e => `
-    <figure class="${e.movil ? 'movil' : ''}" data-id="${e.id}">
-      <div class="marco"><div class="vista"><iframe title="${e.nombre}" width="${e.w}" height="${e.h}" allow="clipboard-write; fullscreen; accelerometer; gyroscope; camera"></iframe></div></div>
-      <figcaption>${e.nombre} <small>${e.w}×${e.h}</small><a target="_blank" rel="noopener">abrir</a></figcaption>
-    </figure>`).join('');
-  function escala() {
-    const z = $zoom.value;
-    const W = innerWidth - 44 - 2 * 22 - 3 * 26;          // márgenes, huecos y marcos
-    const H = innerHeight - 185;
-    const anchoMoviles = EQUIPOS.filter(e => e.movil).reduce((s, e) => s + e.w, 0);
-    let m = Math.min(1, H / 915);                          // escala de los móviles
-    let p = Math.min(1, H / 900, (W - m * anchoMoviles) / 1440); // escala del ordenador
-    if (p < 0.45 * m) { m = W / (0.45 * 1440 + anchoMoviles); p = 0.45 * m; } // pantalla estrecha: reduce todo
-    for (const e of EQUIPOS) {
-      const f = document.querySelector(`[data-id="${e.id}"]`);
-      const s = z === 'auto' ? Math.max(0.2, e.movil ? m : p) : +z;
-      const vista = f.querySelector('.vista');
-      vista.style.width = e.w * s + 'px'; vista.style.height = e.h * s + 'px';
-      f.querySelector('iframe').style.transform = `scale(${s})`;
-    }
-  }
-  function cargar() {
-    const u = $url.value.trim(); if (!u) return;
-    const destino = new URL(u, location.href);
-    destino.searchParams.set('_', Date.now()); // evita la caché al recargar
-    document.querySelectorAll('figure').forEach(f => {
-      f.querySelector('iframe').src = destino.href;
-      f.querySelector('a').href = new URL(u, location.href).href;
-    });
-    const nq = new URLSearchParams(location.search); nq.set('url', u); history.replaceState(null, '', '?' + nq);
-  }
-  document.getElementById('recargar').onclick = cargar;
-  $url.addEventListener('keydown', e => { if (e.key === 'Enter') cargar(); });
-  $zoom.onchange = escala; addEventListener('resize', escala);
-  escala(); cargar();
+  const L = window.CASOS || [], $ = (i) => document.getElementById(i), S = $('caso');
+  S.innerHTML = L.map((c) => `<option value="${c.ruta}">${c.nombre}</option>`).join('');
+  S.hidden = L.length < 2; if (L.length === 1) $('uno').textContent = L[0].nombre;
+  const q = new URLSearchParams(location.search).get('caso');
+  if (L.some((c) => c.ruta === q)) S.value = q;
+  function ver() { $('vista').src = `../${S.value}/?panel`; $('jugar').href = `../${S.value}/`; history.replaceState(null, '', `?caso=${S.value}`); }
+  S.onchange = ver; if (L.length) ver();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Dualito y el palé sin dueño · guion del caso (hilo de historias), v4 29-12 (retos más exigentes, teoría antes, una frase por objeto).
+/* Dualito y el palé sin dueño · guion del caso (hilo de historias), v5 29-12 (retos exigentes de v4 y diálogos rehechos con los matices del documento de Layton).
    Explicación en motor/GUION_PALE.md. Reglas en motor/GUION.md.
    Sin esc en una línea = la colocación sigue como estaba.
    «Qué desastre» (tirar la toalla) lo pone el motor según quien plantea el reto.
@@ -16,35 +16,35 @@ window.CASO = {
     { k:'charla', id:'puerta', fondo:'puerta', objetivo:'Llamar a la puerta', lineas: [
       ['alb','ALB_D02_der','¿Sí? ¡Pasa, pasa, que está abierto!', {esc:{izq:'alb'}, espera:'puerta'}],
       ['alb','ALB_D01_der','¡Ah, mira! Ya ha llegado nuestro fichaje en prácticas.'],
-      ['alb','ALB_D04_der','Llegas en buen momento. Esta mañana tampoco va a ser tranquila.']
+      ['alb','ALB_D04_der','Llegas en buen momento. Aquí las mañanas tranquilas duran poco.']
     ]},
 
     { k:'charla', id:'llegada', fondo:'oficina', objetivo:'Conocer al equipo', lineas: [
       ['alb','ALB_D02_der','Pasa, que aquí hay alguien que no ha parado desde las siete.', {esc:{izq:'alb'}}],
       ['alb','ALB_D01_der','Dualito, ¿estás por ahí?'],
       ['dua','dn_11','¡Hola, hola! ¡Por fin llegas! Tengo la agenda a punto.', {esc:{izq:'alb', dua:'der'}}],
-      ['dua','dn_09','Ya sabes: me sé los datos de todos los clientes.'],
+      ['dua','dn_09','Me sé los datos de todos los clientes. De todos.'],
       ['alb','ALB_D02_der','Y lo presume cada vez que puede. Nuestro asistente, señoras y señores.'],
       ['dua','dua_06','Por ejemplo: a las 9:15 tienes cita con Aitana.'],
       ['alb','ALB_D04_der','Aitana, la de Distrito Cero. Su tienda de ropa, aquí al lado, va lanzada.'],
       ['alb','ALB_D02_der','Quien empezó pintando sudaderas en casa… y mírala ahora.'],
       ['dua','dua_04','¡Pues ya viene! La oigo por el pasillo.'],
-      ['dua','dua_05','Y viene… corriendo. Eso no es buena señal.'],
-      ['ait','AIT_D07','¡Hola! Perdón, perdón… vengo corriendo.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['ait','AIT_D04','¡Anda, alguien nuevo! Mejor, porque os necesito.'],
-      ['ait','AIT_D01','Venía a mi cita, pero me acaba de pasar algo rarísimo.'],
-      ['alb','ALB_D02_der','Siéntate y cuéntanos. ¿Qué ha pasado?'],
-      ['ait','AIT_D07','Me han dejado un palé enorme en la puerta de la tienda.'],
+      ['dua','dua_05','Un momento… viene corriendo. Aitana nunca corre.'],
+      ['ait','AIT_D07','¡Hola! Perdón, perdón… Un segundo, que recupero el aire.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
+      ['ait','AIT_D04','¡Anda, una cara nueva! Mejor: hoy toda ayuda es poca.'],
+      ['ait','AIT_D01','Venía a mi cita tan tranquila y me ha pasado algo rarísimo.'],
+      ['alb','ALB_D02_der','Respira y empieza por el principio. Siempre ayuda.'],
+      ['ait','AIT_D07','Hay un palé enorme en la puerta de mi tienda.'],
       ['ait','AIT_D05','¡Y yo solo pedí dos cajas de pintura para las sudaderas!'],
-      ['alb','ALB_D01_der','¿Y quién lo ha traído?'],
-      ['ait','AIT_D01','La repartidora. Está al lado y me espera para que firme.'],
-      ['alb','ALB_D03_der','Primero hay que entenderlo. Luego decides.'],
-      ['alb','ALB_D02_der','Dualito, apúntalo todo. Que no se nos escape nada.'],
+      ['alb','ALB_D01_der','Curioso. Los palés no llegan solos. ¿Quién lo ha traído?'],
+      ['ait','AIT_D01','La repartidora. Está entregando en la tienda de al lado y me espera para que firme.'],
+      ['alb','ALB_D03_der','Pues de momento no firmes nada. Primero hay que entenderlo.'],
+      ['alb','ALB_D02_der','Dualito, apúntalo todo. Los detalles pequeños son los que hablan.'],
       ['dua','dua_03','¡Apuntado! Va directo a mi cuaderno.'],
       ['dua','dua_06','Mi cuaderno está aquí arriba. Tócalo y mira qué llevamos.', {esc:{dua:'izq'}, espera:'abrirCuaderno'}],
       ['dua','dua_09','Tus puntos, tus chispas y todo lo que vayamos descubriendo.'],
       ['dua','dua_06','Cuando quieras, toca fuera para cerrarlo.', {espera:'cerrarCuaderno'}],
-      ['ait','AIT_D04','Os he traído el albarán y mi pedido. Están en la mesa.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
+      ['ait','AIT_D04','La repartidora me ha dejado el albarán. Lo tenéis en la mesa.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['alb','ALB_D02_der','Perfecto. Échale un vistazo a todo lo que hay en la mesa.'],
       ['alb','ALB_D01_der','Si algo no cuadra, seguro que lo ves.'],
       ['dua','dua_03','¡Te acompaño! Mirar es lo que mejor se me da.']
@@ -66,27 +66,27 @@ window.CASO = {
         { t:'Las cajitas de cartón', d:'Muestras de etiquetas: la de un bote, la de una caja y la de un palé.', mem:'Muestras de etiquetas.', reto:'R1' }
       ],
       cosas: [
-        { t:'La taza', d:'Café frío. Alguien ha madrugado más que tú.' },
-        { t:'La planta', d:'Está mejor cuidada que algunos escaparates.' },
-        { t:'Las telas', d:'Muestras de tela de otro cliente. Hoy no tocan.' },
-        { t:'El patito', chispa:true, d:'Un patito de goma… ¡con una chispa debajo!' },
-        { t:'La etiqueta de la cortina', chispa:true, d:'Una etiqueta olvidada en la cortina. ¡Escondía una chispa!' },
-        { t:'El avión de papel', d:'Alguien ha hecho un avión con un folio. No ha llegado muy lejos.' },
-        { t:'Los cojines', d:'Cojines con dibujos. Muy cómodos, pero hay trabajo.' },
-        { t:'El cartel DUAL & CO.', d:'DUAL & CO. Bien grande, por si se te olvida dónde estás.' },
-        { t:'La lámpara', d:'Encendida a plena luz del día. Alguien se la ha dejado.' },
-        { t:'La caja bajo el sillón', d:'Una caja de cables viejos. Mejor no abrirla.' }
+        { t:'La taza', d:'Café frío y sin tocar. Alguien tuvo una idea a medio sorbo.' },
+        { t:'La planta', d:'Ni una hoja seca. ¿Quién la riega? Dualito jura que él no.' },
+        { t:'Las telas', d:'Muestras de tela de otro cliente. Ese misterio, otro día.' },
+        { t:'El patito', chispa:true, d:'Un patito de goma con cara de saber algo. ¡Escondía una chispa!' },
+        { t:'La etiqueta de la cortina', chispa:true, d:'La cortina aún lleva puesta su etiqueta. ¡Y detrás, una chispa!' },
+        { t:'El avión de papel', d:'Un avión hecho con un folio. Aterrizó antes de despegar.' },
+        { t:'Los cojines', d:'Cojines con dibujos. Parece que te dicen «cinco minutos y ya».' },
+        { t:'El cartel DUAL & CO.', d:'DUAL & CO. Bien grande. Así nadie se equivoca de puerta.' },
+        { t:'La lámpara', d:'Encendida a plena luz del día. Aquí alguien trabajó hasta tarde.' },
+        { t:'La caja bajo el sillón', d:'Cables viejos. Nadie sabe de qué son y nadie se atreve a tirarlos.' }
       ]
     },
 
     { k:'charla', id:'tras_oficina', fondo:'oficina', objetivo:'Ir a la tienda', lineas: [
       ['ait','AIT_D02','Entonces… mi albarán dice dos cajas.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['dua','dua_06','Y en tu ficha, tu último pedido también: dos cajas.'],
-      ['ait','AIT_D07','¿Y qué hace un palé entero en mi puerta?'],
-      ['alb','ALB_D03_der','Eso nos lo dirá la etiqueta del palé. Hay que verla.'],
+      ['ait','AIT_D07','Entonces alguien se ha equivocado. ¿Pero quién? ¿Y en qué?'],
+      ['alb','ALB_D03_der','Buenas preguntas. La respuesta viaja pegada al palé: su etiqueta.'],
       ['alb','ALB_D01_der','Voy con vosotros. Un palé misterioso no me lo pierdo.'],
       ['ait','AIT_D04','¡Genial! Está aquí al lado, son dos minutos.'],
-      ['dua','dua_03','¡Yo también voy! Llevo tu ficha encima.'],
+      ['dua','dua_03','¡Yo también! Llevo tu ficha encima y muchísima curiosidad.'],
       ['nar',null,'Salís con Aitana hacia su tienda. La repartidora no tiene toda la mañana.', {boton:'Ir a la tienda'}]
     ]},
 
@@ -94,18 +94,18 @@ window.CASO = {
 
     { k:'charla', id:'acera', fondo:'acera', objetivo:'Revisar el palé', lineas: [
       ['ait','AIT_D01','Ahí lo tenéis. Ocupa media acera.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['ait','AIT_D07','Los vecinos ya me miran como si me estuviera mudando.'],
-      ['alb','ALB_D04_der','Lleva dos hojas pegadas. Eso es buena señal.'],
+      ['ait','AIT_D07','Un vecino me ha preguntado si me estoy mudando.'],
+      ['alb','ALB_D04_der','Las mudanzas no llevan etiqueta. Y este palé lleva dos hojas.'],
       ['dua','dua_06','La de la izquierda es la etiqueta logística del palé.']
     ]},
     { k:'imagen', foto:'inserto_etiqueta.jpg' },
     { k:'charla', id:'acera_b', fondo:'acera', objetivo:'Revisar el palé', lineas: [
-      ['ait','AIT_D02','¿Y todos esos números entre paréntesis?', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['alb','ALB_D04_der','Cada paréntesis avisa de qué dato viene justo detrás.'],
+      ['ait','AIT_D02','¿Y esos números entre paréntesis? Parece un código secreto.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
+      ['alb','ALB_D04_der','Uno que cualquiera puede leer: cada paréntesis avisa de qué dato viene detrás.'],
       ['dua','dua_06','¡Me los sé! El (37) es cuántas cajas lleva.'],
       ['dua','dua_02','El (17), caducidad. Y al revés: año, mes, día.'],
-      ['ait','AIT_D07','¿Al revés? Menudo lío…'],
-      ['alb','ALB_D02_der','270315: año 27, mes 03, día 15. Se lee en parejas.'],
+      ['ait','AIT_D07','¿Al revés? ¿Y a quién se le ocurrió eso?'],
+      ['alb','ALB_D02_der','A alguien muy ordenado. 270315: año 27, mes 03, día 15. En parejas.'],
       ['alb','ALB_D04_der','Antes de tocar nada, se mira todo. Adelante.'],
       ['dua','dua_03','¡Y fíjate en todo lo que te parezca curioso!']
     ]},
@@ -118,38 +118,38 @@ window.CASO = {
         { t:'La caja abierta', d:'Botes de pintura textil, iguales a los que pidió Aitana.', mem:'Misma pintura que la de Aitana.' }
       ],
       cosas: [
-        { t:'El olivo', d:'Un olivo precioso. Aitana lo riega cada mañana.' },
-        { t:'La sudadera amarilla', d:'Una sudadera pintada a mano. Esto lo ha hecho Aitana.' },
-        { t:'Las zapatillas', d:'Zapatillas pintadas. Dan ganas de entrar a comprar.' },
-        { t:'El muñeco de la maceta', chispa:true, d:'Un muñequito escondido en la maceta. ¡Tenía una chispa!' },
-        { t:'La polaroid de la maceta', chispa:true, d:'La foto del día que abrió la tienda. ¡Y detrás, una chispa!' },
-        { t:'La boca de metro', d:'La boca de metro. Por aquí pasa muchísima gente.' },
+        { t:'El olivo', d:'Aitana lo riega cada mañana. Y dicen los vecinos que le habla.' },
+        { t:'La sudadera amarilla', d:'Pintada a mano por Aitana. No hay otra igual, y se nota.' },
+        { t:'Las zapatillas', d:'Zapatillas pintadas. Seguro que justo de tu número no quedan.' },
+        { t:'El muñeco de la maceta', chispa:true, d:'Un muñequito vigila la maceta. ¡Y guardaba una chispa!' },
+        { t:'La polaroid de la maceta', chispa:true, d:'El día que abrió la tienda. Aitana sale nerviosísima. ¡Y detrás, una chispa!' },
+        { t:'La boca de metro', d:'Por aquí pasa muchísima gente. Y nadie ha visto nada, claro.' },
         { t:'El cartel DISTRITO CERO', d:'DISTRITO CERO, con su estrella naranja. Se ve desde lejos.' },
-        { t:'La puerta de la tienda', d:'Cerrada hasta que esto se aclare. Aitana no quiere líos.' }
+        { t:'La puerta de la tienda', d:'Cerrada. Con el palé delante, tampoco podría entrar nadie.' }
       ]
     },
 
     { k:'charla', id:'tras_acera', fondo:'acera', objetivo:'Hablar con la repartidora', lineas: [
       ['ait','AIT_D02','Y la otra hoja dice «número 21». Mi tienda es el 12.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['alb','ALB_D02_der','Ahí lo tienes. Y mira quién viene por ahí.'],
-      ['rep','REP_D03_der','¡Ya estoy aquí! ¿Firmamos? Me quedan veinte entregas.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
+      ['alb','ALB_D02_der','El 12 y el 21: las mismas cifras, al revés. Y mira quién viene.'],
+      ['rep','REP_D03_der','¡Ya estoy aquí! ¿Firmamos? Me quedan veinte entregas y un café.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
       ['ait','AIT_D06','Lo siento, pero no puedo firmar. Esto no es mío.'],
-      ['rep','REP_D02_der','¿Cómo que no? Pone pintura textil, como lo tuyo.'],
+      ['rep','REP_D02_der','¿Cómo que no? Es pintura textil, y tú pintas ropa. ¡Blanco y en botella!'],
       ['ait','AIT_D04','Ya, pero trae 48 cajas. Y aquí pone «número 21».'],
-      ['rep','REP_D04_der','¿El 21? ¡Ay, no! En el 21 hay una mercería y un taller.'],
-      ['rep','REP_D05_der','Y llevo un palé para cada uno. ¡Son idénticos!'],
-      ['ait','AIT_D05','¿Y cómo sabemos cuál es cuál?']
+      ['rep','REP_D04_der','¿El 21? ¡Ay, no! Esto me pasa por no tomarme el café.'],
+      ['rep','REP_D05_der','Allí hay una mercería y un taller. ¡Y llevo dos palés idénticos!'],
+      ['ait','AIT_D05','¿Idénticos? ¿Y cómo sabemos cuál es cuál?']
     ]},
     { k:'reto', reto:'R3' },
 
     { k:'charla', id:'resolucion', fondo:'acera', objetivo:'Devolver el palé', lineas: [
       ['rep','REP_D06_der','¡La B, la del taller! Menos mal que no lo dejé en la mercería.', {pos:{ait:'AIT_D04'}, esc:{izq:'rep', dua:'conDer', der:'ait'}}],
-      ['rep','REP_D02_der','Si llega a firmar otra persona, me paso la tarde arreglándolo.'],
+      ['rep','REP_D02_der','Una firma de más y me paso la tarde deshaciendo el lío.'],
       ['ser','SER_D02_der','Perdonad, soy del taller del 21. ¿Ese palé no será el mío?', {esc:{izq:'ser', dua:'conDer', der:'ait'}}],
-      ['ait','AIT_D06','¡Es tuyo! Lo esperabas tú en el 21. Casi me lo quedo sin querer.'],
-      ['ser','SER_D01_der','Son mis tintas para camisetas. Hoy tengo un pedido enorme.'],
+      ['ait','AIT_D06','¡Es tuyo! Y menos mal, porque en mi tienda no cabía.'],
+      ['ser','SER_D01_der','Es mi pintura. Hoy estampo trescientas camisetas y no me quedaba ni una gota.'],
       ['ser','SER_D03_der','Oye… ¿tú eres la de las sudaderas pintadas? Me encantan.'],
-      ['ait','AIT_D08','¡Sí! ¿De verdad?'],
+      ['ait','AIT_D08','¡Sí, soy yo! ¿De verdad las conoces?'],
       ['ser','SER_D04_der','Si algún día quieres encargar estampados, mi taller está en el 21.'],
       ['dua','dua_03','¡Apuntado! Un posible proveedor de estampación para Aitana.'],
       ['rep','REP_D02_der','Bueno, y ahora lo tuyo de verdad: tus dos cajas.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
@@ -158,11 +158,11 @@ window.CASO = {
     { k:'reto', reto:'R4' },
 
     { k:'charla', id:'vuelta', fondo:'acera', objetivo:'Volver a la oficina', lineas: [
-      ['ait','AIT_D04','En fecha y son dos. Ahora sí: firmado.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
-      ['rep','REP_D06_der','¡Gracias! Y perdón por el lío. ¡Que vaya genial la tienda!'],
-      ['rep','REP_D03_der','Me voy, que el taller espera su palé.'],
-      ['alb','ALB_D02_der','Misión cumplida. Volvemos a la oficina y terminamos tu cita.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['ait','AIT_D08','¡Vamos! Hoy he aprendido más que en un mes.'],
+      ['ait','AIT_D04','Dos cajas y en fecha. Ahora sí: firmado.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
+      ['rep','REP_D06_der','¡Gracias! Desde hoy, primero leo la etiqueta. Prometido.'],
+      ['rep','REP_D03_der','Me voy al taller, y apunto las dos cajas golpeadas. ¡Y luego, el café!'],
+      ['alb','ALB_D02_der','Pues misión cumplida. ¿Volvemos a tu cita?', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
+      ['ait','AIT_D08','Sí. ¡Y ahora tengo muchísimo que contaros!'],
       ['nar',null,'El palé se va al taller, y las pinturas, a la tienda.', {boton:'Volver a la oficina'}]
     ]},
 
@@ -170,13 +170,13 @@ window.CASO = {
 
     { k:'charla', id:'final', fondo:'oficina', objetivo:'Cerrar el caso', lineas: [
       ['alb','ALB_D02_der','Bueno, menudo comienzo de mañana.', {pos:{ait:'AIT_D04'}, esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
-      ['ait','AIT_D04','Un palé que no era de nadie… hasta que leímos la etiqueta.'],
-      ['dua','dua_06','El SSCC lo llevó al taller del 21.'],
+      ['ait','AIT_D04','Un palé que no era mío… ni de nadie, hasta que leímos la etiqueta.'],
+      ['dua','dua_06','Su SSCC, su matrícula, lo llevó al taller del 21.'],
       ['ait','AIT_D06','Y yo casi firmo 48 cajas sin mirar.'],
-      ['alb','ALB_D03_der','Un albarán no se firma sin comprobar lo que llega.'],
-      ['alb','ALB_D02_der','Hoy has leído un palé como un profesional.'],
+      ['alb','ALB_D03_der','Casi. Un albarán no se firma sin comprobar lo que llega.'],
+      ['alb','ALB_D02_der','Y todo por fijarse en unos números que nadie miraba. Buen trabajo.'],
       ['ait','AIT_D08','Pues ya sé a quién avisar la próxima vez.'],
-      ['dua','dn_09','Lo he guardado todo. ¡Ya sé leer palés!']
+      ['dua','dn_09','Lo he guardado todo. ¡Hasta lo del café!']
     ]},
 
     { k:'cierre', lineas: ['Un palé sin dueño.', 'Una etiqueta que nadie había leído.', 'Y alguien nuevo que supo leerla.'] },
@@ -192,10 +192,10 @@ window.CASO = {
   retos: {
     R1: { n:1, nombre:'Una etiqueta para cada cosa', puntos:25, quien:'alb', toalla:'Menos mal que Dualito sabía resolverlo.',
       charla: [
-        ['alb','ALB_D02_der','¡Ah, mis muestras de etiquetas! Te van a venir de lujo.'],
+        ['alb','ALB_D02_der','¡Ah, mis muestras de etiquetas! Sabía que servirían algún día.'],
         ['alb','ALB_D04_der','Mira: un bote, una caja y un palé. Cada uno lleva la suya.'],
         ['ait','AIT_D02','¿Y cómo sé cuál es la de un palé? Yo solo veo rayas.'],
-        ['alb','ALB_D02_der','Eso lo vas a averiguar tú. A ver qué tal se te da.']
+        ['alb','ALB_D02_der','Vamos a averiguarlo. Rayas, números, bordes… ¿en qué se diferencian?']
       ],
       partes: [
         { tipo:'elegir', tab:'El palé', q:'¿Cuál es la etiqueta de un palé?', ok:2, ops:[
@@ -220,15 +220,15 @@ window.CASO = {
       clave: ['Una etiqueta por tamaño', 'Bote: EAN-13. Caja: ITF-14. Palé: GS1-128.'],
       despues: [
         ['alb','ALB_D02_der','¡Eso es! Así se resuelven los retos.'],
-        ['alb','ALB_D04_der','Sigue mirando la mesa. Algo me dice que hay más.']
+        ['alb','ALB_D04_der','El palé de Aitana llevará la suya. Habrá que leerla.']
       ]
     },
 
     R2: { n:2, nombre:'¿Cuántas cajas trae?', puntos:25, quien:'ait', toalla:'Menos mal que Dualito sabía resolverlo.',
       charla: [
-        ['ait','AIT_D01','Vale… aquí hay un montón de números entre paréntesis.'],
-        ['alb','ALB_D02_der','Ya sabes cómo se lee: cada paréntesis, su dato.'],
-        ['ait','AIT_D04','Pues yo solo quiero saber una cosa. ¿Me ayudas?']
+        ['ait','AIT_D01','Vale, los números de antes. De cerca ya no asustan tanto.'],
+        ['alb','ALB_D02_der','Uno de ellos dice cuántas cajas lleva el palé.'],
+        ['ait','AIT_D04','¡Justo lo que necesito saber! ¿Me ayudas a leerlo?']
       ],
       partes: [
         { tipo:'escribir', tab:'Leer la cantidad', q:'¿Cuántas cajas trae este palé?',
@@ -248,14 +248,14 @@ window.CASO = {
       explicacion: 'El (37) dice cuántas cajas lleva el palé: 48. El albarán de Aitana dice 2. Si lo que llega no coincide con lo pedido, no se firma.',
       clave: ['48 cajas, no 2', 'El (37) dice 48. El albarán, 2. No se firma.'],
       despues: [
-        ['ait','AIT_D04','Cuarenta y ocho cajas… y yo pedí dos. No firmo.'],
-        ['alb','ALB_D02_der','Bien dicho. Sigue mirando, que aún quedan cosas por ver.']
+        ['ait','AIT_D04','Cuarenta y ocho cajas… ¿Dónde pensaban que iba a meterlas? No firmo.'],
+        ['alb','ALB_D02_der','Bien dicho. Lo que no cuadra, no se firma.']
       ]
     },
 
     R3: { n:3, nombre:'La matrícula del palé', puntos:25, quien:'dua', toalla:'Menos mal que Alberto sabía resolverlo.',
       charla: [
-        ['dua','dua_09','¡Tranquilas! Cada palé tiene su propio número.'],
+        ['dua','dua_09','¡Que no cunda el pánico! Cada palé tiene su propio número.'],
         ['dua','dua_06','Como la matrícula de un coche: no hay dos iguales.'],
         ['dua','dua_01','Se llama SSCC. Va detrás del (00).'],
         ['rep','REP_D05_der','¡Mi hoja de ruta trae la etiqueta de cada entrega: A, B y C!'],
@@ -286,14 +286,14 @@ window.CASO = {
       charla: [
         ['dua','dua_03','¡Bien pensado! La pintura textil también caduca.'],
         ['dua','dua_05','Uy, esta etiqueta lleva dos fechas. ¡Cuidado!'],
-        ['ait','AIT_D04','Pues vamos a mirarla juntos antes de firmar.']
+        ['ait','AIT_D04','Dos fechas… y solo una es la que me importa. ¿La buscamos?']
       ],
       partes: [
         { tipo:'escribir', tab:'Leer la fecha', q:'¿Cuándo caducan las pinturas?',
           etiqueta:{ cod:'gs1', hr:'(01)18412345678902 (11)261120 (17)270630 (10)L2706' },
           campos:[ { t:'Día', n:2, ok:'30' }, { t:'Mes', n:2, ok:'06' }, { t:'Año', n:2, ok:'27' } ],
           hecho:'30/06/2027' },
-        { tipo:'decision', tab:'Decidir', q:'Hoy es 1 de diciembre de 2026. Llegan 2 cajas, como dice el albarán. ¿Qué hace?',
+        { tipo:'decision', tab:'Decidir', q:'Hoy es 1 de diciembre de 2026. Llegan 2 cajas, como dice el albarán. ¿Qué hace Aitana?',
           etiqueta:{ cod:'gs1', hr:'(01)18412345678902 (11)261120 (17)270630 (10)L2706' },
           ops:['Firma el albarán', 'No firma'], ok:0 }
       ],

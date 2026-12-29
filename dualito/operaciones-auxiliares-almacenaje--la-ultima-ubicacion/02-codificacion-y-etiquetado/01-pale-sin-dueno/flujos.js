@@ -3,9 +3,13 @@
    y solo se mueve lo que entra o sale. */
 (()=>{
 const D=window.DUA,CASO=window.CASO,$=i=>document.getElementById(i),TODAS=['v1','v2','v3'];
-/* en un móvil solo se dibuja una pantalla (la del propio móvil), a todo el ancho; las otras dos se eligen arriba */
-const ESTRECHO=innerWidth<=760;let IDS=ESTRECHO?[/Android/i.test(navigator.userAgent)?'v3':'v2']:TODAS;const SS=()=>IDS.map($);
-const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''})};soloUna();
+/* dos maneras de abrir el mismo caso:
+   · normal: el juego llena la pantalla del aparato que lo abre (v1 tumbado u ordenador, v2 iPhone, v3 Android), sin marcos ni barra de pasos
+   · con ?panel: las tres pantallas a la vez, con pasos y mapa. En un móvil se ve un aparato y los otros dos se eligen arriba */
+const PANEL=/[?&]panel\b/.test(location.search),UA=navigator.userAgent,ANDROID=/Android/i.test(UA),MOVIL=()=>matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<500;
+const equipo=()=>!MOVIL()&&innerWidth/innerHeight>=1.05?'v1':ANDROID?'v3':'v2';
+const ESTRECHO=PANEL&&innerWidth<=760;let IDS=!PANEL?[equipo()]:ESTRECHO?[ANDROID?'v3':'v2']:TODAS;const SS=()=>IDS.map($);
+const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''})};soloUna();
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(ITF|GS1|EAN)-(?=\d)/g,'$1\u2011').replace(/: (?=(ITF|GS1|EAN)\u2011)/g,':\u00a0');/* los códigos no se parten entre dos líneas */
 const NOM={ait:'Aitana',alb:'Alberto',dua:'Dualito'};Object.entries(CASO.gente||{}).forEach(([k,g])=>{NOM[k]=g.nombre;if(!D.C[k])D.C[k]=g.color||'#5b4a9e'});const CMP={ait:0,alb:1,dua:2};
 const SALE='cubic-bezier(.22,1,.36,1)',ENTRA='cubic-bezier(.4,0,.2,1)';
@@ -87,6 +91,8 @@ function hoja(k){const r=CASO.retos[k],s=G.R[k],n=s.parte,p=r.partes[n],dos=r.pa
  const b=dos&&n<r.partes.length-1?['Siguiente',!hecha(k,n),'sig']:falta>=0&&falta!=n?['Ir a la parte '+(falta+1),false,'falta']:['Comprobar',falta>=0,'comp'];
  return `${dos?`<div class="stp2 fTabs">${r.partes.map((x,i)=>`<button data-p="${i}" class="${i==n?'act':hecha(k,i)?'ok':'pend'}"><b>${hecha(k,i)&&i!=n?esc(resumen(k,i)):esc(x.tab||'Parte '+(i+1))}</b></button>`).join('')}</div>`:''}<div class="fCu"><h4>${esc(p.q)}</h4>${cuerpo(k,n)}</div><div class="pieh"><span class="der"><button class="b p fComp${b[1]?' dis':''}" data-a="${b[2]}" ${b[1]?'aria-disabled="true"':''}>${b[0]}${D.sv('<path d="M9.5 6l6 6-6 6"/>')}</button></span></div>`}
 
+/* película antigua: motas que suben despacio, algún pelo y una raya que tiembla. Va detrás del texto y pesa poco (solo transform y opacity) */
+const PELI=(()=>{let s=9,r=()=>(s=(s*16807)%2147483647)/2147483647,h='';for(let i=0;i<26;i++)h+=`<i class="mo" style="--x:${(r()*100).toFixed(1)}%;--y:${(r()*100).toFixed(1)}%;--z:${(2+r()*5).toFixed(1)};--t:${(5+r()*7).toFixed(1)}s;--d:${(-r()*12).toFixed(1)}s;--q:${(r()*40-20).toFixed(0)}px"></i>`;for(let i=0;i<4;i++)h+=`<i class="pe" style="--x:${(8+r()*84).toFixed(0)}%;--y:${(18+r()*60).toFixed(0)}%;--g:${(r()*180).toFixed(0)}deg;--d:${(-r()*7).toFixed(1)}s"></i>`;return `<div class="fPeli" aria-hidden="true">${h}<i class="ra"></i><i class="ra b"></i></div>`})();
 /* ---------- pantallas ---------- */
 const PINTA={
  portada:(st,m)=>`<div class="halo"></div><i class="rayo r1"></i><i class="rayo r2"></i><i class="rayo r3"></i><div class="cent">${D.D}${D.marca(...CASO.titulo)}${guardada()?`<button class="b p xl fGo" data-sigue="1">Continuar</button><button class="fCero">Empezar de cero</button>`:'<button class="b p xl fGo">Empezar</button>'}</div>${D.firma}`,
@@ -101,12 +107,12 @@ const PINTA={
  fallo:(st,m)=>{const r=CASO.retos[st.reto],s=G.R[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>Reto ${r.n}</small>Ahora vale</h3><span class="fNum" data-de="${s.antes||r.puntos}" data-a="${s.vale}"><b>${s.antes||r.puntos}</b> de ${r.puntos}</span>${D.SIG('Volver al reto','fGo')}<button class="fSec fCuad">${D.BOMB}Ver pistas en el cuaderno</button></div>`},
  puntos:(st,m)=>{const r=CASO.retos[st.reto],p=G.pts[st.reto]||0,t=total(),no=G.R[st.reto].toalla;return `${fondoReto(st,m)}<div class="pts os fPts">${D.DM}<h3><small>${no?'Otra vez será':'¡Bien hecho!'}</small>Reto ${r.n} ${no?'no superado':'superado'}</h3><div class="filas vidrio"><div class="fila"><small>Sumas</small><span class="fN2" data-de="0" data-a="${p}" data-pre="${no?'':'+'}">${no?'':'+'}0</span></div><div class="fila col"><div class="fx"><small>Total del caso</small><span class="fN2" data-de="${t-p}" data-a="${t}" data-pos=" de 100">${t-p}</span></div><div class="bar"><i class="fBar" style="width:${t-p}%" data-a="${t}"></i></div></div></div>${D.SIG(no?'Continuar':'Ver la respuesta','fGo')}</div>`},
  resp:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraN(objDe(st))}<div class="sol fSol"><div class="solc"><div class="solh">${CHECK}<span><small>Solución del reto</small>${esc(r.solucion)}</span></div>${pinSol(r)}<div class="solv">${esc(r.explicacion)}</div></div></div><div class="panel fPan"><div class="tx"><span class="quien" style="--qc:${D.C.dua}">Dualito</span><p class="dice" data-t="${esc(r.apuntado||'¡Apuntado! Así no se nos olvida.')}"></p></div><div class="bots">${D.SIG('Seguir','fGo')}</div></div>`},
- clave:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraN(objDe(st))}<div class="apPc fAp"><div class="apC fCl"><div class="fClH">${D.D}<span><small>Pista clave</small><b>${esc(r.clave[0])}</b></span></div><p>${esc(r.clave[1])}</p><button class="b p fGuar">Guardar en el cuaderno${D.sv('<path d="M12 19V6M6 12l6-6 6 6"/>')}</button></div></div>`},
+ clave:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraN(objDe(st))}<div class="apPc fAp"><div class="apC fCl"><div class="fClH">${D.D}<span><small>Pista clave</small><b>${esc(r.clave[0])}</b></span></div><p>${esc(r.clave[1])}</p><button class="b p fGuar">Guardar en el cuaderno${FLECHA}</button></div></div>`},
  toalla:(st,m)=>PINTA.comp(st,m),
- cierre:(st,m)=>`<div class="fCine"><img src="img/${FONDO[st.fondo||'acera'].i}" alt=""><div class="fCv"></div><i class="fB1"></i><i class="fB2"></i><p></p><div class="fSello"><b>Caso cerrado</b><div class="fTres"><img src="img/lc2.webp" alt="Alberto"><img src="img/dc2.webp" alt="Dualito"><img src="img/ac7.webp" alt="Aitana"></div></div><small class="fToca">Toca para seguir</small></div>`,
+ cierre:(st,m)=>`<div class="fCine"><img src="img/${FONDO[st.fondo||'acera'].i}" alt=""><div class="fCv"></div>${PELI}<i class="fB1"></i><i class="fB2"></i><p></p><div class="fSello"><b>Caso cerrado</b><div class="fTres"><img src="img/lc2.webp" alt="Alberto"><img src="img/dc2.webp" alt="Dualito"><img src="img/ac7.webp" alt="Aitana"></div></div><small class="fToca">Toca para seguir</small></div>`,
  final:(st,m)=>`<div class="halo"></div><div class="lgf pap finS halo2">${D.SKY}</div><div class="cabF finT">${D.marca(...CASO.titulo)}</div><div class="pts finP fPts">${D.D}<h3>Caso resuelto</h3><div class="filas vidrio"><div class="fila col"><div class="fx"><small>Puntuación final</small><span class="cntF"><span class="fN2" data-de="0" data-a="${total()}">0</span><i>de 100</i></span></div><div class="bar"><i class="fBar" style="width:0%" data-a="${total()}"></i></div></div><div class="fila"><small>Fallos</small><span class="flF">${G.fallos}</span></div></div><button class="b p fCopN"><span>Copiar código de nota</span>${ICOP()}</button></div>${D.firma}`};
 /* código de nota: el texto que el alumno pega en Moodle. Lleva un control para ver si se ha tocado a mano */
-const ICOP=()=>'<svg class="iCop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V4.500A1.500 1.500 0 0 1 4.500 3h9A1.500 1.500 0 0 1 15 4.500V5"/></svg>',IOK=()=>'<svg class="iCop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const ICOP=()=>'<svg class="iCop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V4.500A1.500 1.500 0 0 1 4.500 3h9A1.500 1.500 0 0 1 15 4.500V5"/></svg>',IOK=()=>'<svg class="iCop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const codNota=()=>{const b=`DUALITO-${CAJA.split(':')[1].toUpperCase()}-N${String(total()).padStart(3,'0')}-F${G.fallos}`;let h=7;for(const c of b)h=(h*31+c.charCodeAt(0))%46656;return b+'-'+h.toString(36).toUpperCase().padStart(3,'0')};FL.codNota=codNota;
 const objDe=st=>{if(st.objetivo)return st.objetivo;const h=S[st.reto+'h'];return h?h.objetivo:''};
 const OSC=st=>['intro','reto','comp','toalla','fallo','puntos','resp','clave','cierre'].includes(st.k);
@@ -208,14 +214,16 @@ const TR={
  /* 2 · Dentro del visor: la cara de Dualito crece hasta llenar la pantalla, los ojos salen por los lados, un instante a oscuras y se abre el sitio nuevo.
     Nada mide más que la pantalla: la cara es un recorte (clip-path) de una capa plana y el círculo final es un agujero en el telón. Una cara
     gigante escalada (versión anterior) dejaba trozos blancos en el móvil, porque el navegador no puede guardar capas tan grandes. */
- async visor(st,hs,ant,listo){const T=1450,E='cubic-bezier(.62,.02,.3,1)',V=SS().map(sc=>{const c=sc.querySelector('.cent .cara'),r=c.getBoundingClientRect(),R=sc.getBoundingClientRect(),k=sc.offsetWidth/R.width,W=sc.offsetWidth,H=sc.offsetHeight,w0=r.width*k,w1=Math.max(1.95*W,2.7*H);
+ async visor(st,hs,ant,listo){const T=1450,E='cubic-bezier(.62,.02,.3,1)',V=SS().map(sc=>{const c=sc.querySelector('.cent .cara'),r=c.getBoundingClientRect(),R=sc.getBoundingClientRect(),k=sc.offsetWidth/R.width,
+   /* los ojos salen de donde están en ese instante, con su color y su brillo: nada salta al centro */OJ=[...c.querySelectorAll('.ojos i')].slice(0,2).map(i=>{const q=i.getBoundingClientRect(),z=getComputedStyle(i);return {dx:(q.left+q.width/2-r.left-r.width/2)/r.width,dy:(q.top+q.height/2-r.top-r.height/2)/r.width,al:q.height/r.width/(40/150),bg:z.backgroundColor,em:parseFloat(z.fontSize)}}),W=sc.offsetWidth,H=sc.offsetHeight,w0=r.width*k,w1=Math.max(1.95*W,2.7*H);
    const x0=(r.left+r.width/2-R.left)*k,y0=(r.top+r.height/2-R.top)*k,v=velo(sc,'background:transparent;opacity:1;overflow:hidden;z-index:57','fVis');sc.classList.add('fQuieta');
-   v.innerHTML='<i class="vb"></i><i class="vn"></i><i class="vo a"></i><i class="vo n"></i>';c.style.visibility='hidden';
+   v.innerHTML='<i class="vh"></i><i class="vb"></i><i class="vn"></i><i class="vo a"></i><i class="vo n"></i>';c.style.visibility='hidden';
    /* tres momentos: donde está, un poco más pequeña (coge impulso) y dentro */
    const M=[[x0,y0,w0],[W/2+(x0-W/2)*.98,H/2+(y0-H/2)*.98,w0*.94],[W/2,H/2,w1]],of=[0,.16,1],an2=(e,K)=>e.animate(K.map((x,i)=>({...x,offset:of[i],...(i==1?{easing:E}:{})})),{duration:T,fill:'forwards'});
    const caja=(m,g)=>{const w=m[2]*(1+g*2),h=m[2]/1.5+m[2]*g*2;return {clipPath:`inset(${(m[1]-h/2).toFixed(1)}px ${(W-m[0]-w/2).toFixed(1)}px ${(H-m[1]-h/2).toFixed(1)}px ${(m[0]-w/2).toFixed(1)}px round ${(h/2).toFixed(1)}px)`}};
-   an2(v.children[0],M.map((m,i)=>caja(m,i<2?.065:.014)));an2(v.children[1],M.map(m=>caja(m,0)));
-   const em=Math.min(w1,W*2.2)/150;[...v.querySelectorAll('.vo')].forEach((e,i)=>{const s=i?1:-1;e.style.cssText=`width:${18*em}px;height:${40*em}px;margin:${-20*em}px 0 0 ${-9*em}px;border-radius:${9*em}px`;const pos=(m,z)=>({transform:`translate(${(m[0]+s*z*m[2]/150).toFixed(1)}px,${m[1].toFixed(1)}px) scale(${(m[2]/150/em).toFixed(4)})`});an2(e,[pos(M[0],24),pos(M[1],24),pos(M[2],70)]);e.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,offset:.9},{opacity:0}],{duration:T,fill:'forwards'})});
+   /* el halo de la cara la acompaña y se apaga al entrar */{const h=v.children[0];h.style.cssText=`width:${w0}px;height:${w0/1.5}px;margin:${-w0/3}px 0 0 ${-w0/2}px;border-radius:99px;box-shadow:${getComputedStyle(c).boxShadow}`;an2(h,M.map(m=>({transform:`translate(${m[0].toFixed(1)}px,${m[1].toFixed(1)}px) scale(${Math.min(3,m[2]/w0).toFixed(4)})`})));h.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0,offset:.42},{opacity:0}],{duration:T,fill:'forwards'})}
+   an2(v.children[1],M.map((m,i)=>caja(m,i<2?.065:.014)));an2(v.children[2],M.map(m=>caja(m,0)));
+   const em=Math.min(w1,W*2.2)/150;[...v.querySelectorAll('.vo')].forEach((e,i)=>{const s=i?1:-1,o=OJ[i];e.style.cssText=`width:${18*em}px;height:${40*em}px;margin:${-20*em}px 0 0 ${-9*em}px;border-radius:${9*em}px;background:${o.bg};box-shadow:0 0 ${14*em}px ${o.bg.replace('rgb(','rgba(').replace(')',',.67)')}`;const pos=(m,x,y,a)=>{const z=m[2]/150/em;return {transform:`translate(${(m[0]+x*m[2]).toFixed(1)}px,${(m[1]+y*m[2]).toFixed(1)}px) scale(${z.toFixed(4)},${(z*a).toFixed(4)})`}};an2(e,[pos(M[0],o.dx,o.dy,Math.max(.08,Math.min(1,o.al))),pos(M[1],o.dx,o.dy,1),pos(M[2],s*70/150,0,1)]);e.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,offset:.9},{opacity:0}],{duration:T,fill:'forwards'})});
    [...sc.querySelector('.cent').children].forEach(e=>{if(e!==c)e.animate([{opacity:1},{opacity:0}],{duration:420,easing:ENTRA,fill:'forwards'})});return v});
   await espera(T+40);V.forEach(v=>{v.innerHTML='';v.style.background='#17151c'});await cuadro();pone(st,hs);inicia(st,1,ant);await cuadro();await cuadro();
   /* el telón se abre desde el centro del visor nuevo */
@@ -241,7 +249,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.cuSon');if(b)se
 
 /* ---------- arranque de cada pantalla ---------- */
 function prep(st){if(st.k=='portada'&&FL.hist.length&&S[FL.cur]&&S[FL.cur].k=='final'){nueva();olvida()}if(st.k=='investigar')invPrep(st);
- if(st.k=='comp'&&!FL.res)FL.res={ok:1,t:['¡Correcto!','Así, sí']}}
+ if(st.k=='comp'&&!FL.res)FL.res={ok:1,t:['¡Correcto!','Sabía que lo verías']}}
 const activo=(st,f)=>(...a)=>{if(S[FL.cur]===st)f(...a)};
 function inicia(st,modo){
  if(st.k=='lugar')setTimeout(activo(st,()=>pasa(st.next)),4700);
@@ -266,9 +274,12 @@ const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v
 const DUAIZQ={dn_06:'dn_11',dn_02:'dn_11'},DUADER={dn_02:'dn_06',dn_08:'dn_01',dn_09:'dn_03',dn_10:'dn_04',dn_11:'dn_06'};
 const DUAPOSE=(p,l)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return (l=='izq'?DUAIZQ:DUADER)[k]||k};
 const REPOSO={alb:'ALB_D01_der',ait:'AIT_D01',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
+const GEN=CASO.gente||{};for(const k in GEN)if(GEN[k].reposo)REPOSO[k]=GEN[k].reposo;
 /* las posturas fuertes no se quedan congeladas: quien lleva dos frases callado vuelve a una de escucha */
-const RELAJA={ALB_D02_der:'ALB_D01_der',ALB_D04_der:'ALB_D01_der',AIT_D05:'AIT_D01',AIT_D07:'AIT_D01',AIT_D06:'AIT_D04',AIT_D08:'AIT_D04',REP_D02_der:'REP_D05_der',REP_D03_der:'REP_D05_der',REP_D04_der:'REP_D05_der',REP_D06_der:'REP_D05_der',REP_D07_der:'REP_D05_der',SER_D02_der:'SER_D01_der',SER_D04_der:'SER_D01_der',dn_03:'dn_01',dn_04:'dn_01',dn_05:'dn_01',dn_07:'dn_01',dn_09:'dn_01'};
-function estado(L,i,b){let e=b?b.e:{};const pose=b?{...b.pose}:{...REPOSO},t=b?{...b.t}:{};for(let j=0;j<=i;j++){const l=L[j];if(l[3]&&l[3].esc)e=l[3].esc;if(l[3]&&l[3].pos)Object.assign(pose,l[3].pos);if(l[0]=='nar')continue;if(l[1])pose[l[0]]=l[1];t[l[0]]=0;for(const q in pose)if(q!=l[0]&&(t[q]=(t[q]||0)+1)>=2){const k=q=='dua'?D.DN(pose[q]):pose[q];if(RELAJA[k])pose[q]=RELAJA[k]}}return {e,pose,t}}
+const RELAJA={ALB_D02_der:'ALB_D01_der',ALB_D04_der:'ALB_D01_der',AIT_D05:'AIT_D01',AIT_D07:'AIT_D01',AIT_D04:'AIT_D03',AIT_D06:'AIT_D01',AIT_D08:'AIT_D03',REP_D02_der:'REP_D05_der',REP_D03_der:'REP_D05_der',REP_D04_der:'REP_D05_der',REP_D06_der:'REP_D05_der',REP_D07_der:'REP_D05_der',SER_D02_der:'SER_D01_der',SER_D04_der:'SER_D01_der',dn_03:'dn_01',dn_04:'dn_01',dn_05:'dn_01',dn_07:'dn_01',dn_09:'dn_01'};
+/* nadie habla a la vez: con un brazo levantado para hablar solo puede estar quien tiene la palabra. Los demás bajan el brazo en ese mismo instante, lo pida o no el guion */
+const HABLA=/^(ALB_D0[24]|AIT_D04|REP_D02|SER_D0[24])/;for(const k in GEN)for(const K in GEN[k].poses||{})if(K!=GEN[k].reposo&&!RELAJA[K])RELAJA[K]=GEN[k].reposo;const habla=K=>HABLA.test(K)||Object.values(GEN).some(g=>(g.habla||[]).includes(K));
+function estado(L,i,b){let e=b?b.e:{};const pose=b?{...b.pose}:{...REPOSO},t=b?{...b.t}:{};for(let j=0;j<=i;j++){const l=L[j];if(l[3]&&l[3].esc)e=l[3].esc;if(l[3]&&l[3].pos)Object.assign(pose,l[3].pos);if(l[0]=='nar')continue;if(l[1])pose[l[0]]=l[1];t[l[0]]=0;for(const q in pose)if(q!=l[0]&&(t[q]=(t[q]||0)+1)>=2){const k=q=='dua'?D.DN(pose[q]):pose[q];if(RELAJA[k])pose[q]=RELAJA[k]}for(const q in pose)if(q!=l[0]&&habla(pose[q]))pose[q]=RELAJA[pose[q]]||REPOSO[q]}return {e,pose,t}}
 /* una charla sin colocación propia hereda la de la charla anterior del mismo sitio */
 const base=st=>{if((st.L[0][3]||{}).esc)return null;for(let i=ORDEN.indexOf(st.id)-1;i>=0;i--){const a=S[ORDEN[i]];if(a.k=='lugar')return null;if(a.k=='charla'&&a.fondo==st.fondo)return estado(a.L,a.L.length-1,base(a))}return null};
 function charla(st,modo){const c=FL.c={st,i:-1,b:base(st)};if((st.L[0][3]||{}).espera=='puerta')puerta(c);else linea(c,0,modo)}
@@ -293,10 +304,13 @@ function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pr
  clearInterval(c.t);if(x.espera){c.t=setInterval(()=>{if(FL.c!==c||S[FL.cur]!==c.st){clearInterval(c.t);return}const ab=SS().some(s=>s.querySelector('.cuB:not(.cierra)'));if(x.espera=='abrirCuaderno'?ab:!ab){clearInterval(c.t);setTimeout(()=>{if(FL.c===c&&c.i==i)i<L.length-1?linea(c,i+1):pasa(siguiente(c.st.id))},x.espera=='abrirCuaderno'?640:460)}},90)}}
 document.addEventListener('click',e=>{const s=e.target.closest('.s.fCierra');if(s&&e.target.closest('.fPan')&&!e.target.closest('.fSalta'))D.cuCierra(s)});/* tocar el cuadro también es «fuera» */
 /* tutorial del cuaderno: mismo cuadro de siempre, y una señal en la barra */
+/* dibujos propios de los avisos: la flecha es la misma de «Guardar en el cuaderno»; la mano toca y deja una onda */
+const FLECHA='<svg class="fFle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11.500l7-7 7 7"/></svg>';
+const DEDO='<svg class="fDed" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="on" d="M6.200 10.200a6 6 0 0 1 11.600-2.100"/><path class="ma" d="M10 16V9.700a2 2 0 0 1 4 0v4.600l5.300 1.100a3 3 0 0 1 2.300 3.500l-.6 2.900a4.600 4.600 0 0 1-4.500 3.700h-2.300a5 5 0 0 1-3.900-1.900l-3.900-4.900a1.900 1.900 0 0 1 2.700-2.600z"/></svg>';
 const SALTA=q=>`<button class="fSalta" data-s="${q}" data-t="Mantén para saltar">Mantén para saltar</button>`;
 function tutorialC(sc,x,tut){const b=sc.querySelector('.barra'),ab=x.espera=='abrirCuaderno',ce=x.espera=='cerrarCuaderno';senal(sc,ab);sc.classList.toggle('fTutC',!!tut);sc.classList.toggle('fCierra',ce);
  let v=sc.querySelector('.fVT');if(ab&&!v){sc.insertAdjacentHTML('beforeend','<div class="fVT"></div>');v=sc.lastElementChild;an(v,[{opacity:0},{opacity:1}],{duration:420})}else if(!ab&&v){v.style.pointerEvents='none';v.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).onfinish=()=>v.remove()}
- quitaAqui(sc);if(ab||ce){sc.insertAdjacentHTML('beforeend',`<div class="fAqui ${ab?'sube':'fuera'}"><i class="ar"></i><span>${ab?'Toca aquí':'Toca fuera para cerrar'}</span></div>`);an(sc.lastElementChild,[{opacity:0},{opacity:1}],{duration:320,delay:ab?500:300})}
+ quitaAqui(sc);if(ab||ce){sc.insertAdjacentHTML('beforeend',`<div class="fAqui ${ab?'sube':'fuera'}">${ab?FLECHA:DEDO}<span>${ab?'Toca aquí':'Toca fuera para cerrar'}</span></div>`);an(sc.lastElementChild,[{opacity:0},{opacity:1}],{duration:320,delay:ab?500:300})}
  const p=sc.querySelector('.fPan'),s=p.querySelector('.fSalta');if(tut&&!s){p.insertAdjacentHTML('beforeend',SALTA('cu'));an(p.lastElementChild,[{opacity:0},{opacity:1}],{duration:320})}else if(!tut&&s)s.remove()}
 /* la señal de la barra: un brillo que sube y baja de intensidad, igual en ordenador y en móvil */
 function senal(sc,si){const b=sc.querySelector('.barra');if(!b)return;let g=b.querySelector('.fBri');if(si&&!g){b.insertAdjacentHTML('beforeend','<i class="fBri"></i>');an(b.lastElementChild,[{opacity:0},{opacity:.45}],{duration:400})}else if(!si&&g)g.remove()}
@@ -370,7 +384,7 @@ document.addEventListener('pointerup',e=>{const st=S[FL.cur];if(!st||st.k!='inve
  if(!e.target.closest('.rad2,.pg,.fb'))onda(inv,e);
  const co=e.target.closest('.chp,.cur');if(co&&!inv.querySelector('.pg')){const q=st.cosas?st.cosas[co.dataset.k]:{d:(st.senuelos||[])[co.dataset.k]||'Nada raro por aquí.'},V=G.cosas[st.id]=G.cosas[st.id]||new Set(),i=+co.dataset.k;/* un solo mensaje por objeto; tocar dos veces seguidas no lo reinicia */if(!(co.matches('.chp')&&G.chOk[st.id].has(i))&&!(inv._u==i&&inv.querySelector('.toast.on'))){inv._u=i;toast(inv,q.d,q.t)}V.add(i);
   if(co.matches('.chp')&&!G.chOk[st.id].has(i)){G.chOk[st.id].add(i);G.chispas++;suena('chispa');SS().forEach(sc=>{const o=sc.querySelector(`.chp[data-k="${i}"]`);if(o&&o!==co)o.classList.add('ya')})}}
- setTimeout(()=>{const g=inv.querySelector('.pg .gu');if(g)g.firstChild.textContent='Guardar pista'},0)},true);
+},true);
 /* guardar: la tarjeta se encoge y entra en el cuaderno (la barra de arriba) */
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.pg .gu');if(!g)return;const st=S[FL.cur];if(!st||st.k!='investigar')return;const pg=g.closest('.pg'),i=+pg.dataset.i,p=st.P[i],sc=pg.closest('.s'),inv=pg.closest('.inv');
  const cl=pg.cloneNode(true),R=inv.getBoundingClientRect(),r=pg.getBoundingClientRect(),c=sc.querySelector('.barra .cara').getBoundingClientRect(),k=inv.offsetWidth/R.width;cl.classList.add('fVuela');inv.appendChild(cl);
@@ -402,8 +416,10 @@ document.addEventListener('keydown',e=>{const f=e.target.closest&&e.target.close
  const o=e.target.closest&&e.target.closest('div.fOp');if(o&&(e.key=='Enter'||e.key==' ')){e.preventDefault();o.click()}});
 const azar=a=>a[Math.random()*a.length|0];
 /* coletillas de la comprobación: genéricas, nunca nombran el caso. Sin repetir la última */
-const COLA={si:['Eres una máquina','Ni Sherlock tan rápido','Te sales','Fino, finísimo','Nivel: experto','Esto se te da de lujo','Así, sí','Lo petas'],no:['Por un pelo','Uy, casi','Error con estilo, pero error','A la próxima cae','Respira y otra vez','Ese no era, crack']},ULT={};
-const FR=q=>ULT[q]=azar(COLA[q].filter(x=>x!=ULT[q]));
+const COLA={si:['Sabía que lo verías','Todo encaja, como debe ser','Un ojo digno de detective','Elemental… para ti','El misterio pierde una pieza','Justo lo que sospechaba','Ni un detalle se te escapa','Esa cabeza merece un té','Ha sido un placer verlo','Impecable, de principio a fin','Con calma y con cabeza','Otro nudo que se deshace'],
+ no:['Míralo otra vez. Sé que lo ves','Interesante… pero no es eso','La respuesta sigue ahí, esperando','Algo se nos ha escapado','Todo misterio pide paciencia','Una pista falsa. Pasa a menudo','Casi. Vuelve sobre tus pasos','No corras: el detalle está cerca','Hasta los mejores dudan','Respira. Lee. Prueba de nuevo']},ULT={si:[],no:[]};
+/* al azar, sin repetir ninguna de las cinco últimas */
+const FR=q=>{const f=azar(COLA[q].filter(x=>!ULT[q].includes(x)));ULT[q].push(f);if(ULT[q].length>5)ULT[q].shift();return f};
 const bien=k=>CASO.retos[k].partes.every((p,i)=>p.tipo=='escribir'?p.campos.every((w,j)=>w.ok==G.R[k].sel[i][j]):p.ok==G.R[k].sel[i]);
 function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
  if(ok){s.ok=1;s.toalla=0;G.pts[k]=s.vale;G.aciertos++;FL.res={ok:1,euf:r.n>1&&Math.random()<.35};FL.res.t=['¡Correcto!',FR('si')]}
@@ -412,24 +428,35 @@ function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
 
 /* empezar de verdad: partida limpia */
 const empieza=()=>{olvida();nueva();FL.vistoFoco=0;pasa(S.portada.next,FL.entrada)};
+/* «¿Lo vemos en grande?»: solo donde el navegador deja ocupar toda la pantalla (el iPhone no). Diga sí o no, después va la entrada por los ojos */
+const enGrande=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const puedeGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!enGrande()&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!/iP(hone|od)/.test(UA)};
+const quiereto=()=>new Promise(f=>{let u=0,t=0;const L=()=>innerWidth+'x'+innerHeight;let a=L();(function v(){const b=L();b==a?u++:(u=0,a=b);u>5||++t>60?f():setTimeout(v,40)})()});
+function grande(f){const sc=SS()[0];if(!puedeGrande()||sc.querySelector('.fGra')){if(!sc.querySelector('.fGra'))f();return}
+ sc.insertAdjacentHTML('beforeend',`<div class="fGra" role="dialog" aria-modal="true" aria-label="¿Lo vemos en grande?"><div><b>¿Lo vemos en grande?</b><button class="b p" data-g="1">${D.sv('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>')}Pantalla completa</button><button class="fGno" data-g="0">Seguir así</button></div></div>`);const g=sc.lastElementChild;
+ an(g,[{opacity:0},{opacity:1}],{duration:260});an(g.firstElementChild,[{transform:'translateY(16px) scale(.97)'},{transform:'none'}],{duration:420});g.querySelector('.b').focus({preventScroll:true});
+ g.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b||g._o)return;g._o=1;if(b.dataset.g=='1'){const d=document.documentElement;try{await (d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen())}catch(x){}await espera(120);await quiereto()}
+  g.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).finished.then(()=>{g.remove();f()})})}
 const reinicia=()=>{olvida();nueva();FL.hist=[];FL.vistoFoco=0;pasa('portada','negro')};
 /* «?»: créditos y reiniciar */
 document.addEventListener('click',e=>{const sc=e.target.closest('.s');if(!sc)return;const c=sc.querySelector('.fCre');
+ if(e.target.closest('.fGra'))return;
  if(c){if(e.target.closest('.fRei')){c.remove();cuando(reinicia)}else if(!e.target.closest('.fCreC')||e.target.closest('.fCrX')){c.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>c.remove()}return}
  if(!e.target.closest('.ayu')||!['portada','final'].includes((S[FL.cur]||{}).k))return;const hay=S[FL.cur].k=='final'||guardada();
- sc.insertAdjacentHTML('beforeend',`<div class="fCre"><div class="fCreC" role="dialog" aria-label="Créditos"><small>Dualito en juego</small><b>Dualito ${esc(CASO.titulo.join(' '))}</b><p>Creado por Alberto Sánchez Cabanillas para clase de Formación Profesional.</p><div>${hay?'<button class="b p fRei">Reiniciar caso</button>':''}<button class="fCrX">Cerrar</button></div></div></div>`);an(sc.lastElementChild,[{opacity:0},{opacity:1}],{duration:220});an(sc.lastElementChild.firstElementChild,[{translate:'0 16px'},{translate:'0 0'}],{duration:380})});
+ sc.insertAdjacentHTML('beforeend',`<div class="fCre"><div class="fCreC" role="dialog" aria-modal="true" aria-label="Créditos"><b class="fCrT">${D.D}Dualito en juego</b><em>Dualito ${esc(CASO.titulo.join(' '))}</em><p>Creado por <a href="https://albertoideando.com" target="_blank" rel="noopener">Alberto Sánchez Cabanillas</a><br>Docente de Comercio y Marketing</p>${hay?`<button class="b p fRei">${D.sv('<path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4.500 4v4h4"/>')}Reiniciar caso</button>`:''}<small>© El concepto, los personajes, el diseño, los textos y el código de «Dualito en juego» son propiedad de Alberto Sánchez Cabanillas. Todos los derechos reservados.</small></div><button class="fCrX" aria-label="Cerrar">${D.sv('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`);an(sc.lastElementChild,[{opacity:0},{opacity:1}],{duration:220});an(sc.lastElementChild.firstElementChild,[{transform:'scale(.6) translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:360})});
 /* copiar el código de nota: el botón responde con «Copiado» y vuelve */
 const alPorta=async t=>{try{await navigator.clipboard.writeText(t);return 1}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=0;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 document.addEventListener('click',async e=>{const b=e.target.closest('.fCopN');if(!b||b._o)return;b._o=1;const ok=await alPorta(codNota()),s=b.querySelector('span'),pon=(t,i)=>{s.textContent=t;b.querySelector('.iCop').outerHTML=i;[...b.children].forEach(x=>an(x,[{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:240}))};
- b.style.width=b.offsetWidth+'px';if(ok)pon('Copiado',IOK());else pon(codNota(),ICOP());setTimeout(()=>{b._o=0;if(b.isConnected){pon('Copiar código de nota',ICOP());b.style.width=''}},ok?1900:9000)});
+ b.style.width=b.offsetWidth+'px';b.classList.toggle('hecho',!!ok);if(ok)pon('Copiado',IOK());else pon(codNota(),ICOP());setTimeout(()=>{b._o=0;if(b.isConnected){b.classList.remove('hecho');pon('Copiar código de nota',ICOP());b.style.width=''}},ok?1900:9000)});
 
 /* botones que solo avanzan */
 document.addEventListener('click',e=>{if(ocupado)return;const st=S[FL.cur];if(!st)return;
  if(e.target.closest('.fCuad')){const v=e.target.closest('.s')?.id;pasa(st.reto+'r').then(()=>setTimeout(()=>{SS().forEach(s=>{if(!v||s.id==v)D.cuAbre(s)})},900));return}
- if(e.target.closest('.fCero')){empieza();return}
- const g=e.target.closest('.fGo');if(g&&st.k=='portada'){const x=g.dataset.sigue&&guardada();if(x){G=x.g;pasa(x.p,FL.entrada)}else empieza();return}
- if(g){const d=g.closest('.s')?.querySelector('.fPan .dice');if(d&&d._t){SS().forEach(s=>acaba(s.querySelector('.fPan .dice')));return}pasa(siguiente(st.id));return}
- if(e.target.closest('.fGuar')){const r=CASO.retos[st.reto];SS().forEach(s=>s.querySelector('.fGuar').style.pointerEvents='none');if(!G.claves.some(c=>c[0]==r.clave[0]))G.claves.push(r.clave);suena('guarda');ocupado=1;
+ if(e.target.closest('.fGra'))return;
+ if(e.target.closest('.fCero')){grande(empieza);return}
+ const g=e.target.closest('.fGo');if(g&&st.k=='portada'){const x=g.dataset.sigue&&guardada();grande(()=>{if(x){G=x.g;pasa(x.p,FL.entrada)}else empieza()});return}
+ if(g){const d=g.closest('.s')?.querySelector('.fPan .dice');if(d&&d._t){SS().forEach(s=>{const x=s.querySelector('.fPan .dice');if(x)acaba(x)});return}pasa(siguiente(st.id));return}
+ if(e.target.closest('.fGuar')){const r=CASO.retos[st.reto],gb=e.target.closest('.fGuar');if(st.k!='clave'||!r||gb.dataset.ya)return;gb.dataset.ya=1;SS().forEach(s=>s.querySelectorAll('.fGuar').forEach(x=>x.style.pointerEvents='none'));if(!G.claves.some(c=>c[0]==r.clave[0]))G.claves.push(r.clave);suena('guarda');ocupado=1;
   SS().forEach(sc=>{const c=sc.querySelector('.apC'),b=sc.querySelector('.barra .cara'),q=c.getBoundingClientRect(),z=b.getBoundingClientRect(),k=sc.offsetWidth/sc.getBoundingClientRect().width;c.animate([{transform:'none',opacity:1},{opacity:1,offset:.7},{transform:`translate(${(z.left+z.width/2-q.left-q.width/2)*k}px,${(z.top+z.height/2-q.top-q.height/2)*k}px) scale(.06)`,opacity:0}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});setTimeout(()=>{b.classList.remove('chOk');void b.offsetWidth;b.classList.add('chOk')},560)});
   setTimeout(()=>{ocupado=0;pasa(siguiente(st.id))},1050);return}
  if(st.k=='imagen'&&e.target.closest('.s')){pasa(st.next)}
@@ -479,7 +506,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('.fpF [data-r]');
 /* ir a un paso suelto: deja la partida coherente con ese momento */
 /* si hay una transición en marcha, espera a que acabe; solo cuenta el último toque */
 let cola=0;function cuando(f){const y=++cola;(function t(){if(y!=cola)return;ocupado?setTimeout(t,50):f()})()}
-function salta(id){if(ocupado){cuando(()=>salta(id));return}cola++;const st=S[id];if(st.k=='comp')FL.res={ok:1,t:['¡Correcto!','Así, sí']};if(st.k=='toalla'){const s=G.R[st.reto];s.toalla=1;s.ok=0;s.vale=0;G.pts[st.reto]=0}if(st.reto){const s=G.R[st.reto];if(st.k=='fallo'&&!s.antes){s.antes=s.vale;s.vale-=5}if(['puntos','resp','clave'].includes(st.k)&&G.pts[st.reto]==null){G.pts[st.reto]=s.toalla?0:s.vale;s.ok=s.toalla?0:1}if(st.k=='comp')S[st.reto+'c'].next=st.reto+'p'}pasa(id)}
+function salta(id){if(ocupado){cuando(()=>salta(id));return}cola++;const st=S[id];if(st.k=='comp')FL.res={ok:1,t:['¡Correcto!','Sabía que lo verías']};if(st.k=='toalla'){const s=G.R[st.reto];s.toalla=1;s.ok=0;s.vale=0;G.pts[st.reto]=0}if(st.reto){const s=G.R[st.reto];if(st.k=='fallo'&&!s.antes){s.antes=s.vale;s.vale-=5}if(['puntos','resp','clave'].includes(st.k)&&G.pts[st.reto]==null){G.pts[st.reto]=s.toalla?0:s.vale;s.ok=s.toalla?0:1}if(st.k=='comp')S[st.reto+'c'].next=st.reto+'p'}pasa(id)}
 const KIND={charla:'Conversación',investigar:'Investigar',lugar:'Lugar',imagen:'Imagen',cierre:'Cierre',portada:'Pantalla',final:'Pantalla'};
 const ramas=st=>{const o=[];if(st.k=='investigar')st.pistas.forEach(p=>p.reto&&o.push(`pista «${p.t}» → Reto ${CASO.retos[p.reto].n}`));if(st.k=='comp')o.push('fallo → si fallas → reto','acierto → puntos');if(st.k=='reto')o.push('cuaderno: No sé hacerlo → Tiro la toalla');return o};
 const TXT=()=>ORDEN.map(id=>{const s=S[id],n=s.next&&S[s.next];return `${s.n}. [${id}] ${s.t} → ${n?n.n+'. '+n.t:'—'}${ramas(s).map(x=>' | '+x).join('')}`}).join('\n');
@@ -496,6 +523,9 @@ window.FLcheck=()=>{const s=Object.values(CASO.retos).reduce((a,r)=>a+r.puntos,0
 
 document.querySelector('.zona-v').insertAdjacentHTML('afterbegin',`<div id="fPaso"><button data-fp="ant" aria-label="Paso anterior">‹</button><div class="fpI"><small><span class="fpN"></span> · <span class="fpG"></span></small><b class="fpT"></b><div class="fpH"></div></div><button data-fp="sig" aria-label="Paso siguiente">›</button><button data-fp="ini" class="fpR">Empezar de nuevo</button></div>${ESTRECHO?`<div id="fDev">${[['v2','iPhone'],['v3','Galaxy'],['v1','Ordenador']].map(([i,t])=>`<button data-dev="${i}" class="${IDS[0]==i?'on':''}">${t}</button>`).join('')}</div>`:''}`);
 document.querySelector('.notas').insertAdjacentHTML('afterend','<div id="fMapa"></div>');mapa();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dev]');if(!b)return;cuando(()=>{const i=FL.c&&S[FL.cur]===FL.c.st?FL.c.i:0;IDS=[b.dataset.dev];soloUna();document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x===b));pasa(FL.cur,'corte').then(()=>{if(i>0&&FL.c)linea(FL.c,i)})})});
+const cambia=v=>cuando(()=>{const i=FL.c&&S[FL.cur]===FL.c.st?FL.c.i:0;IDS=[v];soloUna();document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x.dataset.dev==v));pasa(FL.cur,'corte').then(()=>{if(i>0&&FL.c)linea(FL.c,i)})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dev]');if(b)cambia(b.dataset.dev)});
+/* juego normal: al girar una tableta o cambiar el tamaño de la ventana se pasa al plano que toca; si es el mismo, solo se recoloca */
+if(!PANEL){let t=0,w=innerWidth,h=innerHeight;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(w==innerWidth&&h==innerHeight||document.activeElement&&document.activeElement.matches('.fIn'))return;w=innerWidth;h=innerHeight;const v=equipo();if(v!=IDS[0]){cambia(v);return}SS().forEach(sc=>{const i=sc.querySelector('.inv');if(i)D.invAjusta(i);const o=sc.querySelector('.fHoja');if(o&&retoAct()){o._m=null;const u=o.querySelector('.fCu');if(u)u.style.minHeight='';const q=u&&u.querySelector('h4');if(q)q.style.minHeight='';fija(o,retoAct())}})},180)})}
 const h0=location.hash.slice(1);pasa(S[h0]?h0:'portada','corte');
 })();

@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
 <title>Dualito y el palé sin dueño</title>
 <meta name="claude:search" content="Maquetas de las pantallas de un juego educativo con un pequeño robot de ojos azul y naranja: portada, cambio de lugar, escena con diálogo, investigar, cuatro tipos de reto, comprobación con puntos, memoria del asistente y final. Cada pantalla se ve a la vez en ordenador, en un iPhone con isla dinámica y en un Android con cámara perforada. Estilo claro con halos de color, como una guía de interfaz de videojuego de aventuras y puzles.">
 <style>
@@ -2632,6 +2633,7 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .hoja.r .stp2 button:before{line-height:1!important;font:800 calc(14*var(--u))/1 Int!important;font-variant-numeric:tabular-nums;padding-top:calc(1*var(--u));box-sizing:border-box;text-align:center}
 .hoja.r .stp2 .ok:before{content:"1"!important;background:var(--navy)!important;color:#fff!important}
 .hoja.r .stp2 .ok+button.ok:before{content:"2"!important}
+.hoja.r .stp2 button+button.ok:before{content:"2"!important}
 .hoja.r .stp2 .ok{color:var(--navy)!important;font-weight:700!important;box-shadow:inset 0 calc(-3*var(--u)) 0 var(--navy)!important}
 .mv .barra,.mv .barra.reto{box-shadow:none!important}
 
@@ -2842,7 +2844,7 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 /* pie: sonido y ajustes */
 .cuPie{display:flex;justify-content:center;gap:calc(10*var(--u));margin-top:calc(14*var(--u))}
 .cuIc{all:unset;cursor:pointer;display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(9*var(--u)) calc(16*var(--u)) calc(9*var(--u)) calc(12*var(--u));border-radius:99px;background:#ffffff8c;box-shadow:inset 0 0 0 1px #15131c14;font:600 calc(15*var(--u))/1 Int;color:#15131cc0;transition:background .2s}
-.cuIc:hover{background:#fff}
+@media(hover:hover){.cuIc:hover{background:#fff}}
 .cuIc svg{width:calc(20*var(--u));height:calc(20*var(--u));fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cuSon .mute{display:none}.cuSon.off .mute{display:inline}.cuSon.off .onda{display:none}
 .pc .s .cuB .cuIc{font-size:calc(20*var(--u));padding:calc(12*var(--u)) calc(22*var(--u)) calc(12*var(--u)) calc(16*var(--u))}
