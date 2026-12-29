@@ -1,0 +1,310 @@
+/* Dualito · Flujos */
+.nav,#var,.notas,.zona-v>.var{display:none!important}
+#fPaso{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:10px 12px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #15131c14,0 10px 30px -18px #0003;font-family:Int,system-ui,sans-serif}
+#fPaso>button{all:unset;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f4f1ea;font:700 24px/1 Int;color:#15131c;transition:background-color .18s,scale .18s}
+#fPaso>button:hover{background:#ece8df}#fPaso>button:active{scale:.94}
+#fPaso .fpR{width:auto;height:auto;padding:12px 16px;border-radius:99px;font-size:14px}
+.fpI{flex:1;min-width:0}.fpI small{display:block;font:600 13px/1.2 Int;color:#c4580a}.fpI b{display:block;font:700 19px/1.25 Bri;color:#15131c;margin-top:3px}
+.fpH{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px;font:500 14px/1.3 Int;color:#3f7d4e}.fpH b{color:#15131c}
+.fpF{color:#5c5866}.fpF button{all:unset;cursor:pointer;margin-left:6px;padding:4px 12px;border-radius:99px;background:#f4f1ea;font-weight:700;color:#15131c}
+.fpF button.on{background:#15131c;color:#fff}
+/* sin cuadro azul al tocar en el móvil */
+.duo *{-webkit-tap-highlight-color:transparent}
+.duo .s,.duo .s *{-webkit-user-select:none;user-select:none}
+/* las entradas las mueve flujos.js: aquí no hay animaciones de entrada propias */
+.s>.hoja,.s>.fSol,.s .solc,.s>.fAp,.s .apC,.s>.fPts,.s>.fPts *:not(.cara):not(.cara *),.s>.panel,.s>.fcv,.s>.barra,.s>.barra *:not(.cara):not(.cara *),.s>.foto,.s>.velo,.s>.bok,.s>.vis{animation:none!important}
+.s>.fPts>*{opacity:1}
+.fSom{position:absolute!important;inset:0;z-index:3;pointer-events:none!important;background:transparent!important}
+.fSom *{pointer-events:none!important}
+.duo .s{background-color:#1b1a20}
+/* conversación */
+/* capa de cada personaje: es la que entra, sale y se balancea */
+.fAc{position:absolute;inset:0;pointer-events:none;transform-origin:var(--ox,50%) 100%;will-change:transform}
+.fAc[data-l=izq]{--ox:30%}.fAc[data-l=der]{--ox:70%}.mv .fAc[data-l=izq]{--ox:20%}.mv .fAc[data-l=der]{--ox:80%}
+.fAc.a-dua{z-index:3}
+.fcv .cvf{opacity:1;filter:none!important}
+.fcv .cvf:not(.esp){scale:1!important}
+.fcv .cvf.dua.fdua{transition:none!important}
+.fcv .cvf.dua img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.fPan{overflow:visible}
+.fNarr{z-index:8!important;background:#bf5508!important;color:#fff;box-sizing:border-box}
+.fNarr:before,.fNarr:after{display:none!important}
+.fNarr .dice{color:#fff!important;font-style:italic}
+.fNarr .b.p{background:#fff!important;color:#15131c!important}
+.fTutC .barra{z-index:9}
+/* investigar: foto 16:9 */
+.f169 .lz{aspect-ratio:16/9!important}
+.fPre{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fVuela{pointer-events:none;z-index:20!important;animation:none!important;transition:none!important}
+/* imagen de apoyo: a pantalla completa */
+.fImg{position:absolute;inset:0;background:#000;overflow:hidden;cursor:pointer}
+.fImg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;animation:fLento 9s ease-out both}
+.mv .fImg img{object-position:50% 50%}
+@keyframes fLento{from{transform:scale(1.07)}to{transform:none}}
+.insT.fOn{opacity:1!important;animation:none!important}
+/* retos */
+.fHoja .fCu{display:flex;flex-direction:column;gap:calc(18*var(--u))}
+.fHoja .fOp{cursor:pointer}
+.fHoja .lab .hr{overflow-wrap:anywhere}
+.fHoja .lab.mini img{object-fit:contain;width:100%}
+.fHoja .cj{position:relative}
+.fEnt{display:block;font:700 calc(15*var(--u))/1.2 Int;color:var(--ink);margin-bottom:calc(6*var(--u))}
+.pc .fEnt{font-size:calc(18*var(--u))}
+.fRd{touch-action:none;cursor:ns-resize}
+.fDec{display:grid;gap:calc(12*var(--u))}
+.fNum{font:500 calc(24*var(--u))/1 Int;font-variant-numeric:tabular-nums}.fNum b{font:800 calc(84*var(--u))/1 Bri;letter-spacing:-.04em}
+.fN2{font:800 calc(30*var(--u))/1 Bri;font-variant-numeric:tabular-nums}
+.fBar{transition:width .9s cubic-bezier(.22,1,.36,1)!important;animation:none!important}
+.fSec{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:calc(8*var(--u));font:700 calc(17*var(--u))/1 Int;color:#fff;padding:calc(12*var(--u)) calc(18*var(--u));border-radius:99px;box-shadow:inset 0 0 0 calc(2*var(--u)) #ffffff66}
+.fSec svg{width:1.3em;height:1.3em}
+.cuL li.vac{list-style:none;color:#15131c80}
+.fPts .filas .fN2{color:var(--navy)}
+.fAp p strong{display:block;margin-bottom:calc(4*var(--u))}.fAp .fGuar{margin-top:calc(8*var(--u))}
+.fHoja .cajas3 .lab .hr{letter-spacing:0}.pc .fHoja .cajas3 .lab .hr{font-size:calc(13.5*var(--u))}
+.pc .insT.fOn{left:auto;right:calc(34*var(--u));translate:none}
+/* cierre */
+.fCine{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;cursor:pointer}
+.fCine>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fPan2 18s linear both}
+@keyframes fPan2{from{transform:scale(1.22) translateX(3%)}to{transform:scale(1.04)}}
+.fCv{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0b0f1a66,#0b0f1ae0)}
+.fB1,.fB2{position:absolute;left:0;right:0;height:13%;background:#000;animation:fBan 1s cubic-bezier(.22,1,.36,1) .5s both}.fB1{top:0;--d:-100%}.fB2{bottom:0;--d:100%}
+@keyframes fBan{from{transform:translateY(var(--d))}}
+.fCine p{position:absolute;left:8%;right:8%;top:50%;translate:0 -50%;margin:0;text-align:center;font:700 calc(48*var(--u))/1.2 Bri;letter-spacing:-.02em;text-wrap:balance;opacity:0}
+.mv .fCine p{font-size:calc(30*var(--u))}
+.fSello{position:absolute;inset:13% 0;display:grid;place-content:center;justify-items:center;gap:calc(10*var(--u));opacity:0;text-align:center}
+.fin .fSello{animation:fSell .7s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes fSell{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
+.fSello small{font:600 calc(20*var(--u))/1.2 Int;color:#ffd2a8}.fSello b{font:800 calc(110*var(--u))/1 Bri;letter-spacing:-.04em}
+.mv .fSello b{font-size:calc(54*var(--u))}.mv .fSello small{font-size:calc(16*var(--u))}
+.fSello img{height:calc(230*var(--u));margin-top:calc(8*var(--u))}
+.fToca{position:absolute;left:0;right:0;bottom:calc(var(--sb,0px) + 4%);text-align:center;font:600 calc(15*var(--u))/1 Int;color:#ffffffb3;opacity:0;transition:opacity .5s}.fToca.on{opacity:1}
+/* mapa de flujos */
+#fMapa{margin:40px auto 80px;max-width:1500px;font-family:Int,system-ui,sans-serif;color:#15131c}
+.fmH{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.fmH h2{margin:0;font:800 34px/1 Bri;letter-spacing:-.02em}.fmH p{margin:8px 0 0;max-width:720px;font:500 16px/1.45 Int;color:#5c5866}
+.fmB{display:flex;gap:10px}.fmB button{all:unset;cursor:pointer;padding:12px 18px;border-radius:99px;background:#15131c;color:#fff;font:700 15px/1 Int}.fmB .fCopiaT{background:#fff;color:#15131c;box-shadow:inset 0 0 0 1px #15131c26}
+.fG{margin:22px 0}.fG h3{margin:0 0 10px;font:700 15px/1 Int;color:#c4580a;text-transform:uppercase;letter-spacing:.06em}
+.fFila{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 0}
+.fFl{align-self:center;width:22px;height:2px;background:#15131c33;position:relative;flex:none}.fFl:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid #15131c55;border-right:0}
+.fNodo{width:190px;padding:12px 12px 10px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #15131c14;cursor:pointer;transition:box-shadow .18s,translate .18s;display:flex;flex-direction:column;gap:4px}
+.fNodo:hover{translate:0 -2px;box-shadow:inset 0 0 0 1px #15131c26,0 10px 24px -14px #0004}
+.fNodo small{font:600 12px/1.2 Int;color:#5c5866}.fNodo b{font:700 14px/1.3 Int}
+.fNodo ul{margin:2px 0 0;padding-left:16px;font:500 12px/1.35 Int;color:#c4580a}
+.fNodo.k-cv{background:#eef5fb}.fNodo.k-inv{background:#fff4e8}.fNodo.k-reto{background:#eef0f7}.fNodo.k-lug,.fNodo.k-fun{background:#f4f1ea}.fNodo.k-tuto{background:#eef7ef}
+.fNodo.vis{box-shadow:inset 0 0 0 1px #15131c26}.fNodo.vis small:after{content:" · visto";color:#3f7d4e}
+.fNodo.act{box-shadow:inset 0 0 0 3px #ef7d22!important}
+.fNota{margin-top:auto;min-height:20px;padding:6px 8px;border-radius:10px;background:#ffffffb3;font:500 13px/1.35 Int;outline:none;cursor:text}
+.fNota:empty:before{content:attr(data-ph);color:#15131c55}.fNota:focus{box-shadow:inset 0 0 0 2px #ef7d22}
+.fTxt{margin-top:24px}.fTxt summary{cursor:pointer;font:700 15px/1 Int}.fTxt textarea{width:100%;height:320px;margin-top:10px;padding:14px;border-radius:14px;border:1px solid #15131c26;font:500 13px/1.5 ui-monospace,monospace;box-sizing:border-box}
+#fAviso{position:fixed;left:50%;bottom:28px;translate:-50% 20px;padding:12px 18px;border-radius:99px;background:#15131c;color:#fff;font:600 15px/1 Int;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:99}
+#fAviso.on{opacity:1;translate:-50% 0;animation:fAv 2.6s forwards}@keyframes fAv{85%{opacity:1}100%{opacity:0}}
+/* tutorial del cuaderno: el cuadro de diálogo queda por encima del velo, así «Siguiente» siempre se puede tocar */
+.fTutC>.fPan{z-index:41!important}
+.inv:has(.pg) .foco{opacity:0!important;pointer-events:none!important}.inv:has(.pg) .foco *{pointer-events:none!important}
+.inv .chp:not(.ya){z-index:3}.inv .chp.ya{pointer-events:none}
+.fFon{position:absolute;inset:0;overflow:hidden}
+.fHoja .fDec.dec2{grid-template-columns:1fr!important}
+.s .fAp{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.duo .s{overflow:clip}/* nada puede desplazar la escena por dentro */
+.pc .fHoja .cajas3 .lab .hr{font-size:calc(12*var(--u))!important;letter-spacing:0!important;white-space:nowrap}
+.fEnt{padding-left:calc(14*var(--u))}
+.mv .fHoja .cj:has(.fEnt){padding:calc(6*var(--u)) calc(8*var(--u))!important}
+.mv .fHoja .cj:has(.fEnt) .lab.mini{padding:calc(6*var(--u)) calc(10*var(--u))!important}
+.mv .fHoja .cj:has(.fEnt) .lab img{height:calc(28*var(--u))!important}
+.mv .fEnt{margin-bottom:calc(4*var(--u))}
+.fCine .fCv{transition:background-color .8s}.fCine.fin .fCv{background-color:#0b0f1aa6}
+
+/* título de reto: dos líneas parejas, nunca de lado a lado */
+.fPts h3{text-wrap:balance;box-sizing:border-box}.mv .fPts h3{padding:0 calc(26*var(--u))}
+
+/* tutorial del cuaderno: todo se desenfoca menos la barra, quien habla y el cuadro */
+.fVT{position:absolute;inset:0;z-index:8;background:#0b0f1a80;backdrop-filter:blur(calc(7*var(--u)));-webkit-backdrop-filter:blur(calc(7*var(--u)))}
+.fTutC:has(.fVT)>.fcv{z-index:9}.fTutC:has(.fVT)>.barra{z-index:10}
+/* tutorial de investigar: lo cuenta Dualito, con el aire del cuadro de diálogo */
+.duo .foco .fb{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:calc(14*var(--u))!important;row-gap:calc(3*var(--u))!important;justify-items:start!important;align-items:center;text-align:left!important;background:#fbfaf6!important}
+.pc .foco .fb{width:calc(600*var(--u))!important;padding:calc(20*var(--u)) calc(26*var(--u))!important}
+.foco .fbN{font:700 calc(13*var(--u))/1 Int;letter-spacing:.06em;text-transform:uppercase;color:#1d6fb8}
+.duo .foco .ft{font:600 calc(20*var(--u))/1.35 Int!important;letter-spacing:0!important;grid-column:2/-1}
+.pc .duo .foco .ft,.pc .foco .ft{font-size:calc(21*var(--u))!important}.mv .foco .ft{font:600 calc(16*var(--u))/1.32 Int!important}
+.foco .fs{grid-column:1/-1}.foco .fs:empty{display:none}.foco .fbN{grid-column:1;grid-row:1}.duo .foco .ft{grid-column:1/-1!important}.foco .fe{grid-column:1/-1;order:5;margin-top:calc(8*var(--u))}
+.duo .inv .toast{border-radius:calc(20*var(--u))!important;padding:calc(12*var(--u)) calc(20*var(--u)) calc(13*var(--u))!important;background:#fbfaf6f2!important;color:#15131c!important;font:500 calc(18*var(--u))/1.35 Int!important;white-space:normal!important;width:max-content;max-width:calc(460*var(--u));text-align:left!important;box-shadow:0 calc(18*var(--u)) calc(40*var(--u)) calc(-18*var(--u)) #000a;text-wrap:pretty}
+.duo .mv .inv .toast{font-size:calc(16*var(--u))!important;max-width:84%}
+.inv .toast b{display:block;font:700 .82em/1.2 Int;color:#c4580a;margin-bottom:calc(3*var(--u))}
+.fOnda{position:absolute;width:calc(54*var(--u));height:calc(54*var(--u));margin:calc(-27*var(--u)) 0 0 calc(-27*var(--u));border-radius:50%;border:calc(2.5*var(--u)) solid #fff;box-shadow:0 0 calc(12*var(--u)) #0006;pointer-events:none;z-index:6;animation:fOn .6s cubic-bezier(.22,1,.36,1) both}@keyframes fOn{from{transform:scale(.25);opacity:1}to{transform:scale(1.15);opacity:0}}
+.inv .chp.ya{pointer-events:auto}
+/* número escrito */
+.fEsc{display:flex;justify-content:center;gap:calc(14*var(--u));align-self:center}
+.fCa{display:grid;justify-items:center;gap:calc(8*var(--u))}.fCa small{font:600 calc(16*var(--u))/1 Int;color:var(--navy)}
+.duo .s .fIn{-webkit-user-select:text;user-select:text}
+.fIn{all:unset;box-sizing:border-box;width:calc((30*var(--nc) + 44)*var(--u));height:calc(76*var(--u));text-align:center;border-radius:calc(18*var(--u));background:#fff;box-shadow:inset 0 0 0 calc(2*var(--u)) #1d4e8940,inset 0 calc(3*var(--u)) calc(8*var(--u)) #1d4e8914;font:750 calc(40*var(--u))/1 Bri;font-variant-numeric:tabular-nums;color:#15131c;caret-color:#ef7d22;cursor:text;transition:box-shadow .2s}
+.fIn::placeholder{color:#15131c40;font-weight:500}
+.fIn:focus{box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(5*var(--u)) #ef7d2226}
+.pc .fIn{height:calc(88*var(--u));font-size:calc(46*var(--u));width:calc((34*var(--nc) + 50)*var(--u))}
+/* pista clave: misma pieza que la barra */
+.duo .apC.fCl{display:grid;gap:calc(14*var(--u));width:calc(440*var(--u));box-sizing:border-box;padding:calc(18*var(--u))!important;border-radius:calc(28*var(--u));background:linear-gradient(150deg,#ffffffeb,#ffffffc9)!important;backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);-webkit-backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff80,0 calc(26*var(--u)) calc(60*var(--u)) calc(-24*var(--u)) #000a!important}
+.duo .mv .apC.fCl{width:calc(100% - 32*var(--u))}
+.fClH{display:flex;align-items:center;gap:calc(14*var(--u))}.fClH .cara{--w:calc(54*var(--u));animation:none;flex:none}
+.fClH small{display:block;font:600 calc(14*var(--u))/1.2 Int;color:#c4580a}.fClH b{display:block;font:700 calc(20*var(--u))/1.2 Int;color:#15131c;margin-top:calc(2*var(--u))}
+.duo .fCl p{margin:0 calc(4*var(--u))!important;font:500 calc(18*var(--u))/1.45 Int!important;color:#15131c}
+/* frase de quien planteó el reto */
+.fDicho{margin:0;max-width:min(calc(520*var(--u)),84%);text-align:center;font:500 calc(20*var(--u))/1.4 Int;color:#fff;text-wrap:balance}.fDicho b{display:block;font:700 .7em/1.4 Int;letter-spacing:.06em;text-transform:uppercase;color:#ffc89b}.mv .fDicho{font-size:calc(18*var(--u))}
+/* la puerta de la agencia */
+.fPta{all:unset;position:absolute;z-index:4;cursor:pointer;translate:-50% -50%}
+.fPta i{position:absolute;left:50%;top:50%;width:calc(74*var(--u));height:calc(74*var(--u));margin:calc(-37*var(--u));border-radius:50%;box-shadow:0 0 0 calc(3*var(--u)) #fff,0 0 calc(24*var(--u)) #ef7d22;animation:fTo 2.1s ease-out infinite}.fPta i:nth-child(2){animation-delay:.7s}.fPta i:nth-child(3){animation-delay:1.4s}
+@keyframes fTo{from{transform:scale(.25);opacity:1}to{transform:scale(1.25);opacity:0}}
+.fPta.toc{pointer-events:none}.fPta.toc i{animation-duration:.26s;animation-iteration-count:1;animation-delay:0s}.fPta.toc i:nth-child(2){animation-delay:.26s}.fPta.toc i:nth-child(3){animation-delay:.52s}
+.fPta b{position:absolute;left:calc(30% + var(--i)*22%);top:calc(34% - var(--i)*9%);font:800 calc(40*var(--u))/1 Bri;color:#fff;text-shadow:0 calc(3*var(--u)) calc(14*var(--u)) #000a;animation:fTb .95s cubic-bezier(.22,1,.36,1) calc(var(--i)*.26s) both}.mv .fPta b{font-size:calc(34*var(--u));left:calc(12% + var(--i)*28%)}
+@keyframes fTb{0%{opacity:0;transform:scale(.4) rotate(-10deg)}30%{opacity:1;transform:scale(1.1) rotate(-6deg)}70%{opacity:1;transform:rotate(-6deg)}100%{opacity:0;transform:translateY(-12%) rotate(-6deg)}}
+/* Dualito, a la misma altura sobre el cuadro en iPhone y en Android */
+.duo #v2 .cvf.dua{height:26.7%!important;bottom:26.6%!important}
+/* cierre en móvil: la foto centrada en el palé */
+.mv .fCine>img{object-position:86% 50%}
+.s:not(.cuOn)>.fAqui.fuera{display:none}
+.mv .foco .fe{gap:calc(3*var(--u))!important}.mv .foco .fe i{width:calc(5*var(--u));height:calc(5*var(--u))}.mv .foco .fe i.a{width:calc(13*var(--u))}
+
+/* ---------- vuelta de los jueces ---------- */
+.fPz{position:absolute;inset:0}
+/* el velo de la pista clave va en una capa propia para que entre con fundido */
+.s .fAp{background:none!important}.s .fAp::before{content:"";position:absolute;inset:0;background:#0b0f1a59}.s .fAp>.apC{position:relative}
+/* luz que sale por la puerta al abrirse */
+.fLuz{position:absolute;inset:0;z-index:1;pointer-events:none;filter:drop-shadow(0 0 calc(10*var(--u)) #ffd9a080)}
+.fLuz i{position:absolute;inset:0;background:linear-gradient(180deg,#ffd9a0,#fff1da 45%,#ffe3b8)}
+/* títulos de reto en dos líneas también en ordenador */
+.pc .fPts:has(h3>small) h3{max-width:calc(400*var(--u));margin-inline:auto}
+.fHoja .fCu h4,.solc .solh span,.duo .fCl p{text-wrap:balance}
+/* barra clara de Pista clave en iPhone: hora y batería oscuras */
+.mv.osc:has(.fCl,.fSol) .hora{color:#15131c!important}.mv.osc:has(.fCl,.fSol) .bat i{background:#15131c!important}.mv.osc:has(.fCl,.fSol) .bat b{border-color:#15131c99!important;background:linear-gradient(90deg,#15131c 75%,transparent 75%) content-box!important}
+/* tutorial: hueco fijo entre la cara de Dualito y el texto */
+.mv .foco .fb{padding-inline:calc(16*var(--u))!important;box-sizing:border-box}
+.and .foco .fb{right:calc(88*var(--u))!important;left:calc(10*var(--u))!important}
+/* más contraste en «Menos mal que…» */
+.cmp.ko .franja small{color:#fff!important;font-weight:600!important}.cmp.ko:not(.fr1):not(.fr2) .franja{background:linear-gradient(90deg,transparent,#a8480af5 18% 82%,transparent)!important}
+.mv .ayu.ab::after{content:"";position:absolute;inset:calc(-9*var(--u))}
+.and .fEsc{gap:calc(8*var(--u))}.and .fIn{width:calc((27*var(--nc) + 38)*var(--u))}
+/* la mano que señala a Dualito va por encima del botón, no debajo del cuadro */
+.mv .foco.apunta[data-a=radar] .manoG{margin:calc(var(--fr)*-1 - 40*var(--u)) 0 0 calc(-20*var(--u))!important}
+/* paso entre posturas: mezcla lineal dentro de la capa del personaje */
+.fAc,.fcv .cvf.dua.fdua{isolation:isolate}.fPz{mix-blend-mode:plus-lighter;will-change:transform,opacity}
+.fcv .cvf.dua.fdua{aspect-ratio:460/410!important;width:auto!important}.fcv .cvf.dua.fdua .fPz>img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
+
+/* Dualito: algo más pequeño para no tapar manos ni objetos (el mismo tamaño en todas las escenas); gira desde sus pies */
+.fcv .cvf.dua.fdua{height:40%!important}.fcv .fAc.a-dua{transform-origin:var(--ox,50%) 87%}.mv .fcv .fAc.a-dua{transform-origin:var(--ox,50%) 73.5%}
+#v2 .fcv .cvf.dua.fdua{height:22.6%!important}#v3 .fcv .cvf.dua.fdua{height:23.5%!important}
+
+/* ================= 29 de diciembre: correcciones de Alberto ================= */
+/* un botón que ahora no toca: apagado y quieto en su sitio */
+.duo .s .b.dis{opacity:.34!important;filter:saturate(.35);pointer-events:none!important;cursor:default}
+.duo .s .b{transition:opacity .25s,filter .25s,scale .18s,background-color .18s}
+/* mantener para saltar: texto suave que al mantenerlo se rellena y coge color. El mismo en la conversación y en Investigar */
+.fSalta{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-grid;place-items:center;white-space:nowrap;touch-action:none;border-radius:99px;min-height:calc(34*var(--u));padding:0 calc(14*var(--u));font:600 calc(14*var(--u))/1 Int;letter-spacing:0;text-transform:none;color:#15131c8c;box-shadow:inset 0 0 0 1px #15131c1f;overflow:hidden;isolation:isolate;transition:color .3s,box-shadow .3s}
+.pc .fSalta{font-size:calc(16*var(--u));min-height:calc(38*var(--u));padding:0 calc(17*var(--u))}
+.fSalta::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;background:#ef7d22;color:#1c0d02;font-weight:700;border-radius:inherit;clip-path:inset(0 100% 0 0);transition:clip-path .32s cubic-bezier(.22,1,.36,1)}
+.fSalta.carga{color:#15131c;box-shadow:inset 0 0 0 1px #ef7d2280}.fSalta.carga::after{clip-path:inset(0 0 0 0);transition:clip-path 1s linear}
+.fSalta::before{content:"";position:absolute;inset:0}
+.fSalta:focus-visible{outline:calc(3*var(--u)) solid #ef7d22;outline-offset:calc(2*var(--u))}
+.fPan>.fSalta{position:absolute;z-index:3;right:calc(22*var(--u));top:calc(14*var(--u))}.mv .fPan>.fSalta{right:calc(16*var(--u));top:calc(12*var(--u))}
+.foco .fSalta{grid-column:2;grid-row:1;justify-self:end}
+/* la señal del cuaderno: el brillo respira y la pastilla es la misma en los tres aparatos */
+.fBri{position:absolute;inset:calc(-5*var(--u));border-radius:inherit;pointer-events:none;box-shadow:0 0 0 calc(3*var(--u)) #ef7d22,0 0 calc(26*var(--u)) calc(4*var(--u)) #ef7d22b3;animation:fBri 1.7s ease-in-out infinite alternate!important}
+@keyframes fBri{from{opacity:.4}to{opacity:1}}
+.mv .fBri{inset:0;box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 calc(6*var(--u)) calc(26*var(--u)) #ef7d22b3}
+.fAqui{position:absolute;z-index:42;pointer-events:none;display:flex;align-items:center;gap:calc(12*var(--u));height:calc(48*var(--u));padding:0 calc(20*var(--u)) 0 calc(12*var(--u));border-radius:99px;font:700 calc(17*var(--u))/1 Int;color:#15131c;background:linear-gradient(150deg,#fffffff2,#ffffffd1);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff99,0 calc(16*var(--u)) calc(34*var(--u)) calc(-14*var(--u)) #000b;white-space:nowrap}
+.pc .fAqui{font-size:calc(20*var(--u));height:calc(56*var(--u))}
+.fAqui .ar{position:relative;flex:none;width:calc(26*var(--u));height:calc(26*var(--u))}
+.fAqui .ar::before{content:"";position:absolute;inset:28%;border-radius:50%;background:#ef7d22}
+.fAqui .ar::after{content:"";position:absolute;inset:0;border-radius:50%;border:calc(2.5*var(--u)) solid #ef7d22;animation:fAr 1.7s ease-out infinite}
+@keyframes fAr{from{transform:scale(.4);opacity:1}to{transform:scale(1.15);opacity:0}}
+.fAqui.sube{left:calc(28*var(--u));top:calc(106*var(--u))}.mv .fAqui.sube{left:50%;translate:-50% 0;top:calc(var(--st) + 88*var(--u))}
+.fAqui.fuera{left:62%;translate:-50% 0;top:36%}.mv .fAqui.fuera{left:50%;top:auto;bottom:33%}
+.s:not(.cuOn)>.fAqui.fuera{display:none}
+/* entrada por el visor: capas planas del tamaño de la pantalla */
+.fVis i{position:absolute;inset:0;display:block}.fVis .vb{background:#fff}.fVis .vn{background:#17151c}
+.fVis .vo{inset:auto;left:0;top:0;transform-origin:50% 50%}.fVis .vo.a{background:#48b4f0}.fVis .vo.n{background:#ef7d22}
+.fQuieta *,.fQuieta *::before,.fQuieta *::after{animation-play-state:paused!important}
+.fQuieta .fVis,.fQuieta .fVis *{animation-play-state:running!important}
+/* portada con partida guardada */
+.fCero{all:unset;cursor:pointer;display:inline-block;margin-top:calc(14*var(--u));padding:calc(12*var(--u)) calc(18*var(--u));font:600 calc(17*var(--u))/1 Int;color:#ffffffd9;border-radius:99px}
+.fCero:hover{background:#ffffff1f}.fCero:focus-visible{outline:calc(3*var(--u)) solid #fff}
+/* créditos */
+.fCre{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:calc(22*var(--u));background:#0b0f1ab3}
+.fCreC{box-sizing:border-box;width:min(100%,calc(420*var(--u)));padding:calc(26*var(--u));border-radius:calc(28*var(--u));background:#fbfaf6;color:#15131c;text-align:left;box-shadow:0 calc(30*var(--u)) calc(70*var(--u)) calc(-24*var(--u)) #000}
+.fCreC small{display:block;font:600 calc(14*var(--u))/1.2 Int;color:#c4580a}.fCreC>b{display:block;margin-top:calc(6*var(--u));font:800 calc(25*var(--u))/1.15 Bri;letter-spacing:-.02em;text-wrap:balance}
+.fCreC p{margin:calc(12*var(--u)) 0 calc(20*var(--u));font:500 calc(17*var(--u))/1.45 Int}
+.fCreC>div{display:flex;flex-wrap:wrap;gap:calc(10*var(--u));align-items:center}
+.duo .fCreC .fRei{min-height:calc(50*var(--u));font-size:calc(17*var(--u));padding:0 calc(22*var(--u))!important}
+.fCrX{all:unset;cursor:pointer;min-height:calc(50*var(--u));padding:0 calc(18*var(--u));display:inline-flex;align-items:center;font:700 calc(17*var(--u))/1 Int;color:#15131c}
+/* ratón y panel táctil, los dos gestos a la vez */
+.foco .gesto .tpad{display:none}
+.pc .foco .gesto.g1 .raton{left:34%}.pc .foco .gesto.g1 .tpad{display:block;position:absolute;left:68%;top:50%;translate:-50% -50%;width:calc(104*var(--u));height:calc(76*var(--u));border-radius:calc(14*var(--u));background:#ffffffeb;box-shadow:0 6px 16px #0006}
+.foco .tpad i{position:absolute;top:50%;width:calc(16*var(--u));height:calc(16*var(--u));margin-top:calc(-8*var(--u));border-radius:50%;background:var(--nar);animation:fTp 1.5s ease-in-out infinite alternate}.foco .tpad i:nth-child(1){left:34%}.foco .tpad i:nth-child(2){left:52%}
+@keyframes fTp{from{transform:translateY(calc(-17*var(--u)))}to{transform:translateY(calc(17*var(--u)))}}
+/* el tutorial se retira mientras se guarda una pista y vuelve con el mismo fundido */
+.inv .foco{opacity:1;transition:opacity .45s cubic-bezier(.22,1,.36,1)}.inv .foco.calla{opacity:0!important;pointer-events:none!important}.inv .foco.calla *{pointer-events:none!important}
+.inv .toast{transition:opacity .28s,translate .28s cubic-bezier(.22,1,.36,1)!important}
+/* pista guardada con su reto a medias: late para volver a él */
+.inv .hs.pend{animation:fPen 1.5s ease-in-out infinite alternate!important}@keyframes fPen{to{box-shadow:0 0 0 calc(9*var(--u)) #ef7d2255}}
+/* retos: etiqueta con códigos de verdad */
+.fHoja .lab svg,.fSol .lab svg,.fSols svg.cod{display:block;width:100%;height:auto;color:#15131c}
+.fHoja .lab mark{background:#ffd9a8;color:inherit;border-radius:calc(4*var(--u));padding:0 .12em;margin:0 -.12em}
+.fHoja .fCu>h4,.fHoja .fCu>*{flex:none}
+/* solución dibujada */
+.fSols{display:grid;gap:calc(12*var(--u))}
+/* comprobación: primero el personaje sobre negro y el fondo del visor después */
+.s>.cmp~.velo{z-index:0}
+.s.fNeg{background-color:#000!important}
+/* pista: la pregunta va en su mismo bloque */
+.pstQ{background:#fff}.pstQ .pstB{display:flex;flex-wrap:wrap;gap:calc(8*var(--u));margin-top:calc(12*var(--u))}
+.duo .pstB button{all:unset;box-sizing:border-box;cursor:pointer;min-height:calc(44*var(--u));padding:0 calc(16*var(--u));display:inline-flex;align-items:center;border-radius:99px;font:700 calc(16*var(--u))/1 Int;transition:scale .18s}
+.duo .pstB button:active{scale:.96}.duo .pstSi{background:#ef7d22!important;color:#1c0d02}.duo .pstNo{background:#15131c12!important;color:#15131c}
+.pc .pstB button{font-size:calc(17*var(--u))!important}
+.cuB,.cuB *{scrollbar-width:none}.cuB::-webkit-scrollbar,.cuB *::-webkit-scrollbar{display:none}
+/* solución: icono centrado que se dibuja */
+.fChk{display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}.fChk .c1{fill:#3f7d4e2e}.fChk .c2{fill:#3f7d4e}.fChk path{stroke:#fff;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:0;animation:fChk .55s cubic-bezier(.6,0,.2,1) .45s backwards!important}
+@keyframes fChk{from{stroke-dashoffset:1}}
+.solc .fChk{width:calc(64*var(--u));height:calc(64*var(--u));margin:0 auto calc(8*var(--u))}
+/* cierre: los tres celebrando */
+.fTres{display:flex;justify-content:center;align-items:flex-end;height:calc(330*var(--u));margin-top:calc(6*var(--u))}.duo .fTres img{height:100%;width:auto;margin:0}
+.duo .fTres img:nth-child(2){height:62%;margin:0 calc(-26*var(--u));position:relative;z-index:1}
+.mv .fTres{height:calc(230*var(--u))}
+/* copiar el código */
+.duo .fCopN{display:inline-flex!important;align-items:center;justify-content:center;gap:calc(10*var(--u))}.fCopN .iCop{width:1.25em;height:1.25em;flex:none}
+/* Dualito en la comprobación en móvil: baja poco a poco del segundo al cuarto plano, hasta que la franja le tapa los pies. No cambia de tamaño */
+.mv .cmp .st.s2[src*="/dc"]{margin-top:0;transform:translateY(0);top:28%!important}.mv .cmp .st.s3[src*="/dc"]{top:40%!important}.mv .cmp .st.s4[src*="/dc"]{top:43%!important}
+/* códigos: alto fijo para que las tres muestras y el botón entren a la vista */
+.fHoja .lab svg{height:calc(74*var(--u))}.fHoja .fRef .lab svg{height:calc(64*var(--u))}.fHoja .cajas3 .lab svg{height:calc(70*var(--u))}.fHoja .fLarga .lab svg{height:calc(46*var(--u))}
+.mv .fHoja .lab svg{height:calc(58*var(--u))}.mv .fHoja .fRef .lab svg{height:calc(48*var(--u))}.mv .fHoja .cajas3 .lab svg{height:calc(44*var(--u))}.mv .fHoja .fLarga .lab svg{height:calc(26*var(--u))}
+.fHoja .lab .hr,.fSols .lab .hr{margin-top:calc(6*var(--u))}
+.fHoja .fLarga .lab .hr{font-size:calc(14*var(--u))!important;white-space:normal!important;line-height:1.35!important}.mv .fHoja .fLarga .lab .hr{font-size:calc(12.5*var(--u))!important}
+.mv .fHoja .cajas3{gap:calc(8*var(--u))!important}
+.fHoja .fCu>h4{display:grid;align-content:end}
+.lab mark{background:#ffcf94;color:inherit;border-radius:calc(4*var(--u));padding:.05em 0}
+/* solución: icono centrado, título centrado y la etiqueta con lo que había que leer marcado */
+.duo .solc{justify-items:stretch;text-align:center}.duo .solc .solh{flex-direction:column;gap:calc(8*var(--u))}.duo .solc .fChk{width:calc(52*var(--u));height:calc(52*var(--u));margin:0 auto}
+.duo .solc .solh small{margin-bottom:calc(6*var(--u));letter-spacing:0!important;text-transform:none!important;font:600 calc(14*var(--u))/1.2 Int}
+.solc .lab svg{height:calc(64*var(--u))}.mv .solc .lab svg{height:calc(46*var(--u))}
+.pc .solc .fSols:has(.lab+.lab){grid-template-columns:1fr 1fr}.pc .solc .fSols:has(.lab+.lab) .lab .hr{font-size:calc(14*var(--u))!important}
+.solc .lab{text-align:left}.solc .lab .hr{text-align:center}
+.duo .solc .solv{text-align:center;text-wrap:pretty}
+/* guardar la pista clave: el mismo botón principal de todo el juego */
+.duo .fCl .fGuar{width:100%;box-sizing:border-box;background:#15131c!important;color:#fff!important;padding:0 calc(14*var(--u))!important;min-height:calc(54*var(--u));box-shadow:none!important;justify-content:center;white-space:nowrap}
+.duo .fCl .fGuar svg{flex:none}
+.pc .foco .gesto.g1{width:calc(260*var(--u))}.pc .foco .gesto.g1 .raton{left:22%}
+.duo .fHoja .lab .hr,.duo .solc .lab .hr{margin-top:calc(7*var(--u))!important}
+.mv .fHoja .fLarga .lab svg{height:calc(16*var(--u))}.mv .fHoja .fLarga .lab .hr{margin-top:calc(4*var(--u))!important;line-height:1.25!important}
+.mv .fHoja .fLarga .cj{padding:calc(4*var(--u))!important}.mv .fHoja .fLarga .lab.mini{padding:calc(6*var(--u)) calc(8*var(--u))!important;gap:calc(4*var(--u))!important}.mv .fHoja .fLarga .cab2{padding-bottom:calc(3*var(--u))!important;margin-bottom:calc(4*var(--u))!important}
+.mv .fHoja:has(.fLarga) .fRef .lab svg{height:calc(30*var(--u))}.mv .fHoja:has(.fLarga) .fRef .lab{padding:calc(8*var(--u))!important}.mv .fHoja:has(.fLarga) .fCu{gap:calc(10*var(--u))}
+.mv .solc:has(.lab+.lab) .lab svg{height:calc(26*var(--u))}.mv .solc:has(.lab+.lab) .lab{padding:calc(8*var(--u)) calc(10*var(--u))!important}.mv .solc:has(.lab+.lab) .cab2{padding-bottom:calc(3*var(--u))!important;margin-bottom:calc(4*var(--u))!important}.mv .duo .solc,.duo .mv .solc{gap:calc(9*var(--u));padding:calc(14*var(--u)) calc(16*var(--u))}.duo .mv .solc .fChk{width:calc(40*var(--u));height:calc(40*var(--u))}.duo .mv .solc .fSols{gap:calc(8*var(--u))}
+/* en un móvil de verdad: un solo aparato, entero a la vista y sin marco. Conserva la proporción del plano */
+body.fUna header,body.fUna main>:not(.zona-v):not(#fMapa){display:none!important}
+.fUna .zona-v{display:flex;flex-direction:column;padding:0 0 24px;max-width:none}.fUna .duo{display:block;order:1}.fUna #fPaso{order:2;margin:10px 12px 0;gap:8px;flex-wrap:wrap}.fUna #fDev{order:3}
+.fUna .duo>div[hidden]{display:none}.fUna .cap,.fUna .fpF,.fUna .fpH{display:none}
+.fUna .duo .mv,.fUna .duo .pc{margin:0 auto;box-shadow:none;border:0;border-radius:22px}
+.fUna .duo .ios{width:min(100%,calc((100svh - 74px)*393/852))}.fUna .duo .and{width:min(100%,calc((100svh - 74px)*360/780))}
+.fUna .fpI b{font-size:16px}
+#fDev{display:flex;gap:6px;margin:10px 12px 0;padding:5px;border-radius:99px;background:#fff}#fDev button{all:unset;cursor:pointer;flex:1;min-height:44px;text-align:center;border-radius:99px;font:700 15px/44px Int;color:#15131c}#fDev button.on{background:#15131c;color:#fff}
+.fUna .fpI{order:-1;flex:1 0 100%}
+.cuB [hidden]{display:none!important}
+.s .pie{pointer-events:none}.s>.ayu.ab{z-index:7;cursor:pointer}
+.duo .fCero{color:#1d4e89}.duo .fCero:hover{background:#1d4e8914}
+.mv .fPan>.fSalta{top:calc(9*var(--u));min-height:calc(28*var(--u));font-size:calc(13*var(--u))}.mv .fPan>.fSalta::before{inset:calc(-9*var(--u))}
+.mv .fHoja .fLarga .cab2{padding-left:calc(13*var(--u))!important}
