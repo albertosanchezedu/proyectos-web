@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tablero Dualito en juego</title>
+<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#15131c);--card:light-dark(#fff,#24212d);--col:light-dark(#e9e4d9,#1d1b25);
+--ink:light-dark(#15131c,#f1eee8);--mute:light-dark(#5c5866,#aaa5b4);--line:light-dark(#dcd5c8,#36323f);
+--navy:light-dark(#1d4e89,#8cb8ec);--nar:#ef7d22;--espera:light-dark(#8a3d05,#ffc08a);--esperabg:light-dark(#fdeadb,#43301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:6px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em}
+.intro{margin:0 0 16px;color:var(--mute);font-size:15px}
+.acc{display:flex;flex-wrap:wrap;gap:8px}
+.b{border:0;border-radius:999px;padding:11px 18px;min-height:44px;background:var(--navy);color:light-dark(#fff,#0f1a2a);font-weight:600;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.35,.5,1),filter .1s}
+.b.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.b:active{transform:scale(.95)}
+.b:focus-visible,.c:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.b:hover{transform:translateY(-1px);filter:brightness(1.06)}}
+.b.ok{background:#3f7d4e;color:#fff}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.cols{grid-template-columns:1fr}}
+.col{background:var(--col);border-radius:18px;padding:12px}
+.col h2{font-size:19px;margin:2px 4px 2px;display:flex;gap:8px;align-items:baseline}
+.col h2 em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600}
+.col>p{margin:0 4px 10px;font-size:13.5px;color:var(--mute)}
+.lista{display:grid;gap:8px;min-height:56px;border-radius:12px;transition:background .15s}
+.lista.sobre{background:light-dark(rgba(239,125,34,.12),rgba(239,125,34,.18))}
+.vacia{font-size:14px;color:var(--mute);border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+.c{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);cursor:grab;display:grid;gap:6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none}
+.c.cambiada{box-shadow:inset 0 0 0 2px var(--nar)}
+.c p{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
+.c .q{font-size:13px;color:var(--mute);font-weight:500}
+.c .w{font-size:13px;font-weight:600;color:var(--espera);background:var(--esperabg);border-radius:8px;padding:3px 8px;justify-self:start}
+.hueco{border-radius:14px;border:2px dashed var(--nar);background:light-dark(rgba(239,125,34,.08),rgba(239,125,34,.12))}
+.fantasma{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 0 0 2px var(--nar)}
+details{margin-top:14px;background:var(--col);border-radius:18px;padding:0 12px}
+summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 4px;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+details[open] summary svg{transform:rotate(90deg)}
+summary em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600}
+details .lista{padding-bottom:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+details.sobre{box-shadow:inset 0 0 0 2.5px var(--nar)}
+dialog{border:0;border-radius:20px;padding:0;width:min(480px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(21,19,28,.45)}
+dialog form{padding:20px;display:grid;gap:14px}
+dialog h3{margin:0;font-size:20px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mute)}
+input{font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:11px 12px;font-weight:500}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:var(--col);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#0f1a2a)}
+.pie{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14px;max-height:46vh;overflow:auto;margin:0;border:1.5px solid var(--line)}
+.aviso{font-size:14px;color:var(--mute);margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Dualito en juego</h1>
+    <div class="acc">
+      <button class="b sec" id="nueva" type="button">Añadir tarea</button>
+      <button class="b" id="copiar" type="button">Copiar cambios para Claude</button>
+    </div>
+  </header>
+  <p class="intro">Arrastra las tarjetas de una columna a otra, o arriba y abajo para ordenarlas. Toca una para cambiarla. Cuando acabes, copia los cambios y pégamelos.</p>
+  <div class="cols" id="cols"></div>
+  <div id="plegadas"></div>
+</div>
+
+<dialog id="dlg"><form method="dialog">
+  <h3 id="dlgT">Tarea</h3>
+  <label>Qué hay que hacer<input id="fTit" autocomplete="off"></label>
+  <div><label>Quién</label><div class="seg" id="fQuien"></div></div>
+  <label id="lEsp">Bloqueado por<input id="fEsp" autocomplete="off" placeholder="Por ejemplo: que Alberto apruebe el 2.1"></label>
+  <div class="pie">
+    <button class="b sec" type="button" id="fBorrar">Quitar</button>
+    <span class="acc"><button class="b sec" value="cancel">Cancelar</button><button class="b" value="ok">Guardar</button></span>
+  </div>
+</form></dialog>
+
+<dialog id="dlgC"><form method="dialog">
+  <h3>Cambios para Claude</h3>
+  <p class="aviso" id="cAviso"></p>
+  <pre id="cTxt"></pre>
+  <div class="pie"><span></span><span class="acc"><button class="b sec" value="x">Cerrar</button><button class="b" type="button" id="cCopy">Copiar</button></span></div>
+</form></dialog>
+
+<script>
+{
+const BASE = {"version":"2026-12-29 v4","columnas":[{"id":"curso","titulo":"En curso","ayuda":"Lo que se está haciendo ahora. Pocas cosas a la vez."},{"id":"por-hacer","titulo":"Por hacer","ayuda":"Lo siguiente, en orden: arriba lo primero."},{"id":"bloqueado","titulo":"Bloqueado","ayuda":"No avanza hasta que alguien haga algo."},{"id":"hecho","titulo":"Hecho","ayuda":"Terminado y en la web."}],"plegadas":[{"id":"backlog","titulo":"Backlog (ideas para más adelante)"}],"quien":{"A":"Tú","C":"Claude","AC":"Los dos"},"tareas":[{"id":"t11","col":"por-hacer","titulo":"Montar la web de la saga con pocos clics","quien":"C"},{"id":"t12","col":"por-hacer","titulo":"Buscador «¿Qué quieres practicar?»","quien":"C"},{"id":"t14","col":"por-hacer","titulo":"Personajes con la luz y las poses nuevas","quien":"A"},{"id":"t13","col":"por-hacer","titulo":"Partículas nuevas en portada y final","quien":"C"},{"id":"t16","col":"por-hacer","titulo":"Efectos de sonido y música","quien":"AC"},{"id":"t19","col":"por-hacer","titulo":"Probarlo con un grupo en clase","quien":"A"},{"id":"t03","col":"curso","titulo":"Jugar el caso 2.1 en tu móvil y decir qué falla","quien":"A"},{"id":"t04","col":"curso","titulo":"Comprobar que cada reto del 2.1 sale de los apuntes","quien":"AC"},{"id":"t09","col":"curso","titulo":"Portada y final del caso con juego, capítulo y caso","quien":"C"},{"id":"t08","col":"curso","titulo":"Nota del juego en Moodle (SCORM)","quien":"C"},{"id":"t07","col":"bloqueado","titulo":"Casos 2.2 y siguientes","quien":"AC","bloqueo":"Que apruebes el 2.1"},{"id":"t06","col":"bloqueado","titulo":"Personalidad y manías de cada personaje","quien":"AC","bloqueo":"Que revises la propuesta"},{"id":"t10","col":"bloqueado","titulo":"Cómo se entra a los juegos desde la web","quien":"A","bloqueo":"Que elijas entre las propuestas"},{"id":"t18","col":"bloqueado","titulo":"Cuánto y cómo se juega en clase","quien":"A","bloqueo":"Que lo decidas"},{"id":"t01","col":"hecho","titulo":"Medidas en iPhone, iPad y Android","quien":"C"},{"id":"t02","col":"hecho","titulo":"Correcciones visuales del 29-12","quien":"C"},{"id":"t05","col":"hecho","titulo":"Enlaces cortos e icono de la web","quien":"C"},{"id":"t15","col":"hecho","titulo":"Revisor automático de medidas","quien":"C"},{"id":"t25","col":"hecho","titulo":"Motor y panel de tres pantallas","quien":"C"},{"id":"t26","col":"hecho","titulo":"Nombres de los juegos","quien":"AC"},{"id":"t27","col":"hecho","titulo":"Guiones de Layton en el motor","quien":"C"},{"id":"t28","col":"hecho","titulo":"Método, equipo y hoja de ruta","quien":"C"},{"id":"t29","col":"hecho","titulo":"Propuesta de accesos","quien":"C"},{"id":"t24","col":"backlog","titulo":"Títulos de 0926, 0931, 1007, 1011 y 1110","quien":"A"},{"id":"t17","col":"backlog","titulo":"Voces de los personajes","quien":"AC"},{"id":"t21","col":"backlog","titulo":"Bocas que se mueven al hablar","quien":"AC"},{"id":"t23","col":"backlog","titulo":"Retos de otros tipos","quien":"C"},{"id":"t20","col":"backlog","titulo":"Códigos de acceso para el alumnado","quien":"C"},{"id":"t22","col":"backlog","titulo":"Realidad aumentada con Dualito en 3D","quien":"C"}]};
+const CLAVE = 'tablero-dualito:' + BASE.version;
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cerca = (e, sel) => e.target && e.target.closest ? e.target.closest(sel) : null;
+const copia = o => JSON.parse(JSON.stringify(o));
+const TODAS = [...BASE.columnas, ...BASE.plegadas];
+const nombre = id => (TODAS.find(c => c.id === id) || {}).titulo || id;
+const orig = Object.fromEntries(BASE.tareas.map(t => [t.id, t]));
+let T; try{ T = JSON.parse(localStorage.getItem(CLAVE)); }catch(e){}
+if (!Array.isArray(T)) T = copia(BASE.tareas);
+const guardar = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(T)); }catch(e){} };
+const abiertas = new Set();
+const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const cambiada = t => { const o = orig[t.id]; return !o || ['col','titulo','quien','bloqueo'].some(k => (o[k] || '') !== (t[k] || '')); };
+const tarjeta = t => `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button"><p>${esc(t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}<span class="q">${esc(BASE.quien[t.quien] || '')}</span></div>`;
+const lista = id => { const ts = T.filter(t => t.col === id); return `<div class="lista" data-col="${id}">${ts.length ? ts.map(tarjeta).join('') : '<div class="vacia">Suelta aquí</div>'}</div>`; };
+function pintar(){
+  $('cols').innerHTML = BASE.columnas.map(c => `<section class="col" data-c="${c.id}"><h2>${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></h2><p>${esc(c.ayuda)}</p>${lista(c.id)}</section>`).join('');
+  $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}"${abiertas.has(c.id) ? ' open' : ''}><summary>${flecha}${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></summary>${lista(c.id)}</details>`).join('');
+}
+$('plegadas').addEventListener('toggle', e => { const d = e.target; if (d.open) abiertas.add(d.dataset.col); else abiertas.delete(d.dataset.col); }, true);
+
+// Arrastrar con dedo o ratón (pointer events). Con el dedo: mantener pulsado un momento y mover.
+let ini = null, drag = null, timer = 0, ultimoArrastre = 0;
+function empezar(){
+  const c = ini.el, r = c.getBoundingClientRect();
+  const f = c.cloneNode(true); f.classList.add('fantasma'); f.style.width = r.width + 'px'; f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; document.body.appendChild(f);
+  const h = document.createElement('div'); h.className = 'hueco'; h.style.height = r.height + 'px'; c.replaceWith(h);
+  drag = {id: c.dataset.id, f, h, dx: ini.x - r.left, dy: ini.y - r.top};
+  if (navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
+}
+function destino(x, y){
+  drag.f.style.display = 'none'; const el = document.elementFromPoint(x, y); drag.f.style.display = '';
+  document.querySelectorAll('.sobre').forEach(n => n.classList.remove('sobre'));
+  if (!el) return;
+  const det = el.closest('details'); if (det && !det.open && el.closest('summary')){ det.classList.add('sobre'); drag.cerrada = det.dataset.col; return; }
+  drag.cerrada = null;
+  const l = el.closest('.lista'); if (!l) return; l.classList.add('sobre');
+  const v = l.querySelector('.vacia'); if (v) v.remove();
+  const cs = [...l.querySelectorAll('.c')]; const sig = cs.find(c => { const r = c.getBoundingClientRect(); return l.closest('details') ? (y < r.top + r.height / 2 && x < r.right) || y < r.top : y < r.top + r.height / 2; });
+  if (sig) l.insertBefore(drag.h, sig); else l.appendChild(drag.h);
+}
+let scrollV = 0, raf = 0;
+function autoScroll(){ if (!drag || !scrollV) { raf = 0; return; } scrollBy(0, scrollV); raf = requestAnimationFrame(autoScroll); }
+document.addEventListener('pointerdown', e => {
+  const c = cerca(e, '.c'); if (!c || e.button > 0) return;
+  ini = {el: c, x: e.clientX, y: e.clientY, tipo: e.pointerType, id: e.pointerId};
+  if (e.pointerType !== 'mouse') timer = setTimeout(() => { if (ini) empezar(); }, 260);
+});
+document.addEventListener('pointermove', e => {
+  if (!ini) return;
+  if (!drag){
+    const d = Math.hypot(e.clientX - ini.x, e.clientY - ini.y);
+    if (ini.tipo === 'mouse' && d > 6) empezar();
+    else if (ini.tipo !== 'mouse' && d > 10){ clearTimeout(timer); ini = null; }
+    if (!drag) return;
+  }
+  e.preventDefault();
+  drag.f.style.left = (e.clientX - drag.dx) + 'px'; drag.f.style.top = (e.clientY - drag.dy) + 'px';
+  destino(e.clientX, e.clientY);
+  const m = 70; scrollV = e.clientY < m ? -12 : e.clientY > innerHeight - m ? 12 : 0; if (scrollV && !raf) raf = requestAnimationFrame(autoScroll);
+}, {passive: false});
+document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {passive: false});
+function soltar(){
+  clearTimeout(timer); scrollV = 0;
+  if (drag){
+    const t = T.find(x => x.id === drag.id);
+    if (drag.cerrada){ t.col = drag.cerrada; T = [...T.filter(x => x !== t), t]; }
+    else if (drag.h.isConnected){
+      const l = drag.h.closest('.lista'); t.col = l.dataset.col;
+      const orden = [...l.children].map(n => n === drag.h ? t.id : n.dataset.id).filter(Boolean);
+      const resto = T.filter(x => x.col !== t.col);
+      T = [...resto, ...orden.map(id => T.find(x => x.id === id))];
+    }
+    drag.f.remove(); drag = null; ultimoArrastre = Date.now(); guardar(); pintar();
+  }
+  ini = null;
+}
+document.addEventListener('pointerup', soltar);
+document.addEventListener('pointercancel', soltar);
+document.addEventListener('contextmenu', e => { if (cerca(e, '.c')) e.preventDefault(); });
+
+// Editar
+let editando = null, quienSel = 'C';
+$('fQuien').innerHTML = Object.entries(BASE.quien).map(([k, v]) => `<button type="button" data-q="${k}">${esc(v)}</button>`).join('');
+$('fQuien').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; quienSel = b.dataset.q; marcarQuien(); });
+const marcarQuien = () => $('fQuien').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === quienSel));
+function abrir(id){
+  editando = id; const t = id ? T.find(x => x.id === id) : {col: 'por-hacer', quien: 'C'};
+  $('dlgT').textContent = id ? 'Cambiar tarea' : 'Nueva tarea (va a «Por hacer»)'; $('fBorrar').hidden = !id;
+  $('fTit').value = t.titulo || ''; $('fEsp').value = t.bloqueo || ''; $('lEsp').hidden = t.col !== 'bloqueado';
+  quienSel = t.quien; marcarQuien(); $('dlg').showModal();
+}
+document.addEventListener('click', e => { const c = cerca(e, '.c'); if (c && Date.now() - ultimoArrastre > 300) abrir(c.dataset.id); });
+document.addEventListener('keydown', e => { const c = cerca(e, '.c'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrir(c.dataset.id); } });
+$('dlg').addEventListener('close', () => {
+  if ($('dlg').returnValue !== 'ok') return;
+  const titulo = $('fTit').value.trim(); if (!titulo) return;
+  const v = {titulo, quien: quienSel, bloqueo: $('fEsp').value.trim() || undefined};
+  if (editando) Object.assign(T.find(x => x.id === editando), v);
+  else { let n = 1; while (T.some(x => x.id === 'n' + n) || orig['n' + n]) n++; T.push({id: 'n' + n, col: 'por-hacer', ...v}); }
+  guardar(); pintar();
+});
+$('fBorrar').addEventListener('click', () => { T = T.filter(x => x.id !== editando); $('dlg').close('x'); guardar(); pintar(); });
+$('nueva').addEventListener('click', () => abrir(null));
+
+// Copiar cambios
+function resumen(){
+  const L = [], ids = new Set(T.map(t => t.id));
+  T.forEach(t => { const o = orig[t.id];
+    if (!o){ L.push(`- Nueva en «${nombre(t.col)}»: «${t.titulo}» (${BASE.quien[t.quien]})`); return; }
+    const d = [];
+    if (o.col !== t.col) d.push(`pasa de «${nombre(o.col)}» a «${nombre(t.col)}»`);
+    if (o.titulo !== t.titulo) d.push(`ahora se llama «${t.titulo}»`);
+    if (o.quien !== t.quien) d.push(`la hace: ${BASE.quien[t.quien]}`);
+    if ((o.bloqueo || '') !== (t.bloqueo || '') && t.col === 'bloqueado') d.push(`bloqueado por: ${t.bloqueo || '(nada)'}`);
+    if (d.length) L.push(`- «${o.titulo}»: ${d.join('; ')}`);
+  });
+  BASE.tareas.forEach(o => { if (!ids.has(o.id)) L.push(`- Quitar: «${o.titulo}»`); });
+  TODAS.forEach(c => { const a = BASE.tareas.filter(t => t.col === c.id).map(t => t.id).filter(id => T.find(x => x.id === id && x.col === c.id)); const b = T.filter(t => t.col === c.id && a.includes(t.id)).map(t => t.id); if (a.join() !== b.join()) L.push(`- Nuevo orden en «${c.titulo}»: ${T.filter(t => t.col === c.id).map(t => '«' + t.titulo + '»').join(', ')}`); });
+  return L;
+}
+$('copiar').addEventListener('click', () => {
+  const L = resumen();
+  $('cAviso').textContent = L.length ? 'Pega este texto en el hilo de Claude y actualizará el tablero.' : 'Todavía no has cambiado nada.';
+  $('cTxt').textContent = L.length ? `Cambios en el tablero de Dualito en juego (${BASE.version}). Aplícalos en tablero/tablero.json, ajusta lo que dependa y vuelve a dejar el tablero al día:\n` + L.join('\n') : '';
+  $('cTxt').hidden = $('cCopy').hidden = !L.length; $('dlgC').showModal();
+});
+$('cCopy').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText($('cTxt').textContent); b.textContent = '¡Copiado!'; b.classList.add('ok'); }catch(_){ const r = document.createRange(); r.selectNodeContents($('cTxt')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Seleccionado: cópialo'; } setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 2200); });
+pintar();
+}
+</script>
+</body>
+</html>
