@@ -8,8 +8,17 @@ const D=window.DUA,CASO=window.CASO,$=i=>document.getElementById(i),TODAS=['v1',
    · con ?panel: las tres pantallas a la vez, con pasos y mapa. En un móvil se ve un aparato y los otros dos se eligen arriba */
 const PANEL=/[?&]panel\b/.test(location.search),UA=navigator.userAgent,ANDROID=/Android/i.test(UA),MOVIL=()=>matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<500;
 const equipo=()=>!MOVIL()&&innerWidth/innerHeight>=1.05?'v1':ANDROID?'v3':'v2';
+/* APPLE táctil: el iPad dice ser un Mac, se le reconoce por los dedos */
+const APPLE=/iP(hone|od|ad)/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,TACTIL=()=>matchMedia('(pointer:coarse)').matches;
+/* AJUSTE: el tamaño lo mide el juego y lo escribe en píxeles (--W, --H, --U). Nada depende de unidades que falten en iPhone y iPad con sistema antiguo (cqw, dvh) ni de cómo cuente Safari sus barras.
+   REF: medidas de diseño de cada pantalla; LIM: proporciones entre las que llena todo el dispositivo. Fuera de ellas se centra. */
+const REF={v1:[1440,810],v2:[393,700],v3:[360,690]},LIM={v1:[1.2,2.35],v2:[0,.86],v3:[0,.86]};
+const SONDA=document.createElement('i');SONDA.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100dvh;visibility:hidden;pointer-events:none';
+function mide(){const v=window.visualViewport,z=v&&Math.abs(v.scale-1)>.01;const W=document.documentElement.clientWidth||innerWidth;let H=z?document.documentElement.clientHeight:innerHeight;const d=SONDA.offsetHeight;if(d&&d<H)H=d;return [W,H]}
+function ajusta(){if(PANEL)return;if(!SONDA.isConnected)document.body.append(SONDA);const [W,H]=mide(),v=IDS[0],[a,b]=REF[v],[lo,hi]=LIM[v];const w=Math.min(W,H*hi),h=lo?Math.min(H,w/lo):H,u=Math.min(w/a,h/b),e=document.body.style;
+ e.setProperty('--W',w.toFixed(2)+'px');e.setProperty('--H',h.toFixed(2)+'px');e.setProperty('--Y',((H-h)/2).toFixed(2)+'px');e.setProperty('--U',u.toFixed(4)+'px');document.body.classList.toggle('fBajo',v!='v1'&&w/h>=.52);return [W,H]}
 const ESTRECHO=PANEL&&innerWidth<=760;let IDS=!PANEL?[equipo()]:ESTRECHO?[ANDROID?'v3':'v2']:TODAS;const SS=()=>IDS.map($);
-const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''})};soloUna();
+const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''});ajusta()};soloUna();
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(ITF|GS1|EAN)-(?=\d)/g,'$1\u2011').replace(/: (?=(ITF|GS1|EAN)\u2011)/g,':\u00a0');/* los códigos no se parten entre dos líneas */
 const NOM={ait:'Aitana',alb:'Alberto',dua:'Dualito'};Object.entries(CASO.gente||{}).forEach(([k,g])=>{NOM[k]=g.nombre;if(!D.C[k])D.C[k]=g.color||'#5b4a9e'});const CMP={ait:0,alb:1,dua:2};
 const SALE='cubic-bezier(.22,1,.36,1)',ENTRA='cubic-bezier(.4,0,.2,1)';
@@ -21,6 +30,8 @@ const FONDO={
  oficina:{h:'oficina_h.jpg',v:'oficina_v.jpg',i:'oficina_i.jpg'},
  acera:{h:'acera_h.jpg',v:'acera_v.jpg',i:'acera_i.jpg'},
  puerta:{h:'puerta_h.jpg',v:'puerta_v.jpg',i:'puerta_h.jpg',l:'portal_h.jpg'}};
+/* cualquier otro escenario se busca por su nombre: sitio_h.jpg, sitio_v.jpg y sitio_i.jpg */
+(CASO.pasos||[]).forEach(p=>{const f=p.fondo;if(f&&!FONDO[f])FONDO[f]={h:f+'_h.jpg',v:f+'_v.jpg',i:f+'_i.jpg'}});
 const COORD=window.COORD||{};
 
 /* los números se escriben. Un caso antiguo con ruedas se convierte solo: ruedas de una cifra se juntan en un campo */
@@ -39,7 +50,7 @@ const total=()=>Object.values(G.pts).reduce((a,b)=>a+b,0);
 const FL=window.FL={cur:null,hist:[],get G(){return G},entrada:'visor'};
 
 /* ---------- pasos ---------- */
-const S={},ORDEN=[];const add=(id,o)=>{S[id]=Object.assign({id},o);ORDEN.push(id);S[id].n=ORDEN.length};
+const S={},ORDEN=[];const add=(id,o)=>{S[id]=Object.assign({id},o);ORDEN.push(id);S[id].n=ORDEN.length};FL.pasos=ORDEN;
 add('portada',{k:'portada',g:'Inicio',t:'Portada'});
 {let g='',nl=0,prev=null;const enlaza=id=>{if(prev)S[prev].next=id;prev=id};enlaza('portada');
  const reto=(k,vuelve)=>{const r=CASO.retos[k],b={g,reto:k,fondo:vuelve.fondo};
@@ -67,7 +78,9 @@ add('portada',{k:'portada',g:'Inicio',t:'Portada'});
 const siguiente=id=>{const st=S[id];let n=st.next;if(st.k=='puntos'&&G.R[st.reto].toalla)n=st.trasToalla;const a=st.inv&&S[st.inv];if(a&&n==st.inv&&(G.found[a.id]||new Set()).size>=a.pistas.length)n=a.next;return n};
 
 /* ---------- piezas ---------- */
-const foto=(st,m)=>`<img class="foto" src="img/${FONDO[st.fondo||'oficina'][m]}" alt="">`;
+/* si la pantalla es más cuadrada que la foto (iPad tumbado), se recorta por el lado contrario a la puerta */
+const ladoP=f=>{const q=/_h\./.test(f)&&PUERTA[f.replace(/.*\/|\..*/g,'')];if(!q)return .5;const x=q.reduce((a,b)=>a+b[0],0)/q.length;return x<.33?0:x>.67?1:.5};
+const foto=(st,m)=>{const f=FONDO[st.fondo||'oficina'][m];return `<img class="foto" src="img/${f}" style="object-position:${ladoP(f)*100}% 50%" alt="">`};
 const fondoReto=(st,m)=>D.fondoR(m).replace(/img\/oficina_[hv]\.jpg/,'img/'+FONDO[st.fondo||'oficina'][m]);
 const barraN=o=>D.barra(esc(o||''),0),barraRe=r=>D.barraR(r.n,esc(r.nombre));
 /* el código se dibuja a partir del número (codigos.js). marca:'(17)' resalta ese dato en la solución */
@@ -286,7 +299,7 @@ function charla(st,modo){const c=FL.c={st,i:-1,b:base(st)};if((st.L[0][3]||{}).e
 /* llegar y llamar: se ve la puerta; al tocarla suenan los golpes y responde quien está dentro */
 /* el hueco de la puerta, medido sobre la foto (0 a 1). Se lleva a la pantalla con el mismo recorte que la foto, así la luz encaja en el marco en cualquier tamaño */
 const PUERTA=window.PUERTA||{};
-const hueco=(sc,st)=>{const im=sc.querySelector('.foto'),n=im.getAttribute('src').replace(/.*\/|\..*/g,''),W=sc.offsetWidth,H=sc.offsetHeight,w=im.naturalWidth||1920,h=im.naturalHeight||1080,s=Math.max(W/w,H/h);return (PUERTA[n]||PUERTA.puerta_h).map(([x,y])=>[((W-w*s)/2+x*w*s)/W*100,((H-h*s)/2+y*h*s)/H*100])};
+const hueco=(sc,st)=>{const im=sc.querySelector('.foto'),n=im.getAttribute('src').replace(/.*\/|\..*/g,''),W=sc.offsetWidth,H=sc.offsetHeight,w=im.naturalWidth||1920,h=im.naturalHeight||1080,s=Math.max(W/w,H/h),lx=ladoP(im.getAttribute('src'));return (PUERTA[n]||PUERTA.puerta_h).map(([x,y])=>[((W-w*s)*lx+x*w*s)/W*100,((H-h*s)/2+y*h*s)/H*100])};
 function puerta(c){SS().forEach(sc=>{const p=sc.querySelector('.fPan');p.style.minHeight=p.offsetHeight+'px';p.querySelector('.quien').style.display='none';p.querySelectorAll('.bots .b').forEach(b=>apaga(b,1));escribe(p.querySelector('.dice'),'La placa dice Dual&Co. Es aquí. Toca la puerta para llamar.',900);{const q=hueco(sc,c.st),x=q.map(a=>a[0]),y=q.map(a=>a[1]),mn=Math.min,mx=Math.max;sc.insertAdjacentHTML('beforeend',`<button class="fPta" style="left:${(mn(...x)+mx(...x))/2}%;top:${mn(...y)+(mn(90,mx(...y))-mn(...y))*.46}%;width:${mx(...x)-mn(...x)}%;height:${mx(...y)-mn(...y)}%" aria-label="Llamar a la puerta"><i></i><i></i><i></i></button>`)}});
  const llama=e=>{const b=e.target.closest('.fPta');if(!b||FL.c!==c)return;document.removeEventListener('click',llama);suena('toc');SS().forEach(sc=>{const q=sc.querySelector('.fPta');q.classList.add('toc');sc.querySelector('.foto').animate([0,1,0,0,1,0,0,1,0].map(x=>({translate:x?'0 .35%':'0 0',scale:x?1.006:1})),{duration:780});['Toc','toc','toc'].forEach((t,i)=>{q.insertAdjacentHTML('beforeend',`<b style="--i:${i}">${t}</b>`)});const p=sc.querySelector('.fPan');acaba(p.querySelector('.dice'));an(p.querySelector('.dice'),[{opacity:1},{opacity:0}],{duration:300,delay:700,fill:'forwards'})});
   setTimeout(()=>{if(FL.c!==c||S[FL.cur]!==c.st)return;SS().forEach(sc=>{const pt=sc.querySelector('.fPta');if(pt){const q=hueco(sc,FL.c.st).map(a=>a.map(z=>z.toFixed(2)+'%').join(' ')),cp=`polygon(${q})`;pt.outerHTML=`<div class="fLuz"><i style="clip-path:${cp}"></i></div>`;sc.querySelector('.fLuz i').animate([{clipPath:`polygon(${q[0]},${q[0]},${q[5]},${q[5]},${q[5]},${q[5]})`},{clipPath:cp}],{duration:460,easing:'cubic-bezier(.3,.7,.3,1)'})}const p=sc.querySelector('.fPan');p.style.minHeight='';p.querySelector('.quien').style.display='';p.querySelector('.dice').getAnimations().forEach(a=>a.cancel())});linea(c,0,3)},1350)};document.addEventListener('click',llama)}
@@ -428,9 +441,9 @@ function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
 
 /* empezar de verdad: partida limpia */
 const empieza=()=>{olvida();nueva();FL.vistoFoco=0;pasa(S.portada.next,FL.entrada)};
-/* «¿Lo vemos en grande?»: solo donde el navegador deja ocupar toda la pantalla (el iPhone no). Diga sí o no, después va la entrada por los ojos */
+/* «¿Lo vemos en grande?»: solo donde el navegador deja ocupar toda la pantalla (en iPhone no se puede; en iPad, deslizar hacia abajo la cierra y su aspa tapa la píldora). Diga sí o no, después va la entrada por los ojos */
 const enGrande=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const puedeGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!enGrande()&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!/iP(hone|od)/.test(UA)};
+const puedeGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!enGrande()&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!APPLE};
 const quiereto=()=>new Promise(f=>{let u=0,t=0;const L=()=>innerWidth+'x'+innerHeight;let a=L();(function v(){const b=L();b==a?u++:(u=0,a=b);u>5||++t>60?f():setTimeout(v,40)})()});
 function grande(f){const sc=SS()[0];if(!puedeGrande()||sc.querySelector('.fGra')){if(!sc.querySelector('.fGra'))f();return}
  sc.insertAdjacentHTML('beforeend',`<div class="fGra" role="dialog" aria-modal="true" aria-label="¿Lo vemos en grande?"><div><b>¿Lo vemos en grande?</b><button class="b p" data-g="1">${D.sv('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>')}Pantalla completa</button><button class="fGno" data-g="0">Seguir así</button></div></div>`);const g=sc.lastElementChild;
@@ -523,9 +536,17 @@ window.FLcheck=()=>{const s=Object.values(CASO.retos).reduce((a,r)=>a+r.puntos,0
 
 document.querySelector('.zona-v').insertAdjacentHTML('afterbegin',`<div id="fPaso"><button data-fp="ant" aria-label="Paso anterior">‹</button><div class="fpI"><small><span class="fpN"></span> · <span class="fpG"></span></small><b class="fpT"></b><div class="fpH"></div></div><button data-fp="sig" aria-label="Paso siguiente">›</button><button data-fp="ini" class="fpR">Empezar de nuevo</button></div>${ESTRECHO?`<div id="fDev">${[['v2','iPhone'],['v3','Galaxy'],['v1','Ordenador']].map(([i,t])=>`<button data-dev="${i}" class="${IDS[0]==i?'on':''}">${t}</button>`).join('')}</div>`:''}`);
 document.querySelector('.notas').insertAdjacentHTML('afterend','<div id="fMapa"></div>');mapa();
-const cambia=v=>cuando(()=>{const i=FL.c&&S[FL.cur]===FL.c.st?FL.c.i:0;IDS=[v];soloUna();document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x.dataset.dev==v));pasa(FL.cur,'corte').then(()=>{if(i>0&&FL.c)linea(FL.c,i)})});
+const cambia=v=>cuando(()=>{if(SS().some(s=>s.querySelector('.foco')))FL.vistoFoco=0;const i=FL.c&&S[FL.cur]===FL.c.st?FL.c.i:0;IDS=[v];soloUna();document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x.dataset.dev==v));pasa(FL.cur,'corte').then(()=>{if(i>0&&FL.c)linea(FL.c,i)})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dev]');if(b)cambia(b.dataset.dev)});
 /* juego normal: al girar una tableta o cambiar el tamaño de la ventana se pasa al plano que toca; si es el mismo, solo se recoloca */
-if(!PANEL){let t=0,w=innerWidth,h=innerHeight;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(w==innerWidth&&h==innerHeight||document.activeElement&&document.activeElement.matches('.fIn'))return;w=innerWidth;h=innerHeight;const v=equipo();if(v!=IDS[0]){cambia(v);return}SS().forEach(sc=>{const i=sc.querySelector('.inv');if(i)D.invAjusta(i);const o=sc.querySelector('.fHoja');if(o&&retoAct()){o._m=null;const u=o.querySelector('.fCu');if(u)u.style.minHeight='';const q=u&&u.querySelector('h4');if(q)q.style.minHeight='';fija(o,retoAct())}})},180)})}
+/* cambios de tamaño: barras de Safari que salen o se van, giro, pantalla dividida del iPad, teclado */
+if(!PANEL){let t=0,[w,h]=mide();const escribiendo=()=>document.activeElement&&document.activeElement.matches('.fIn');
+ const mira=()=>{if(escribiendo())return;ajusta();clearTimeout(t);t=setTimeout(()=>{if(escribiendo())return;const [W,H]=ajusta();if(W==w&&H==h)return;const salto=Math.abs(W-w)/w>.12||Math.abs(H-h)/h>.2;w=W;h=H;const v=equipo();if(v!=IDS[0]||salto){cambia(v);return}
+  SS().forEach(sc=>{const i=sc.querySelector('.inv');if(i)D.invAjusta(i);const o=sc.querySelector('.fHoja');if(o&&retoAct()){o._m=null;const u=o.querySelector('.fCu');if(u)u.style.minHeight='';const q=u&&u.querySelector('h4');if(q)q.style.minHeight='';fija(o,retoAct())}})},180)};
+ addEventListener('resize',mira);addEventListener('orientationchange',()=>setTimeout(mira,250));addEventListener('pageshow',mira);if(window.visualViewport)visualViewport.addEventListener('resize',mira);
+ /* al cerrar el teclado, Safari deja la página corrida hacia arriba */
+ document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('.fIn'))setTimeout(()=>{if(!escribiendo()){scrollTo(0,0);mira()}},80)});
+ /* sin pellizco de página ni doble toque para ampliar: el zoom es el de la foto de investigar */
+ ['gesturestart','gesturechange'].forEach(x=>document.addEventListener(x,e=>e.preventDefault(),{passive:false}))}
 const h0=location.hash.slice(1);pasa(S[h0]?h0:'portada','corte');
 })();

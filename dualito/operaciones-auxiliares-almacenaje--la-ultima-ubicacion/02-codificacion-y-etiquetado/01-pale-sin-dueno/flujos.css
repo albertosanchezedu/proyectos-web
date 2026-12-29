@@ -104,7 +104,7 @@
 .inv .chp:not(.ya){z-index:3}.inv .chp.ya{pointer-events:none}
 .fFon{position:absolute;inset:0;overflow:hidden}
 .fHoja .fDec.dec2{grid-template-columns:1fr!important}
-.s .fAp{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.s .fAp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .duo .s{overflow:clip}/* nada puede desplazar la escena por dentro */
 .pc .fHoja .cajas3 .lab .hr{font-size:calc(12*var(--u))!important;letter-spacing:0!important;white-space:nowrap}
 .fEnt{padding-left:calc(14*var(--u))}
@@ -118,7 +118,7 @@
 .fPts h3{text-wrap:balance;box-sizing:border-box}.mv .fPts h3{padding:0 calc(26*var(--u))}
 
 /* tutorial del cuaderno: todo se desenfoca menos la barra, quien habla y el cuadro */
-.fVT{position:absolute;inset:0;z-index:8;background:#0b0f1a80;backdrop-filter:blur(calc(7*var(--u)));-webkit-backdrop-filter:blur(calc(7*var(--u)))}
+.fVT{position:absolute;inset:0;z-index:8;background:#0b0f1a80;-webkit-backdrop-filter:blur(calc(7*var(--u)));backdrop-filter:blur(calc(7*var(--u)));-webkit-backdrop-filter:blur(calc(7*var(--u)))}
 .fTutC:has(.fVT)>.fcv{z-index:9}.fTutC:has(.fVT)>.barra{z-index:10}
 /* tutorial de investigar: lo cuenta Dualito, con el aire del cuadro de diálogo */
 .duo .foco .fb{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:calc(14*var(--u))!important;row-gap:calc(3*var(--u))!important;justify-items:start!important;align-items:center;text-align:left!important;background:#fbfaf6!important}
@@ -141,7 +141,7 @@
 .fIn:focus{box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(5*var(--u)) #ef7d2226}
 .pc .fIn{height:calc(88*var(--u));font-size:calc(46*var(--u));width:calc((34*var(--nc) + 50)*var(--u))}
 /* pista clave: misma pieza que la barra */
-.duo .apC.fCl{display:grid;gap:calc(14*var(--u));width:calc(440*var(--u));box-sizing:border-box;padding:calc(18*var(--u))!important;border-radius:calc(28*var(--u));background:linear-gradient(150deg,#ffffffeb,#ffffffc9)!important;backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);-webkit-backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff80,0 calc(26*var(--u)) calc(60*var(--u)) calc(-24*var(--u)) #000a!important}
+.duo .apC.fCl{display:grid;gap:calc(14*var(--u));width:calc(440*var(--u));box-sizing:border-box;padding:calc(18*var(--u))!important;border-radius:calc(28*var(--u));background:linear-gradient(150deg,#ffffffeb,#ffffffc9)!important;-webkit-backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);-webkit-backdrop-filter:blur(calc(22*var(--u))) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff80,0 calc(26*var(--u)) calc(60*var(--u)) calc(-24*var(--u)) #000a!important}
 .duo .mv .apC.fCl{width:calc(100% - 32*var(--u))}
 .fClH{display:flex;align-items:center;gap:calc(14*var(--u))}.fClH .cara{--w:calc(54*var(--u));animation:none;flex:none}
 .fClH small{display:block;font:600 calc(14*var(--u))/1.2 Int;color:#c4580a}.fClH b{display:block;font:700 calc(20*var(--u))/1.2 Int;color:#15131c;margin-top:calc(2*var(--u))}
@@ -300,19 +300,19 @@ body.fJuego{position:fixed;inset:0;margin:0;background:#0b0f1a;overflow:hidden;o
 .fJuego .cab,.fJuego .nav,.fJuego .notas,.fJuego #fPaso,.fJuego #fDev,.fJuego #fMapa,.fJuego .cap,.fJuego .hw{display:none!important}
 .fJuego main,.fJuego .zona-v,.fJuego .duo,.fJuego .duo>div:not([hidden]){display:contents}
 .fJuego .duo>div[hidden]{display:none}
-.fJuego .duo .pc,.fJuego .duo .mv{position:fixed;inset:0;margin:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;touch-action:none}
-.fJuego .duo .pc{width:min(100vw,200vh);width:min(100vw,200dvh);height:min(100vh,66.7vw);height:min(100dvh,66.7vw)}
-.fJuego .duo .mv{width:min(100vw,66vh);width:min(100vw,66dvh);height:100vh;height:100dvh}
-.fJuego .pc .s{--u:min(100cqw/1440,100cqh/810)}
-.fJuego .ios .s{--u:min(100cqw/393,100cqh/700);--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
-.fJuego .and .s{--u:min(100cqw/360,100cqh/660);--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
+/* medidas: las escribe ajusta() (flujos.js) en píxeles; ver docs/motor/PANTALLAS.md */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.fJuego{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.fJuego .duo .pc,.fJuego .duo .mv{position:fixed;top:var(--Y,0);right:0;bottom:auto;left:0;margin:0 auto;width:var(--W,100vw);height:var(--H,100vh);aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:normal;touch-action:none}
+.fJuego .duo .s{--u:var(--U,1px)}
+.fJuego .mv .s{--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
 @media(orientation:landscape) and (max-height:480px) and (pointer:coarse){body.fJuego::after{content:"Gira el móvil para jugar";position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0f1a;color:#fff;font:700 24px/1.2 Bri}}
 /* pantallas bajas (el navegador del móvil se come la parte de arriba y la de abajo): los retos y la solución caben enteros */
 .fHoja .fTabs{flex:none!important}
-@container (min-aspect-ratio:52/100){.fJuego .mv .fHoja .cajas3 .lab svg{height:calc(34*var(--u))}.fJuego .mv .fHoja .cajas3 .cj{padding:calc(4*var(--u))!important}.fJuego .mv .fHoja .cajas3 .lab.mini{padding:calc(6*var(--u)) calc(10*var(--u))!important;gap:calc(3*var(--u))!important}.fJuego .mv .fHoja .cajas3 .cab2{padding-bottom:calc(3*var(--u))!important;margin-bottom:calc(4*var(--u))!important;padding-left:calc(13*var(--u))!important}.fJuego .mv .fHoja .fCu{gap:calc(10*var(--u))}
-.fJuego .mv .fHoja .fLarga .lab svg{height:calc(13*var(--u))}.fJuego .mv .fHoja:has(.fLarga) .fRef .lab svg{height:calc(20*var(--u))}.fJuego .mv .fHoja:has(.fLarga) .fCu{gap:calc(7*var(--u))}.fJuego .mv .fHoja .fLarga{gap:calc(5*var(--u))!important}.fJuego .mv .fHoja .fLarga .lab .hr{line-height:1.15!important}
-.fJuego .mv .f-resp>.fPan .dice{height:calc(17*var(--u)*1.5)!important}.fJuego .mv .f-resp>.fSol{bottom:calc(var(--sb) + 172*var(--u))}
-.fJuego .mv .solc .fChk{width:calc(32*var(--u));height:calc(32*var(--u))}.fJuego .mv .solc .lab svg{height:calc(34*var(--u))}}
+.fJuego.fBajo .mv .fHoja .cajas3 .lab svg{height:calc(34*var(--u))}.fJuego.fBajo .mv .fHoja .cajas3 .cj{padding:calc(4*var(--u))!important}.fJuego.fBajo .mv .fHoja .cajas3 .lab.mini{padding:calc(6*var(--u)) calc(10*var(--u))!important;gap:calc(3*var(--u))!important}.fJuego.fBajo .mv .fHoja .cajas3 .cab2{padding-bottom:calc(3*var(--u))!important;margin-bottom:calc(4*var(--u))!important;padding-left:calc(13*var(--u))!important}.fJuego.fBajo .mv .fHoja .fCu{gap:calc(10*var(--u))}
+.fJuego.fBajo .mv .fHoja .fLarga .lab svg{height:calc(13*var(--u))}.fJuego.fBajo .mv .fHoja:has(.fLarga) .fRef .lab svg{height:calc(20*var(--u))}.fJuego.fBajo .mv .fHoja:has(.fLarga) .fCu{gap:calc(7*var(--u))}.fJuego.fBajo .mv .fHoja .fLarga{gap:calc(5*var(--u))!important}.fJuego.fBajo .mv .fHoja .fLarga .lab .hr{line-height:1.15!important}
+.fJuego.fBajo .mv .f-resp>.fPan .dice{height:calc(17*var(--u)*1.5)!important}.fJuego.fBajo .mv .f-resp>.fSol{bottom:calc(var(--sb) + 172*var(--u))}
+.fJuego.fBajo .mv .solc .fChk{width:calc(32*var(--u));height:calc(32*var(--u))}.fJuego.fBajo .mv .solc .lab svg{height:calc(34*var(--u))}
 /* ---- «¿Lo vemos en grande?» ---- */
 .fGra{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:calc(24*var(--u));background:#0b0f1a99;-webkit-backdrop-filter:blur(calc(8*var(--u)));backdrop-filter:blur(calc(8*var(--u)))}
 .fGra>div{display:grid;justify-items:center;gap:calc(12*var(--u));text-align:center}
@@ -430,3 +430,5 @@ body.fJuego{position:fixed;inset:0;margin:0;background:#0b0f1a;overflow:hidden;o
 @media(hover:hover) and (pointer:fine){.duo .s .fTabs button:not(.act):hover{background:#1d4e8914!important}.fCreC a:hover{color:#bf5508}.fPta:hover i{box-shadow:0 0 0 calc(4*var(--u)) #ef7d22,0 0 calc(24*var(--u)) #fff}}
 /* el texto de la píldora cambia mientras se pulsa: el toque lo recibe la caja, que no se va nunca (si no, en ordenador el clic se perdía) */
 .barra .obj *{pointer-events:none}
+/* pantallas bajas: el título del final respira */
+.fJuego .mv .s .finT{top:calc(var(--st) + 24*var(--u))!important}
