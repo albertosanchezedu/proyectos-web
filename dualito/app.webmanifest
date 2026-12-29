@@ -1,0 +1,14 @@
+{
+  "name": "Dualito en juego",
+  "short_name": "Dualito",
+  "lang": "es",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#e9dfcd",
+  "theme_color": "#f4f1ea",
+  "icons": [
+    { "src": "icono/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono/icono-lleno-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
