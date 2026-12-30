@@ -5,119 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Tablero Dualito en juego</title>
-<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas de colores: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Cada tarea agrupa sus pasos, con tiempo estimado y fecha. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
+<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado. Pocas tareas grandes con sus pasos dentro y un tiempo estimado. Las tareas se arrastran, los pasos se marcan tocando la fila y los cambios se copian como texto para Claude.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4f1ea,#15131c);--card:light-dark(#fff,#24212d);--col:light-dark(#e9e4d9,#1d1b25);
---ink:light-dark(#15131c,#f1eee8);--mute:light-dark(#5c5866,#aaa5b4);--line:light-dark(#dcd5c8,#36323f);
---navy:light-dark(#1d4e89,#8cb8ec);--nar:#ef7d22;--espera:light-dark(#8a3d05,#ffc08a);--esperabg:light-dark(#fdeadb,#43301f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:light-dark(#f4f1ea,#15131c);--card:light-dark(#fff,#24212d);--ink:light-dark(#15131c,#f1eee8);--mute:light-dark(#6a6672,#a7a2b1);
+--line:light-dark(#e2dccf,#36323f);--navy:light-dark(#1d4e89,#8cb8ec);--nar:#ef7d22;--ok:#3f7d4e;--hov:light-dark(rgba(21,19,28,.045),rgba(255,255,255,.06))}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 40px}
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:6px}
-h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em}
-.intro{margin:0 0 16px;color:var(--mute);font-size:15px}
-.acc{display:flex;flex-wrap:wrap;gap:8px}
-.b{border:0;border-radius:999px;padding:11px 18px;min-height:44px;background:var(--navy);color:light-dark(#fff,#0f1a2a);font-weight:600;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.35,.5,1),filter .1s}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:0;letter-spacing:-.02em}
+.acc{display:flex;gap:8px}
+.b{border:0;border-radius:999px;padding:10px 18px;min-height:44px;min-width:9.5em;background:var(--navy);color:light-dark(#fff,#0f1a2a);font-weight:600;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.35,.5,1),filter .1s,background .2s}
 .b.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.b:active{transform:scale(.95)}
-.b:focus-visible,.c:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
-@media(hover:hover) and (pointer:fine){.b:hover{transform:translateY(-1px);filter:brightness(1.06)}}
-.b.ok{background:#3f7d4e;color:#fff}
+.b:active{transform:scale(.96)}.b.ok{background:var(--ok);color:#fff}
+@media(hover:hover){.b:hover{filter:brightness(1.06)}}
+:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
 @media(max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.cols{grid-template-columns:1fr}}
-.col{background:var(--col);border-radius:18px;padding:12px;border-top:6px solid var(--tono,transparent)}
-.col[data-color=azul]{--col:light-dark(#e3edf9,#17243a);--tono:#2f86cf}
-.col[data-color=gris]{--col:light-dark(#ece8e0,#1d1b25);--tono:#9a94a3}
-.col[data-color=rojo]{--col:light-dark(#fbe6e1,#3a1d1a);--tono:#d63e2a}
-.col[data-color=verde]{--col:light-dark(#e2efe3,#182b1c);--tono:#3f7d4e}
-details[data-color=lila]{background:light-dark(#ece6f6,#241f33)}
-.col h2 .lim{font-size:13px;font-weight:600;color:var(--mute)}
-.col h2 .lim.pasa{color:#fff;background:#d63e2a;border-radius:999px;padding:1px 8px}
-.col h2{font-size:19px;margin:2px 4px 2px;display:flex;gap:8px;align-items:baseline}
-.col h2 em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600}
-.col>p{margin:0 4px 10px;font-size:13.5px;color:var(--mute)}
-.lista{display:grid;gap:8px;min-height:56px;border-radius:12px;transition:background .15s}
-.lista.sobre{background:light-dark(rgba(239,125,34,.12),rgba(239,125,34,.18))}
-.vacia{font-size:14px;color:var(--mute);border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
-.c{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);cursor:grab;display:grid;gap:6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none}
-.c.cambiada{box-shadow:inset 0 0 0 2px var(--nar)}
-.c p{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
-.c .pie2{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:500}
-.c .fecha{margin-left:auto;font-weight:600;color:var(--ink)}
-.c .barra{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.c .barra i{display:block;height:100%;background:var(--tono,#3f7d4e)}
-.c ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;line-height:1.3}
-.c li{display:flex;gap:7px}.c li::before{content:'';flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mute)}
-.c li.ok{color:var(--mute);text-decoration:line-through}.c li.ok::before{background:#3f7d4e;box-shadow:none}
-.subs{display:grid;gap:6px}.subs div{display:flex;gap:8px;align-items:center}.subs input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#3f7d4e}.subs input[type=text]{flex:1;padding:8px 10px}
-.subs .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:4px 8px}
-.c .w{font-size:13px;font-weight:600;color:var(--espera);background:var(--esperabg);border-radius:8px;padding:3px 8px;justify-self:start}
-.hueco{border-radius:14px;border:2px dashed var(--nar);background:light-dark(rgba(239,125,34,.08),rgba(239,125,34,.12))}
-.fantasma{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 0 0 2px var(--nar)}
-details{margin-top:14px;background:var(--col);border-radius:18px;padding:0 12px}
-summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 4px;list-style:none;display:flex;gap:10px;align-items:center}
+.col{border-radius:16px;padding:10px;background:var(--fondo)}
+[data-c=curso]{--fondo:light-dark(#e4edf8,#18233a)}[data-c=por-hacer]{--fondo:light-dark(#ebe7df,#1e1c26)}
+[data-c=bloqueado]{--fondo:light-dark(#f8e6e1,#36201d)}[data-c=hecho]{--fondo:light-dark(#e3eee3,#1a2a1e)}[data-col=backlog]{--fondo:light-dark(#ebe6f4,#241f33)}
+h2{font-size:15px;font-weight:700;margin:4px 6px 10px;display:flex;justify-content:space-between}
+h2 span{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}h2 span.pasa{color:#c2361f}
+.lista{display:grid;gap:8px;min-height:48px;border-radius:12px}
+.lista.sobre{background:light-dark(rgba(239,125,34,.1),rgba(239,125,34,.16))}
+.c{background:var(--card);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none;overflow:hidden}
+.c.cambiada{box-shadow:0 0 0 2px var(--nar)}
+.fila{display:flex;gap:10px;align-items:flex-start;width:100%;padding:9px 12px;border:0;background:none;text-align:left;cursor:pointer;transition:background .12s}
+@media(hover:hover){.fila:hover{background:var(--hov)}}
+.tit{font-weight:600;font-size:15px;padding-top:11px;padding-bottom:6px}
+.tit b{flex:1;font-weight:inherit}.tit i{font-style:normal;font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap;padding-top:1px}
+.falta{margin:0 12px 6px;font-size:13px;font-weight:600;color:light-dark(#8a3d05,#ffc08a)}
+.paso{font-size:14px;padding-top:6px;padding-bottom:6px}
+.paso:last-child{padding-bottom:10px}
+.paso s{text-decoration:none;flex:1}.paso.ok s{text-decoration:line-through;color:var(--mute)}
+.chk{flex:none;width:16px;height:16px;margin-top:1px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--mute);display:grid;place-items:center}
+.paso.ok .chk{background:var(--ok);box-shadow:none}
+.chk svg{width:11px;height:11px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}.paso.ok .chk svg{opacity:1}
+.ed{padding:4px 12px 12px;display:grid;gap:8px;cursor:default}
+.ed input{width:100%;font-size:15px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:9px 10px}
+.ed .t{font-weight:600}
+.ed .pas{display:flex;gap:6px;align-items:center}.ed .pas input{padding:7px 10px;font-size:14px}
+.x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;width:36px;height:36px;border-radius:8px;cursor:pointer}
+@media(hover:hover){.x:hover{background:var(--hov)}}
+.ed .pie{display:flex;justify-content:space-between;gap:8px}
+.ed .pie .b{min-width:0;min-height:40px;padding:8px 16px}
+.lnk{border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:8px 4px}
+.hueco{border-radius:12px;border:2px dashed var(--nar)}
+.fantasma{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg);box-shadow:0 18px 40px rgba(0,0,0,.22)}
+details{margin-top:14px;border-radius:16px;padding:0 10px;background:var(--fondo)}
+summary{cursor:pointer;font-weight:700;padding:14px 6px;list-style:none;display:flex;gap:8px;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-details[open] summary svg{transform:rotate(90deg)}
-summary em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600}
-details .lista{padding-bottom:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+summary svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;transition:transform .2s}
+details[open] summary svg{transform:rotate(90deg)}summary span{color:var(--mute);font-weight:600}
+details .lista{padding-bottom:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 details.sobre{box-shadow:inset 0 0 0 2.5px var(--nar)}
-dialog{border:0;border-radius:20px;padding:0;width:min(480px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(21,19,28,.45)}
-dialog form{padding:20px;display:grid;gap:14px}
-dialog h3{margin:0;font-size:20px}
-label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mute)}
-input{font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:11px 12px;font-weight:500}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:var(--col);font-weight:600;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#0f1a2a)}
-.fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pie{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
-pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14px;max-height:46vh;overflow:auto;margin:0;border:1.5px solid var(--line)}
-.aviso{font-size:14px;color:var(--mute);margin:0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+pre{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;font-size:13px;margin:0 0 16px}
+/* Esqueleto mientras carga la letra: mismo hueco que el tablero real, sin saltos */
+.esq .c{cursor:default;height:var(--h);background:linear-gradient(90deg,var(--card) 30%,light-dark(#f6f3ee,#2b2835) 50%,var(--card) 70%) 0 0/300% 100%;animation:brillo 1.2s linear infinite}
+@keyframes brillo{to{background-position:-150% 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Dualito en juego</h1>
-    <div class="acc">
-      <button class="b sec" id="nueva" type="button">Añadir tarea</button>
-      <button class="b" id="copiar" type="button">Copiar cambios para Claude</button>
-    </div>
+    <div class="acc"><button class="b sec" id="nueva" type="button">Añadir tarea</button><button class="b" id="copiar" type="button">Copiar cambios</button></div>
   </header>
-  <p class="intro">Arrastra para mover. Toca una tarea para cambiarla o marcar sus pasos.</p>
+  <pre id="sinCopia" hidden></pre>
   <div class="cols" id="cols"></div>
   <div id="plegadas"></div>
 </div>
-
-<dialog id="dlg"><form method="dialog">
-  <h3 id="dlgT">Tarea</h3>
-  <label>Qué hay que hacer<input id="fTit" autocomplete="off"></label>
-  <div><label>Pasos</label><div class="subs" id="fSubs"></div><button class="b sec" type="button" id="fMas" style="margin-top:8px">Añadir paso</button></div>
-  <div class="fila2"><label>Tiempo estimado<input id="fEst" autocomplete="off" placeholder="2 h, 1 día…"></label><label>Para el<input id="fPara" autocomplete="off" placeholder="10 ene"></label></div>
-  <label id="lEsp">Bloqueado por<input id="fEsp" autocomplete="off" placeholder="Por ejemplo: que Alberto apruebe el 2.1"></label>
-  <div class="pie">
-    <button class="b sec" type="button" id="fBorrar">Quitar</button>
-    <span class="acc"><button class="b sec" value="cancel">Cancelar</button><button class="b" value="ok">Guardar</button></span>
-  </div>
-</form></dialog>
-
-<dialog id="dlgC"><form method="dialog">
-  <h3>Cambios para Claude</h3>
-  <p class="aviso" id="cAviso"></p>
-  <pre id="cTxt"></pre>
-  <div class="pie"><span></span><span class="acc"><button class="b sec" value="x">Cerrar</button><button class="b" type="button" id="cCopy">Copiar</button></span></div>
-</form></dialog>
-
 <script>
 {
-const BASE = {"version":"2026-12-30 v2","columnas":[{"id":"curso","titulo":"En curso","color":"azul"},{"id":"por-hacer","titulo":"Por hacer","color":"gris"},{"id":"bloqueado","titulo":"Bloqueado","color":"rojo"},{"id":"hecho","titulo":"Hecho","color":"verde"}],"plegadas":[{"id":"backlog","titulo":"Backlog","color":"lila"}],"tareas":[{"id":"g01","col":"curso","titulo":"Caso 2.1 listo para clase","est":"1 semana","para":"5 ene","sub":[{"t":"Jugarlo en el móvil y apuntar lo que falla"},{"t":"Cada reto con su apartado de la UT"},{"t":"Portada y final con juego, capítulo y caso"},{"t":"Elegir cómo se entra desde la web"}]},{"id":"g02","col":"curso","titulo":"Moodle y nota (SCORM)","est":"2 días","para":"10 ene","sub":[{"t":"Subir un SCORM de prueba al Moodle del centro"},{"t":"Pantalla completa dentro de Moodle"},{"t":"Guardar el progreso"},{"t":"Nota del caso en el calificador"}]},{"id":"g03","col":"por-hacer","titulo":"Probar en clase","est":"1 semana","para":"18 ene","sub":[{"t":"Qué móviles usa el alumnado"},{"t":"Cuánto y cómo se juega en clase"},{"t":"Prueba corta antes y después"},{"t":"Partida con un grupo"},{"t":"Recoger opiniones y arreglar"}]},{"id":"g04","col":"por-hacer","titulo":"Sonido","est":"3 días","sub":[{"t":"Sonido y memoria en iPhone"},{"t":"Licencias de efectos, música y voces"},{"t":"Efectos"},{"t":"Música"},{"t":"Voces de los personajes"}]},{"id":"g05","col":"por-hacer","titulo":"Personajes","est":"3 días","sub":[{"t":"Personalidad y manías","ok":true},{"t":"Luz y poses nuevas"},{"t":"Recortes revisados"},{"t":"Bocas que se mueven al hablar"}]},{"id":"g06","col":"por-hacer","titulo":"Revisión de diseño","est":"2 días","sub":[{"t":"Partículas en portada y final"},{"t":"Medidas en aparatos reales"},{"t":"Contraste y accesibilidad"},{"t":"Iconos y botones"},{"t":"Sin marcas ni logotipos"}]},{"id":"g07","col":"por-hacer","titulo":"Web de la saga","est":"3 días","sub":[{"t":"Portada con pocos clics"},{"t":"Buscador «¿Qué quieres practicar?»"},{"t":"Portada de cada juego"},{"t":"Títulos de 0926, 0931, 1007, 1011 y 1110"}]},{"id":"g08","col":"bloqueado","titulo":"Casos 2.2 y siguientes","bloqueo":"Que apruebes el 2.1","est":"1 día por caso","sub":[{"t":"Guion de cada caso"},{"t":"Escenarios y recortes"},{"t":"Retos de otros tipos"}]},{"id":"g09","col":"hecho","titulo":"Motor y revisiones de pantalla","sub":[{"t":"Motor y panel de tres pantallas","ok":true},{"t":"Medidas en iPhone, iPad y Android","ok":true},{"t":"Revisor automático de medidas","ok":true},{"t":"Correcciones visuales del 29-12","ok":true},{"t":"Enlaces cortos e icono","ok":true}]},{"id":"g10","col":"hecho","titulo":"Organización del proyecto","sub":[{"t":"Nombres de los juegos","ok":true},{"t":"Guiones de Layton","ok":true},{"t":"Método, equipo y hoja de ruta","ok":true},{"t":"Tablero","ok":true},{"t":"Lista de investigaciones","ok":true},{"t":"Propuesta de accesos","ok":true}]},{"id":"g11","col":"backlog","titulo":"Venta y accesos","sub":[{"t":"Códigos de acceso para el alumnado"},{"t":"Licencia de las imágenes de Flow"},{"t":"Si «Dualito» está registrado como marca"},{"t":"Compatibilidad (falta tu comunidad autónoma)"}]},{"id":"g12","col":"backlog","titulo":"Realidad aumentada","sub":[{"t":"Cámara dentro de Moodle"},{"t":"Dualito en 3D"}]}],"limite_curso":3};
+const BASE = {"version":"2026-12-30 v3","columnas":[{"id":"curso","titulo":"En curso"},{"id":"por-hacer","titulo":"Por hacer"},{"id":"bloqueado","titulo":"Bloqueado"},{"id":"hecho","titulo":"Hecho"}],"plegadas":[{"id":"backlog","titulo":"Backlog"}],"tareas":[{"id":"g01","col":"curso","titulo":"Caso 2.1 listo para clase","est":"1-2 semanas","sub":[{"t":"Jugarlo en el móvil y apuntar lo que falla"},{"t":"Cada reto con su apartado de la UT"},{"t":"Portada y final con juego, capítulo y caso"},{"t":"Elegir cómo se entra desde la web"}]},{"id":"g02","col":"curso","titulo":"Moodle y nota (SCORM)","est":"1 semana","sub":[{"t":"Subir un SCORM de prueba al Moodle del centro"},{"t":"Pantalla completa dentro de Moodle"},{"t":"Guardar el progreso"},{"t":"Nota del caso en el calificador"}]},{"id":"g03","col":"por-hacer","titulo":"Probar en clase","est":"2 semanas","sub":[{"t":"Qué móviles usa el alumnado"},{"t":"Cuánto y cómo se juega en clase"},{"t":"Prueba corta antes y después"},{"t":"Partida con un grupo"},{"t":"Recoger opiniones y arreglar"}]},{"id":"g04","col":"por-hacer","titulo":"Sonido","est":"2 semanas","sub":[{"t":"Sonido y memoria en iPhone"},{"t":"Licencias de efectos, música y voces"},{"t":"Efectos"},{"t":"Música"},{"t":"Voces de los personajes"}]},{"id":"g05","col":"por-hacer","titulo":"Personajes","est":"2 semanas","sub":[{"t":"Personalidad y manías","ok":true},{"t":"Luz y poses nuevas"},{"t":"Recortes revisados"},{"t":"Bocas que se mueven al hablar"}]},{"id":"g06","col":"por-hacer","titulo":"Revisión de diseño","est":"1 semana","sub":[{"t":"Partículas en portada y final"},{"t":"Medidas en aparatos reales"},{"t":"Contraste y accesibilidad"},{"t":"Iconos y botones"},{"t":"Sin marcas ni logotipos"}]},{"id":"g07","col":"por-hacer","titulo":"Web de la saga","est":"2 semanas","sub":[{"t":"Portada con pocos clics"},{"t":"Buscador «¿Qué quieres practicar?»"},{"t":"Portada de cada juego"},{"t":"Títulos de 0926, 0931, 1007, 1011 y 1110"}]},{"id":"g08","col":"bloqueado","titulo":"Casos 2.2 y siguientes","bloqueo":"Que apruebes el 2.1","est":"1 semana por caso","sub":[{"t":"Guion de cada caso"},{"t":"Escenarios y recortes"},{"t":"Retos de otros tipos"}]},{"id":"g09","col":"hecho","titulo":"Motor y revisiones de pantalla","sub":[{"t":"Motor y panel de tres pantallas","ok":true},{"t":"Medidas en iPhone, iPad y Android","ok":true},{"t":"Revisor automático de medidas","ok":true},{"t":"Correcciones visuales del 29-12","ok":true},{"t":"Enlaces cortos e icono","ok":true}]},{"id":"g10","col":"hecho","titulo":"Organización del proyecto","sub":[{"t":"Nombres de los juegos","ok":true},{"t":"Guiones de Layton","ok":true},{"t":"Método, equipo y hoja de ruta","ok":true},{"t":"Tablero","ok":true},{"t":"Lista de investigaciones","ok":true},{"t":"Propuesta de accesos","ok":true}]},{"id":"g11","col":"backlog","titulo":"Venta y accesos","sub":[{"t":"Códigos de acceso para el alumnado"},{"t":"Licencia de las imágenes de Flow"},{"t":"Si «Dualito» está registrado como marca"},{"t":"Compatibilidad (falta tu comunidad autónoma)"}],"est":"2 semanas"},{"id":"g12","col":"backlog","titulo":"Realidad aumentada","sub":[{"t":"Cámara dentro de Moodle"},{"t":"Dualito en 3D"}],"est":"3 semanas"}],"limite_curso":3};
 const CLAVE = 'tablero-dualito:' + BASE.version;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,19 +95,43 @@ let T; try{ T = JSON.parse(localStorage.getItem(CLAVE)); }catch(e){}
 if (!Array.isArray(T)) T = copia(BASE.tareas);
 const guardar = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(T)); }catch(e){} };
 const abiertas = new Set();
-const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const cambiada = t => { const o = orig[t.id]; return !o || (['col','titulo','bloqueo','est','para'].some(k => (o[k] || '') !== (t[k] || '')) || JSON.stringify(o.sub || []) !== JSON.stringify(t.sub || [])); };
-const ABIERTA = c => c !== 'hecho' && c !== 'backlog';
-const tarjeta = t => { const sub = t.sub || [], ok = sub.filter(x => x.ok).length;
-  return `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button"><p>${esc(t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}${sub.length && ABIERTA(t.col) ? `<ul>${sub.map(x => `<li${x.ok ? ' class="ok"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}${sub.length || t.est || t.para ? `<span class="pie2">${sub.length ? `${ok} de ${sub.length}` : ''}${t.est ? `${sub.length ? ' · ' : ''}${esc(t.est)}` : ''}${t.para && t.col !== 'hecho' ? `<span class="fecha">Para el ${esc(t.para)}</span>` : ''}</span>` : ''}${sub.length && ABIERTA(t.col) ? `<span class="barra"><i style="width:${Math.round(ok / sub.length * 100)}%"></i></span>` : ''}</div>`; };
-const lista = id => { const ts = T.filter(t => t.col === id); return `<div class="lista" data-col="${id}">${ts.length ? ts.map(tarjeta).join('') : '<div class="vacia">Suelta aquí</div>'}</div>`; };
+let editando = null;
+const ICO_OK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>';
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const cambiada = t => { const o = orig[t.id]; return !o || ['col','titulo','bloqueo','est'].some(k => (o[k] || '') !== (t[k] || '')) || JSON.stringify(o.sub || []) !== JSON.stringify(t.sub || []); };
+const conPasos = c => c !== 'hecho' && c !== 'backlog';
+
+function tarjeta(t){
+  const sub = t.sub || [];
+  if (editando === t.id) return `<div class="c" data-id="${esc(t.id)}"><div class="ed">
+    <input class="t" data-k="titulo" value="${esc(t.titulo)}" placeholder="Tarea" aria-label="Tarea">
+    ${sub.map((x, i) => `<div class="pas"><input data-i="${i}" value="${esc(x.t)}" aria-label="Paso ${i + 1}"><button class="x" type="button" data-quitar="${i}" aria-label="Quitar paso">×</button></div>`).join('')}
+    <input data-nuevo placeholder="Añadir paso y pulsar Intro" aria-label="Añadir paso">
+    <input data-k="est" value="${esc(t.est)}" placeholder="Tiempo estimado" aria-label="Tiempo estimado">
+    ${t.col === 'bloqueado' ? `<input data-k="bloqueo" value="${esc(t.bloqueo)}" placeholder="Qué falta para seguir" aria-label="Qué falta">` : ''}
+    <div class="pie"><button class="lnk" type="button" data-borrar>Quitar tarea</button><button class="b" type="button" data-listo>Listo</button></div>
+  </div></div>`;
+  const hechos = sub.filter(x => x.ok).length;
+  const dcha = conPasos(t.col) ? esc(t.est || '') : sub.length ? `${hechos}/${sub.length}` : '';
+  return `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}">
+    <button class="fila tit" type="button" data-abrir><b>${esc(t.titulo)}</b><i>${dcha}</i></button>
+    ${t.col === 'bloqueado' && t.bloqueo ? `<div class="falta">Falta: ${esc(t.bloqueo)}</div>` : ''}
+    ${conPasos(t.col) ? sub.map((x, i) => `<button class="fila paso${x.ok ? ' ok' : ''}" type="button" data-paso="${i}" aria-pressed="${!!x.ok}"><span class="chk">${ICO_OK}</span><s>${esc(x.t)}</s></button>`).join('') : ''}
+  </div>`;
+}
+const lista = id => `<div class="lista" data-col="${id}">${T.filter(t => t.col === id).map(tarjeta).join('')}</div>`;
+function cabecera(c){ const n = T.filter(t => t.col === c.id).length, lim = c.id === 'curso' && BASE.limite_curso; return `<h2>${esc(c.titulo)}<span${lim && n > lim ? ' class="pasa"' : ''}>${lim ? `${n}/${lim}` : n}</span></h2>`; }
 function pintar(){
-  $('cols').innerHTML = BASE.columnas.map(c => { const n = T.filter(t => t.col === c.id).length, lim = c.id === 'curso' && BASE.limite_curso; return `<section class="col" data-c="${c.id}" data-color="${c.color || ''}"><h2>${esc(c.titulo)} ${lim ? `<span class="lim${n > lim ? ' pasa' : ''}">${n} de ${lim} como mucho</span>` : `<em>${n}</em>`}</h2>${lista(c.id)}</section>`; }).join('');
-  $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}" data-color="${c.color || ''}"${abiertas.has(c.id) ? ' open' : ''}><summary>${flecha}${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></summary>${lista(c.id)}</details>`).join('');
+  $('cols').innerHTML = BASE.columnas.map(c => `<section class="col" data-c="${c.id}">${cabecera(c)}${lista(c.id)}</section>`).join('');
+  $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}"${abiertas.has(c.id) ? ' open' : ''}><summary>${FLECHA}${esc(c.titulo)} <span>${T.filter(t => t.col === c.id).length}</span></summary>${lista(c.id)}</details>`).join('');
+}
+function esqueleto(){
+  $('cols').classList.add('esq');
+  $('cols').innerHTML = BASE.columnas.map(c => `<section class="col" data-c="${c.id}">${cabecera(c)}<div class="lista">${T.filter(t => t.col === c.id).map(t => `<div class="c" style="--h:${44 + (conPasos(c.id) ? (t.sub || []).length * 31 : 0)}px"></div>`).join('')}</div></section>`).join('');
 }
 $('plegadas').addEventListener('toggle', e => { const d = e.target; if (d.open) abiertas.add(d.dataset.col); else abiertas.delete(d.dataset.col); }, true);
 
-// Arrastrar con dedo o ratón (pointer events). Con el dedo: mantener pulsado un momento y mover.
+// Arrastrar con dedo o ratón. Con el dedo: mantener pulsado un momento y mover.
 let ini = null, drag = null, timer = 0, ultimoArrastre = 0;
 function empezar(){
   const c = ini.el, r = c.getBoundingClientRect();
@@ -158,15 +147,14 @@ function destino(x, y){
   const det = el.closest('details'); if (det && !det.open && el.closest('summary')){ det.classList.add('sobre'); drag.cerrada = det.dataset.col; return; }
   drag.cerrada = null;
   const l = el.closest('.lista'); if (!l) return; l.classList.add('sobre');
-  const v = l.querySelector('.vacia'); if (v) v.remove();
   const cs = [...l.querySelectorAll('.c')]; const sig = cs.find(c => { const r = c.getBoundingClientRect(); return l.closest('details') ? (y < r.top + r.height / 2 && x < r.right) || y < r.top : y < r.top + r.height / 2; });
   if (sig) l.insertBefore(drag.h, sig); else l.appendChild(drag.h);
 }
 let scrollV = 0, raf = 0;
 function autoScroll(){ if (!drag || !scrollV) { raf = 0; return; } scrollBy(0, scrollV); raf = requestAnimationFrame(autoScroll); }
 document.addEventListener('pointerdown', e => {
-  const c = cerca(e, '.c'); if (!c || e.button > 0) return;
-  ini = {el: c, x: e.clientX, y: e.clientY, tipo: e.pointerType, id: e.pointerId};
+  const c = cerca(e, '.c'); if (!c || e.button > 0 || c.dataset.id === editando || !c.dataset.id) return;
+  ini = {el: c, x: e.clientX, y: e.clientY, tipo: e.pointerType};
   if (e.pointerType !== 'mouse') timer = setTimeout(() => { if (ini) empezar(); }, 260);
 });
 document.addEventListener('pointermove', e => {
@@ -191,8 +179,7 @@ function soltar(){
     else if (drag.h.isConnected){
       const l = drag.h.closest('.lista'); t.col = l.dataset.col;
       const orden = [...l.children].map(n => n === drag.h ? t.id : n.dataset.id).filter(Boolean);
-      const resto = T.filter(x => x.col !== t.col);
-      T = [...resto, ...orden.map(id => T.find(x => x.id === id))];
+      T = [...T.filter(x => x.col !== t.col), ...orden.map(id => T.find(x => x.id === id))];
     }
     drag.f.remove(); drag = null; ultimoArrastre = Date.now(); guardar(); pintar();
   }
@@ -202,59 +189,62 @@ document.addEventListener('pointerup', soltar);
 document.addEventListener('pointercancel', soltar);
 document.addEventListener('contextmenu', e => { if (cerca(e, '.c')) e.preventDefault(); });
 
-// Editar
-let editando = null;
-const filaSub = (x = {t: ''}) => { const d = document.createElement('div'); d.innerHTML = `<input type="checkbox"${x.ok ? ' checked' : ''} aria-label="Hecho"><input type="text" autocomplete="off" value="${esc(x.t)}"><button type="button" class="x" aria-label="Quitar paso">×</button>`; return d; };
-$('fSubs').addEventListener('click', e => { const b = e.target.closest('.x'); if (b) b.parentNode.remove(); });
-$('fMas').addEventListener('click', () => { const d = filaSub(); $('fSubs').appendChild(d); d.querySelector('[type=text]').focus(); });
-function abrir(id){
-  editando = id; const t = id ? T.find(x => x.id === id) : {col: 'por-hacer'};
-  $('dlgT').textContent = id ? 'Cambiar tarea' : 'Nueva tarea (va a «Por hacer»)'; $('fBorrar').hidden = !id;
-  $('fTit').value = t.titulo || ''; $('fEsp').value = t.bloqueo || ''; $('fEst').value = t.est || ''; $('fPara').value = t.para || ''; $('lEsp').hidden = t.col !== 'bloqueado';
-  $('fSubs').replaceChildren(...(t.sub || []).map(filaSub)); $('dlg').showModal();
-}
-document.addEventListener('click', e => { const c = cerca(e, '.c'); if (c && Date.now() - ultimoArrastre > 300) abrir(c.dataset.id); });
-document.addEventListener('keydown', e => { const c = cerca(e, '.c'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrir(c.dataset.id); } });
-$('dlg').addEventListener('close', () => {
-  if ($('dlg').returnValue !== 'ok') return;
-  const titulo = $('fTit').value.trim(); if (!titulo) return;
-  const sub = [...$('fSubs').children].map(d => ({t: d.querySelector('[type=text]').value.trim(), ok: d.querySelector('[type=checkbox]').checked || undefined})).filter(x => x.t);
-  const v = {titulo, sub: sub.length ? sub : undefined, bloqueo: $('fEsp').value.trim() || undefined, est: $('fEst').value.trim() || undefined, para: $('fPara').value.trim() || undefined};
-  if (editando) Object.assign(T.find(x => x.id === editando), v);
-  else { let n = 1; while (T.some(x => x.id === 'n' + n) || orig['n' + n]) n++; T.push({id: 'n' + n, col: 'por-hacer', ...v}); }
-  guardar(); pintar();
+// Tocar: la fila del paso lo marca; el título abre la edición dentro de la propia tarjeta (sin ventanas encima).
+const tareaDe = el => T.find(x => x.id === el.closest('.c').dataset.id);
+function cerrar(){ const t = T.find(x => x.id === editando); editando = null; if (t && !t.titulo.trim()) T = T.filter(x => x !== t); guardar(); pintar(); }
+document.addEventListener('click', e => {
+  if (Date.now() - ultimoArrastre < 300) return;
+  const p = cerca(e, '[data-paso]'); if (p){ const t = tareaDe(p), x = t.sub[+p.dataset.paso]; if (x.ok) delete x.ok; else x.ok = true; p.classList.toggle('ok', !!x.ok); p.setAttribute('aria-pressed', !!x.ok); p.closest('.c').classList.toggle('cambiada', cambiada(t)); guardar(); return; }
+  if (cerca(e, '[data-abrir]')){ if (editando) cerrar(); editando = tareaDe(e.target).id; pintar(); document.querySelector('.ed .t').focus(); return; }
+  const q = cerca(e, '[data-quitar]'); if (q){ const t = tareaDe(q); t.sub.splice(+q.dataset.quitar, 1); if (!t.sub.length) delete t.sub; guardar(); pintar(); document.querySelector('.ed [data-nuevo]').focus(); return; }
+  if (cerca(e, '[data-borrar]')){ T = T.filter(x => x.id !== editando); editando = null; guardar(); pintar(); return; }
+  if (cerca(e, '[data-listo]')) cerrar();
 });
-$('fBorrar').addEventListener('click', () => { T = T.filter(x => x.id !== editando); $('dlg').close('x'); guardar(); pintar(); });
-$('nueva').addEventListener('click', () => abrir(null));
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.closest || !i.closest('.ed')) return; const t = tareaDe(i);
+  if (i.dataset.k){ const v = i.value; if (v.trim() || i.dataset.k === 'titulo') t[i.dataset.k] = v; else delete t[i.dataset.k]; }
+  else if (i.dataset.i !== undefined && i.value.trim()) t.sub[+i.dataset.i].t = i.value;
+  guardar();
+});
+document.addEventListener('keydown', e => {
+  const i = e.target; if (!i.closest || !i.closest('.ed')) return;
+  if (e.key === 'Escape') return cerrar();
+  if (e.key !== 'Enter') return; e.preventDefault();
+  if (i.hasAttribute('data-nuevo') && i.value.trim()){ const t = tareaDe(i); (t.sub = t.sub || []).push({t: i.value.trim()}); guardar(); pintar(); document.querySelector('.ed [data-nuevo]').focus(); }
+  else if (!i.hasAttribute('data-nuevo')) cerrar();
+});
+$('nueva').addEventListener('click', () => { if (editando) cerrar(); let n = 1; while (T.some(x => x.id === 'n' + n) || orig['n' + n]) n++; T.unshift({id: 'n' + n, col: 'por-hacer', titulo: ''}); editando = 'n' + n; pintar(); document.querySelector('.ed .t').focus(); });
 
-// Copiar cambios
+// Copiar cambios: un toque, sin ventana.
 function resumen(){
   const L = [], ids = new Set(T.map(t => t.id));
   T.forEach(t => { const o = orig[t.id];
-    if (!o){ L.push(`- Nueva en «${nombre(t.col)}»: «${t.titulo}» `); return; }
+    if (!o){ L.push(`- Nueva en «${nombre(t.col)}»: «${t.titulo}»${t.sub ? ' con los pasos ' + t.sub.map(x => '«' + x.t + '»').join(', ') : ''}`); return; }
     const d = [];
     if (o.col !== t.col) d.push(`pasa de «${nombre(o.col)}» a «${nombre(t.col)}»`);
     if (o.titulo !== t.titulo) d.push(`ahora se llama «${t.titulo}»`);
+    if ((o.est || '') !== (t.est || '')) d.push(`tiempo estimado: ${t.est || '(sin poner)'}`);
+    if ((o.bloqueo || '') !== (t.bloqueo || '') && t.col === 'bloqueado') d.push(`falta: ${t.bloqueo || '(nada)'}`);
     const os = o.sub || [], ts = t.sub || [];
     ts.forEach(x => { const y = os.find(z => z.t === x.t); if (!y) d.push(`paso nuevo «${x.t}»${x.ok ? ' (hecho)' : ''}`); else if (!!y.ok !== !!x.ok) d.push(`«${x.t}» ${x.ok ? 'hecho' : 'sin hacer'}`); });
     os.forEach(y => { if (!ts.some(x => x.t === y.t)) d.push(`quitar el paso «${y.t}»`); });
-    if ((o.est || '') !== (t.est || '')) d.push(`tiempo: ${t.est || '(sin poner)'}`);
-    if ((o.para || '') !== (t.para || '')) d.push(`para el ${t.para || '(sin fecha)'}`);
-    if ((o.bloqueo || '') !== (t.bloqueo || '') && t.col === 'bloqueado') d.push(`bloqueado por: ${t.bloqueo || '(nada)'}`);
     if (d.length) L.push(`- «${o.titulo}»: ${d.join('; ')}`);
   });
   BASE.tareas.forEach(o => { if (!ids.has(o.id)) L.push(`- Quitar: «${o.titulo}»`); });
   TODAS.forEach(c => { const a = BASE.tareas.filter(t => t.col === c.id).map(t => t.id).filter(id => T.find(x => x.id === id && x.col === c.id)); const b = T.filter(t => t.col === c.id && a.includes(t.id)).map(t => t.id); if (a.join() !== b.join()) L.push(`- Nuevo orden en «${c.titulo}»: ${T.filter(t => t.col === c.id).map(t => '«' + t.titulo + '»').join(', ')}`); });
   return L;
 }
-$('copiar').addEventListener('click', () => {
-  const L = resumen();
-  $('cAviso').textContent = L.length ? 'Pega este texto en el hilo de Claude y actualizará el tablero.' : 'Todavía no has cambiado nada.';
-  $('cTxt').textContent = L.length ? `Cambios en el tablero de Dualito en juego (${BASE.version}). Aplícalos en tablero/tablero.json, ajusta lo que dependa y vuelve a dejar el tablero al día:\n` + L.join('\n') : '';
-  $('cTxt').hidden = $('cCopy').hidden = !L.length; $('dlgC').showModal();
+$('copiar').addEventListener('click', async e => {
+  const b = e.currentTarget, L = resumen();
+  const aviso = txt => { b.textContent = txt; b.classList.toggle('ok', txt === '¡Copiado!'); setTimeout(() => { b.textContent = 'Copiar cambios'; b.classList.remove('ok'); }, 2000); };
+  if (!L.length) return aviso('Sin cambios');
+  const txt = `Cambios en el tablero de Dualito en juego (${BASE.version}). Aplícalos en tablero/tablero.json:\n` + L.join('\n');
+  try{ await navigator.clipboard.writeText(txt); $('sinCopia').hidden = true; aviso('¡Copiado!'); }
+  catch(_){ const p = $('sinCopia'); p.textContent = txt; p.hidden = false; const r = document.createRange(); r.selectNodeContents(p); getSelection().removeAllRanges(); getSelection().addRange(r); aviso('Cópialo abajo'); }
 });
-$('cCopy').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText($('cTxt').textContent); b.textContent = '¡Copiado!'; b.classList.add('ok'); }catch(_){ const r = document.createRange(); r.selectNodeContents($('cTxt')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Seleccionado: cópialo'; } setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 2200); });
-pintar();
+
+esqueleto();
+(document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { $('cols').classList.remove('esq'); pintar(); });
 }
 </script>
 </body>
