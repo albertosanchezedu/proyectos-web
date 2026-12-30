@@ -449,3 +449,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fEsqP .fPan .quien{display:inline-block;width:5em;height:1em;background:#15131c1c;border-radius:.3em}
 .fEsqP .fPan .dice{min-height:1.3em;background:linear-gradient(#15131c1c,#15131c1c) 0 0/min(100%,24em) 1.1em no-repeat}
 @media (prefers-reduced-motion:reduce){.fEsqF,.fEspera .b.p{animation:none!important}.fEspera .b.p{opacity:.62}}
+/* documento o foto como material de un reto (labDoc en flujos.js) */
+.lab.fDoc p{display:flex;justify-content:space-between;gap:calc(12*var(--u));margin:0;padding:calc(5*var(--u)) 0;font:500 calc(14*var(--u))/1.3 Int;color:#2a2830;border-top:calc(1*var(--u)) solid #15131c1f}
+.lab.fDoc .cab2+p{border-top:0}.lab.fDoc p b,.lab.fDoc p mark{display:inline;font:700 calc(14*var(--u))/1.3 Int;text-align:right;color:#15131c}
+.fHoja .lab.fDoc img,.solc .lab.fDoc img{height:calc(120*var(--u))!important;object-fit:cover;border-radius:calc(6*var(--u));margin:0 0 calc(4*var(--u))}
+.mv .fHoja .cajas3 .lab.fDoc p{padding:calc(2*var(--u)) 0;font-size:calc(12.5*var(--u))}.mv .fHoja .cajas3 .lab.fDoc p :is(b,mark){font-size:calc(12.5*var(--u))}
+.mv .fHoja .lab.fDoc img,.mv .solc .lab.fDoc img{height:calc(84*var(--u))!important}.mv .fHoja .cajas3 .lab.fDoc img{height:calc(64*var(--u))!important}
