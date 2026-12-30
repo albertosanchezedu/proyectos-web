@@ -135,6 +135,14 @@ const LISTA=new Map();
 const carga=u=>{if(!LISTA.has(u)){const i=new Image();i.src=u;LISTA.set(u,(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>i))}return LISTA.get(u)};
 const urls=h=>[...h.matchAll(/(?:src="|url\()([^")]+\.(?:webp|png|jpg|svg))/g)].map(x=>x[1]);
 const lista=hs=>Promise.race([Promise.all(hs.flatMap(urls).map(carga)),espera(3000)]);
+/* Lo que tarda tiene su hueco y un esqueleto (DISENO.md §5). Las letras: hasta que llegan, cada texto es un bloque gris con su sitio.
+   Las fotos y las figuras: el hueco queda reservado y entran con un fundido, nunca de golpe. */
+const LETRAS=document.fonts?Promise.race([Promise.all(['750 20px Bri','600 20px Int'].map(f=>document.fonts.load(f))).catch(()=>{}),espera(4000)]):Promise.resolve();
+const tarda=r=>r.querySelectorAll('img').forEach(i=>{if(i.complete||i._tarda)return;i._tarda=1;i.classList.add('fTarda');let h;
+ if(i.matches('.foto,.fImg img,.bg,.fCine>img')){h=document.createElement('i');h.className='fEsqF';i.before(h)}
+ const ya=()=>{i.classList.remove('fTarda');i._tarda=0;if(h)setTimeout(()=>h.remove(),320)};i.decode?i.decode().then(ya,ya):(i.onload=i.onerror=ya)});
+/* pantallas que se pueden usar aunque la foto del fondo no haya llegado: no esperan por ella */
+const SIN_FOTO=['intro','reto','fallo','puntos','resp','clave'];
 /* solo las posturas que salen en este caso, y solo por el lado en el que sale cada persona */
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
  for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{const k=D.LADO(m,l);if(D.PZ2[k])U.add(k)});return [...U]};
@@ -194,7 +202,12 @@ async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;con
   clearInterval(FL.c.t);const c=FL.c={st,i:0,b:m};linea(c,0);ocupado=0;marca();barPaso();guarda();return}
  const escudo=SS().map(s=>velo(s,'background:transparent;z-index:58'));
  if(st.antes)st.antes();if(st.k=='toalla'){const r=CASO.retos[st.reto];FL.res={ok:0,toalla:1,t:['¡Qué desastre!',r.toalla||`Menos mal que ${r.quien=='dua'?'Alberto':'Dualito'} sabía resolverlo.`]}}
- prep(st);const hs=IDS.map(i=>PINTA[st.k](st,i=='v1'?'h':'v'));await lista(hs);
+ prep(st);const hs=IDS.map(i=>PINTA[st.k](st,i=='v1'?'h':'v'));
+ const todo=Promise.all([LETRAS,SIN_FOTO.includes(st.k)?Promise.race([lista(hs),espera(250)]):lista(hs)]);
+ if(await Promise.race([todo.then(()=>0),espera(ant?250:120).then(()=>1)])){
+  if(ant)SS().forEach(s=>s.classList.add('fEspera'));/* sigue la pantalla de antes: el botón pulsado late para que se vea que ha respondido */
+  else{pone(st,hs);SS().forEach(s=>{s.classList.add('fEsq','fEsqP');tarda(s);const o=s.querySelector('.fHoja');if(o)fija(o,st.reto)});document.body.classList.add('fListo');LETRAS.then(()=>SS().forEach(s=>s.classList.remove('fEsq')))}
+  await todo;SS().forEach(s=>s.classList.remove('fEspera'))}
  if(!tipo)tipo=!ant?'corte':ant.k=='charla'&&ant.fondo=='puerta'&&st.fondo!='puerta'&&st.k!='portada'?'umbral':ant.k=='portada'&&st.k=='lugar'?FL.entrada:st.k=='comp'||st.k=='toalla'?'telon':st.k=='lugar'||ant.k=='lugar'||[st.k,ant.k].some(k=>k=='imagen'||k=='cierre')||st.k=='portada'||st.k=='final'?'negro':'cruza';
  if(REDUCE&&!['corte','negro'].includes(tipo))tipo='negro';
  FL.cur=id;FL.hist.push(id);document.body.dataset.paso=id;const listo=t=>{setTimeout(()=>{escudo.forEach(e=>e.remove());ocupado=0},t)};
@@ -202,7 +215,7 @@ async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;con
  else if(tipo=='cruza'){SS().forEach((sc,i)=>{const g=sombra(sc);sc.className='s pal5 '+(['comp','toalla'].includes(st.k)?'':'palCO ')+'f-'+st.k;sc.innerHTML=hs[i];sc.closest('.mv')?.classList.toggle('osc',OSC(st))});
   inicia(st,1,ant);SS().forEach(sc=>{const g=sc.nextElementSibling;if(g&&g.classList.contains('fSom'))cruza(sc,g,st,ant)});listo(st.k=='comp'||st.k=='toalla'?300:st.k=='intro'?900:560)}
  else try{await TR[tipo](st,hs,ant,listo)}catch(err){/* si una transición falla, la pantalla entra igual y el juego sigue */console.warn(err);document.querySelectorAll('.viaje').forEach(e=>e.remove());pone(st,hs);inicia(st,0,ant);listo(0)}
- marca();barPaso();guarda()}
+ document.body.classList.add('fListo');SS().forEach(tarda);marca();barPaso();guarda()}
 window.FLir=pasa;/* textos del tutorial: {lugar} se rellena con el último cambio de escenario; zoomPC es el de ordenador */
 const lugarDe=st=>{for(let i=ORDEN.indexOf(st.id);i>=0;i--)if(S[ORDEN[i]].k=='lugar')return S[ORDEN[i]].tipo.toLowerCase();return 'escena'};
 window.FLUJO_GUIA=(a,m)=>{const st=S[FL.cur],g=st&&st.guia,t=g&&(m=='h'&&g[a+'PC']||g[a]);return t&&t.replace('{lugar}',lugarDe(st))};window.FLUJO_COSA=1;
@@ -356,12 +369,12 @@ const donde=f=>{const [x,y]=f.style.translate.split(' ').map(z=>parseFloat(z)/10
 function humanos(cv,e,pose,pri,modo){let salen=0;cv.querySelectorAll('.fAc:not(.va):not(.a-dua)').forEach(w=>{const l=w.dataset.l;if(e[l]!=w.dataset.q){marcha(w,l);salen=1}});
  ['izq','der'].forEach(l=>{const q=e[l],k0=q&&pose[q],k=k0&&(D.PZ2[D.LADO(k0,l)]?k0:Object.keys(D.PZ2).find(z=>z.startsWith(k0.slice(0,4))));if(!k)return;let w=cv.querySelector(`.fAc.a-${q}:not(.va)`);const el=w&&[...w.querySelectorAll('.cvf')].pop();if(el&&el.dataset.k==k)return;
   const t=document.createElement('div');t.innerHTML=D.fig2(k,0,l);const nu=t.firstElementChild,pz=document.createElement('div');nu.classList.add('q-'+q);pz.className='fPz';pz.appendChild(nu);
-  if(!w){w=capa(cv,q,l);w.appendChild(pz);if(modo==3)asoma(w,cv.closest('.s').id);else if(!pri||modo)llega(w,l,(pri?ENTRA0(modo):0)+(salen?260:0));return}
+  if(!w){w=capa(cv,q,l);w.appendChild(pz);tarda(w);if(modo==3)asoma(w,cv.closest('.s').id);else if(!pri||modo)llega(w,l,(pri?ENTRA0(modo):0)+(salen?260:0));return}
   /* misma persona: la pose nueva se funde encima mientras el cuerpo asiente */
   nu._a=el._a;nu._b=el._b;pz.style.opacity=0;pz._espera=1;w.appendChild(pz);/* puesta ya en su sitio, invisible, para poder medirla */const o=donde(el),n=donde(nu),T=el.offsetHeight*.018;/* tope: si solo gira la cabeza, el cuerpo no se arrastra con ella */funde(w,w,pz,{q:'q-'+q,dx:Math.max(-T,Math.min(T,n.x-o.x)),dy:n.y-o.y,alto:o.suelo-o.y,suelo:o.suelo})})}
 const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.CARAS&&D.DNH.includes(k)?`<img class="bo" src="img/${k}_h.webp" alt="">`:''}`;return d};
 function dualito(cv,vid,e,pose,pri,modo){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado);
- if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
+ if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));tarda(w);w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
  const el=w.firstElementChild;if(el.dataset.l!=l){const x0=parseFloat(el.style.left);el.dataset.l=l;el.style.left=x+'%';w.dataset.l=lado;w.style.setProperty('--ox',x+'%');el.animate([{left:x0+'%'},{left:x+'%'}],{duration:640,easing:SALE});w.animate([{transform:'none'},{transform:`rotate(${x>x0?3:-3}deg)`,offset:.35},{transform:'none'}],{duration:640,easing:'ease-in-out',composite:'add'})}
  const act=[...el.querySelectorAll('.fPz')].pop();if(act.dataset.d!=src){const o=D.VISOR[act.dataset.d],n=D.VISOR[src],H=el.offsetHeight;funde(w,el,posDua(src),{dx:(n[0]-o[0])*H,dy:(n[1]-o[1])*H,alto:(.965-o[1])*H,suelo:.965*H})}}
 /* balanceo al hablar: suave en las personas, más vivo en Dualito, que además se inclina hacia quien tiene al lado */

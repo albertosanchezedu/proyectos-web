@@ -432,3 +432,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .barra .obj *{pointer-events:none}
 /* pantallas bajas: el título del final respira */
 .fJuego .mv .s .finT{top:calc(var(--st) + 24*var(--u))!important}
+
+/* ---------- esqueleto: lo que tarda en cargar tiene su hueco (DISENO.md §5) ---------- */
+.s img{transition:opacity .3s ease-out}.s img.fTarda{opacity:0!important}
+.fEsqF{position:absolute;inset:0;background:linear-gradient(100deg,#dcd7cc 30%,#ebe7de 50%,#dcd7cc 70%) 0 0/300% 100%;animation:fEsqB 1.6s linear infinite}
+.osc .fEsqF,.f-reto .fEsqF,.f-intro .fEsqF,.f-fallo .fEsqF,.f-puntos .fEsqF,.f-resp .fEsqF,.f-clave .fEsqF,.f-cierre .fEsqF{background-image:linear-gradient(100deg,#2a2833 30%,#37343f 50%,#2a2833 70%)}
+@keyframes fEsqB{from{background-position:100% 0}to{background-position:-50% 0}}
+.fEspera .b.p{animation:fEsqL 1s ease-in-out infinite!important}
+@keyframes fEsqL{50%{opacity:.62}}
+/* mientras llegan las letras: el texto es un bloque gris en su sitio */
+.fEsq *{color:transparent!important;caret-color:transparent}
+.fEsq :is(.marca>*,.fTabs b,.lab .cab2 span,.lab .hr .ai,.fPts h3,.fNum,.solh>span,.solv,.fCl p,.fClH span,.barra .obj b,.info b){background:#15131c1c!important;border-radius:.3em}
+.fEsq :is(.fPts h3,.fNum,.barra .obj b){background:#ffffff2e!important}
+.fEsq .fCu>h4{background:linear-gradient(#15131c1c,#15131c1c) 0 100%/min(100%,18em) 1.2em no-repeat!important}
+.fEsq.s .barra .obj small{color:transparent!important}
+.fEsqP .fPan .quien{display:inline-block;width:5em;height:1em;background:#15131c1c;border-radius:.3em}
+.fEsqP .fPan .dice{min-height:1.3em;background:linear-gradient(#15131c1c,#15131c1c) 0 0/min(100%,24em) 1.1em no-repeat}
+@media (prefers-reduced-motion:reduce){.fEsqF,.fEspera .b.p{animation:none!important}.fEspera .b.p{opacity:.62}}
