@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Tablero Dualito en juego</title>
-<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas de colores: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Cada tarjeta dice quién la hace, el tiempo estimado y la fecha. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
+<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas de colores: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Cada tarea agrupa sus pasos, con tiempo estimado y fecha. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -47,11 +47,14 @@ details[data-color=lila]{background:light-dark(#ece6f6,#241f33)}
 .c{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);cursor:grab;display:grid;gap:6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none}
 .c.cambiada{box-shadow:inset 0 0 0 2px var(--nar)}
 .c p{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
-.c .pie2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:500}
-.c .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}
-.av.A{background:#ef7d22}.av.C{background:#1d4e89}.av.AC{background:linear-gradient(135deg,#ef7d22 50%,#1d4e89 50%)}
+.c .pie2{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);font-weight:500}
 .c .fecha{margin-left:auto;font-weight:600;color:var(--ink)}
-.c .inv{font-size:12px;font-weight:700;color:light-dark(#4b3a7a,#d4c6f5);background:light-dark(#ece6f6,#352d48);border-radius:6px;padding:1px 7px;justify-self:start}
+.c .barra{height:5px;border-radius:9px;background:var(--line);overflow:hidden}.c .barra i{display:block;height:100%;background:var(--tono,#3f7d4e)}
+.c ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;line-height:1.3}
+.c li{display:flex;gap:7px}.c li::before{content:'';flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.c li.ok{color:var(--mute);text-decoration:line-through}.c li.ok::before{background:#3f7d4e;box-shadow:none}
+.subs{display:grid;gap:6px}.subs div{display:flex;gap:8px;align-items:center}.subs input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#3f7d4e}.subs input[type=text]{flex:1;padding:8px 10px}
+.subs .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:4px 8px}
 .c .w{font-size:13px;font-weight:600;color:var(--espera);background:var(--esperabg);border-radius:8px;padding:3px 8px;justify-self:start}
 .hueco{border-radius:14px;border:2px dashed var(--nar);background:light-dark(rgba(239,125,34,.08),rgba(239,125,34,.12))}
 .fantasma{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 0 0 2px var(--nar)}
@@ -88,7 +91,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
       <button class="b" id="copiar" type="button">Copiar cambios para Claude</button>
     </div>
   </header>
-  <p class="intro">Arrastra las tarjetas de una columna a otra, o arriba y abajo para ordenarlas. Toca una para cambiarla. Cuando acabes, copia los cambios y pégamelos. Cada tarjeta dice quién la hace, cuánto lleva y para cuándo; las moradas son investigaciones que van antes de lo que desbloquean.</p>
+  <p class="intro">Arrastra para mover. Toca una tarea para cambiarla o marcar sus pasos.</p>
   <div class="cols" id="cols"></div>
   <div id="plegadas"></div>
 </div>
@@ -96,7 +99,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
 <dialog id="dlg"><form method="dialog">
   <h3 id="dlgT">Tarea</h3>
   <label>Qué hay que hacer<input id="fTit" autocomplete="off"></label>
-  <div><label>Quién</label><div class="seg" id="fQuien"></div></div>
+  <div><label>Pasos</label><div class="subs" id="fSubs"></div><button class="b sec" type="button" id="fMas" style="margin-top:8px">Añadir paso</button></div>
   <div class="fila2"><label>Tiempo estimado<input id="fEst" autocomplete="off" placeholder="2 h, 1 día…"></label><label>Para el<input id="fPara" autocomplete="off" placeholder="10 ene"></label></div>
   <label id="lEsp">Bloqueado por<input id="fEsp" autocomplete="off" placeholder="Por ejemplo: que Alberto apruebe el 2.1"></label>
   <div class="pie">
@@ -114,7 +117,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
 
 <script>
 {
-const BASE = {"version":"2026-12-30","columnas":[{"id":"curso","titulo":"En curso","ayuda":"Lo que se está haciendo ahora. Pocas cosas a la vez.","color":"azul"},{"id":"por-hacer","titulo":"Por hacer","ayuda":"Lo siguiente, en orden: arriba lo primero.","color":"gris"},{"id":"bloqueado","titulo":"Bloqueado","ayuda":"No avanza hasta que alguien haga algo.","color":"rojo"},{"id":"hecho","titulo":"Hecho","ayuda":"Terminado y en la web.","color":"verde"}],"plegadas":[{"id":"backlog","titulo":"Backlog (ideas para más adelante)","color":"lila"}],"quien":{"A":"Tú","C":"Claude","AC":"Los dos"},"tareas":[{"id":"t03","col":"curso","titulo":"Jugar el caso 2.1 en tu móvil y decir qué falla","quien":"A","est":"1 h","para":"2 ene"},{"id":"i10","col":"curso","titulo":"Investigar: apartado de la UT de cada reto del 2.1","quien":"AC","est":"1 h","tipo":"investigar","para":"3 ene"},{"id":"t09","col":"curso","titulo":"Portada y final del caso con juego, capítulo y caso","quien":"C","est":"2 h","para":"5 ene"},{"id":"i1","col":"por-hacer","titulo":"Investigar: SCORM en el Moodle de tu centro","quien":"AC","est":"1 h","tipo":"investigar","para":"8 ene"},{"id":"t08","col":"por-hacer","titulo":"Nota del juego en Moodle (SCORM)","quien":"C","est":"1 día","para":"10 ene"},{"id":"i2","col":"por-hacer","titulo":"Investigar: qué móviles usa tu alumnado","quien":"A","est":"10 min","tipo":"investigar"},{"id":"t11","col":"por-hacer","titulo":"Montar la web de la saga con pocos clics","quien":"C","est":"2 días"},{"id":"t12","col":"por-hacer","titulo":"Buscador «¿Qué quieres practicar?»","quien":"C","est":"1 día"},{"id":"i3","col":"por-hacer","titulo":"Investigar: sonido y memoria en iPhone","quien":"C","est":"2 h","tipo":"investigar"},{"id":"i4","col":"por-hacer","titulo":"Investigar: licencias de efectos, música y voces","quien":"C","est":"1 h","tipo":"investigar"},{"id":"t16","col":"por-hacer","titulo":"Efectos de sonido y música","quien":"AC","est":"1 día"},{"id":"t14","col":"por-hacer","titulo":"Personajes con la luz y las poses nuevas","quien":"A","est":"3 h"},{"id":"t13","col":"por-hacer","titulo":"Partículas nuevas en portada y final","quien":"C","est":"2 h"},{"id":"i9","col":"por-hacer","titulo":"Investigar: cómo medir si el juego enseña","quien":"C","est":"2 h","tipo":"investigar"},{"id":"t19","col":"por-hacer","titulo":"Probarlo con un grupo en clase","quien":"A","est":"1 clase"},{"id":"t07","col":"bloqueado","titulo":"Casos 2.2 y siguientes","quien":"AC","bloqueo":"Que apruebes el 2.1","est":"1 día por caso"},{"id":"t10","col":"bloqueado","titulo":"Cómo se entra a los juegos desde la web","quien":"A","bloqueo":"Que elijas entre las propuestas","est":"20 min","para":"4 ene"},{"id":"t18","col":"bloqueado","titulo":"Cuánto y cómo se juega en clase","quien":"A","bloqueo":"Que lo decidas","est":"30 min","para":"18 ene"},{"id":"t01","col":"hecho","titulo":"Medidas en iPhone, iPad y Android","quien":"C"},{"id":"t02","col":"hecho","titulo":"Correcciones visuales del 29-12","quien":"C"},{"id":"t05","col":"hecho","titulo":"Enlaces cortos e icono de la web","quien":"C"},{"id":"t15","col":"hecho","titulo":"Revisor automático de medidas","quien":"C"},{"id":"t25","col":"hecho","titulo":"Motor y panel de tres pantallas","quien":"C"},{"id":"t26","col":"hecho","titulo":"Nombres de los juegos","quien":"AC"},{"id":"t27","col":"hecho","titulo":"Guiones de Layton en el motor","quien":"C"},{"id":"t28","col":"hecho","titulo":"Método, equipo y hoja de ruta","quien":"C"},{"id":"t29","col":"hecho","titulo":"Propuesta de accesos","quien":"C"},{"id":"t06","col":"hecho","titulo":"Personalidad y manías de cada personaje","quien":"AC"},{"id":"t24","col":"backlog","titulo":"Títulos de 0926, 0931, 1007, 1011 y 1110","quien":"A"},{"id":"t17","col":"backlog","titulo":"Voces de los personajes","quien":"AC"},{"id":"t21","col":"backlog","titulo":"Bocas que se mueven al hablar","quien":"AC"},{"id":"t23","col":"backlog","titulo":"Retos de otros tipos","quien":"C"},{"id":"t20","col":"backlog","titulo":"Códigos de acceso para el alumnado","quien":"C"},{"id":"t22","col":"backlog","titulo":"Realidad aumentada con Dualito en 3D","quien":"C"},{"id":"i5","col":"backlog","titulo":"Investigar: licencia de las imágenes de Flow","quien":"C","est":"30 min","tipo":"investigar"},{"id":"i6","col":"backlog","titulo":"Investigar: si «Dualito» está registrado como marca","quien":"C","est":"30 min","tipo":"investigar"},{"id":"i7","col":"backlog","titulo":"Investigar: realidad aumentada dentro de Moodle","quien":"C","est":"2 h","tipo":"investigar"},{"id":"i8","col":"backlog","titulo":"Investigar: accesibilidad exigida a centros públicos","quien":"C","est":"1 h","tipo":"investigar"}],"limite_curso":3};
+const BASE = {"version":"2026-12-30 v2","columnas":[{"id":"curso","titulo":"En curso","color":"azul"},{"id":"por-hacer","titulo":"Por hacer","color":"gris"},{"id":"bloqueado","titulo":"Bloqueado","color":"rojo"},{"id":"hecho","titulo":"Hecho","color":"verde"}],"plegadas":[{"id":"backlog","titulo":"Backlog","color":"lila"}],"tareas":[{"id":"g01","col":"curso","titulo":"Caso 2.1 listo para clase","est":"1 semana","para":"5 ene","sub":[{"t":"Jugarlo en el móvil y apuntar lo que falla"},{"t":"Cada reto con su apartado de la UT"},{"t":"Portada y final con juego, capítulo y caso"},{"t":"Elegir cómo se entra desde la web"}]},{"id":"g02","col":"curso","titulo":"Moodle y nota (SCORM)","est":"2 días","para":"10 ene","sub":[{"t":"Subir un SCORM de prueba al Moodle del centro"},{"t":"Pantalla completa dentro de Moodle"},{"t":"Guardar el progreso"},{"t":"Nota del caso en el calificador"}]},{"id":"g03","col":"por-hacer","titulo":"Probar en clase","est":"1 semana","para":"18 ene","sub":[{"t":"Qué móviles usa el alumnado"},{"t":"Cuánto y cómo se juega en clase"},{"t":"Prueba corta antes y después"},{"t":"Partida con un grupo"},{"t":"Recoger opiniones y arreglar"}]},{"id":"g04","col":"por-hacer","titulo":"Sonido","est":"3 días","sub":[{"t":"Sonido y memoria en iPhone"},{"t":"Licencias de efectos, música y voces"},{"t":"Efectos"},{"t":"Música"},{"t":"Voces de los personajes"}]},{"id":"g05","col":"por-hacer","titulo":"Personajes","est":"3 días","sub":[{"t":"Personalidad y manías","ok":true},{"t":"Luz y poses nuevas"},{"t":"Recortes revisados"},{"t":"Bocas que se mueven al hablar"}]},{"id":"g06","col":"por-hacer","titulo":"Revisión de diseño","est":"2 días","sub":[{"t":"Partículas en portada y final"},{"t":"Medidas en aparatos reales"},{"t":"Contraste y accesibilidad"},{"t":"Iconos y botones"},{"t":"Sin marcas ni logotipos"}]},{"id":"g07","col":"por-hacer","titulo":"Web de la saga","est":"3 días","sub":[{"t":"Portada con pocos clics"},{"t":"Buscador «¿Qué quieres practicar?»"},{"t":"Portada de cada juego"},{"t":"Títulos de 0926, 0931, 1007, 1011 y 1110"}]},{"id":"g08","col":"bloqueado","titulo":"Casos 2.2 y siguientes","bloqueo":"Que apruebes el 2.1","est":"1 día por caso","sub":[{"t":"Guion de cada caso"},{"t":"Escenarios y recortes"},{"t":"Retos de otros tipos"}]},{"id":"g09","col":"hecho","titulo":"Motor y revisiones de pantalla","sub":[{"t":"Motor y panel de tres pantallas","ok":true},{"t":"Medidas en iPhone, iPad y Android","ok":true},{"t":"Revisor automático de medidas","ok":true},{"t":"Correcciones visuales del 29-12","ok":true},{"t":"Enlaces cortos e icono","ok":true}]},{"id":"g10","col":"hecho","titulo":"Organización del proyecto","sub":[{"t":"Nombres de los juegos","ok":true},{"t":"Guiones de Layton","ok":true},{"t":"Método, equipo y hoja de ruta","ok":true},{"t":"Tablero","ok":true},{"t":"Lista de investigaciones","ok":true},{"t":"Propuesta de accesos","ok":true}]},{"id":"g11","col":"backlog","titulo":"Venta y accesos","sub":[{"t":"Códigos de acceso para el alumnado"},{"t":"Licencia de las imágenes de Flow"},{"t":"Si «Dualito» está registrado como marca"},{"t":"Compatibilidad (falta tu comunidad autónoma)"}]},{"id":"g12","col":"backlog","titulo":"Realidad aumentada","sub":[{"t":"Cámara dentro de Moodle"},{"t":"Dualito en 3D"}]}],"limite_curso":3};
 const CLAVE = 'tablero-dualito:' + BASE.version;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -128,12 +131,13 @@ if (!Array.isArray(T)) T = copia(BASE.tareas);
 const guardar = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(T)); }catch(e){} };
 const abiertas = new Set();
 const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const cambiada = t => { const o = orig[t.id]; return !o || ['col','titulo','quien','bloqueo','est','para'].some(k => (o[k] || '') !== (t[k] || '')); };
-const ini2 = {A: 'Tú', C: 'C', AC: '+'};
-const tarjeta = t => `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.tipo === 'investigar' ? '<span class="inv">Investigar</span>' : ''}<p>${esc(t.tipo === 'investigar' ? t.titulo.replace(/^Investigar:\s*(.)/, (m, l) => l.toUpperCase()) : t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}<span class="pie2"><span class="av ${esc(t.quien)}" aria-hidden="true">${t.quien === 'A' ? 'A' : t.quien === 'C' ? 'C' : ''}</span>${esc(BASE.quien[t.quien] || '')}${t.est ? ` · ${esc(t.est)}` : ''}${t.para && t.col !== 'hecho' ? `<span class="fecha">Para el ${esc(t.para)}</span>` : ''}</span></div>`;
+const cambiada = t => { const o = orig[t.id]; return !o || (['col','titulo','bloqueo','est','para'].some(k => (o[k] || '') !== (t[k] || '')) || JSON.stringify(o.sub || []) !== JSON.stringify(t.sub || [])); };
+const ABIERTA = c => c !== 'hecho' && c !== 'backlog';
+const tarjeta = t => { const sub = t.sub || [], ok = sub.filter(x => x.ok).length;
+  return `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button"><p>${esc(t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}${sub.length && ABIERTA(t.col) ? `<ul>${sub.map(x => `<li${x.ok ? ' class="ok"' : ''}>${esc(x.t)}</li>`).join('')}</ul>` : ''}${sub.length || t.est || t.para ? `<span class="pie2">${sub.length ? `${ok} de ${sub.length}` : ''}${t.est ? `${sub.length ? ' · ' : ''}${esc(t.est)}` : ''}${t.para && t.col !== 'hecho' ? `<span class="fecha">Para el ${esc(t.para)}</span>` : ''}</span>` : ''}${sub.length && ABIERTA(t.col) ? `<span class="barra"><i style="width:${Math.round(ok / sub.length * 100)}%"></i></span>` : ''}</div>`; };
 const lista = id => { const ts = T.filter(t => t.col === id); return `<div class="lista" data-col="${id}">${ts.length ? ts.map(tarjeta).join('') : '<div class="vacia">Suelta aquí</div>'}</div>`; };
 function pintar(){
-  $('cols').innerHTML = BASE.columnas.map(c => { const n = T.filter(t => t.col === c.id).length, lim = c.id === 'curso' && BASE.limite_curso; return `<section class="col" data-c="${c.id}" data-color="${c.color || ''}"><h2>${esc(c.titulo)} ${lim ? `<span class="lim${n > lim ? ' pasa' : ''}">${n} de ${lim} como mucho</span>` : `<em>${n}</em>`}</h2><p>${esc(c.ayuda)}</p>${lista(c.id)}</section>`; }).join('');
+  $('cols').innerHTML = BASE.columnas.map(c => { const n = T.filter(t => t.col === c.id).length, lim = c.id === 'curso' && BASE.limite_curso; return `<section class="col" data-c="${c.id}" data-color="${c.color || ''}"><h2>${esc(c.titulo)} ${lim ? `<span class="lim${n > lim ? ' pasa' : ''}">${n} de ${lim} como mucho</span>` : `<em>${n}</em>`}</h2>${lista(c.id)}</section>`; }).join('');
   $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}" data-color="${c.color || ''}"${abiertas.has(c.id) ? ' open' : ''}><summary>${flecha}${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></summary>${lista(c.id)}</details>`).join('');
 }
 $('plegadas').addEventListener('toggle', e => { const d = e.target; if (d.open) abiertas.add(d.dataset.col); else abiertas.delete(d.dataset.col); }, true);
@@ -199,22 +203,23 @@ document.addEventListener('pointercancel', soltar);
 document.addEventListener('contextmenu', e => { if (cerca(e, '.c')) e.preventDefault(); });
 
 // Editar
-let editando = null, quienSel = 'C';
-$('fQuien').innerHTML = Object.entries(BASE.quien).map(([k, v]) => `<button type="button" data-q="${k}">${esc(v)}</button>`).join('');
-$('fQuien').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; quienSel = b.dataset.q; marcarQuien(); });
-const marcarQuien = () => $('fQuien').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === quienSel));
+let editando = null;
+const filaSub = (x = {t: ''}) => { const d = document.createElement('div'); d.innerHTML = `<input type="checkbox"${x.ok ? ' checked' : ''} aria-label="Hecho"><input type="text" autocomplete="off" value="${esc(x.t)}"><button type="button" class="x" aria-label="Quitar paso">×</button>`; return d; };
+$('fSubs').addEventListener('click', e => { const b = e.target.closest('.x'); if (b) b.parentNode.remove(); });
+$('fMas').addEventListener('click', () => { const d = filaSub(); $('fSubs').appendChild(d); d.querySelector('[type=text]').focus(); });
 function abrir(id){
-  editando = id; const t = id ? T.find(x => x.id === id) : {col: 'por-hacer', quien: 'C'};
+  editando = id; const t = id ? T.find(x => x.id === id) : {col: 'por-hacer'};
   $('dlgT').textContent = id ? 'Cambiar tarea' : 'Nueva tarea (va a «Por hacer»)'; $('fBorrar').hidden = !id;
   $('fTit').value = t.titulo || ''; $('fEsp').value = t.bloqueo || ''; $('fEst').value = t.est || ''; $('fPara').value = t.para || ''; $('lEsp').hidden = t.col !== 'bloqueado';
-  quienSel = t.quien; marcarQuien(); $('dlg').showModal();
+  $('fSubs').replaceChildren(...(t.sub || []).map(filaSub)); $('dlg').showModal();
 }
 document.addEventListener('click', e => { const c = cerca(e, '.c'); if (c && Date.now() - ultimoArrastre > 300) abrir(c.dataset.id); });
 document.addEventListener('keydown', e => { const c = cerca(e, '.c'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrir(c.dataset.id); } });
 $('dlg').addEventListener('close', () => {
   if ($('dlg').returnValue !== 'ok') return;
   const titulo = $('fTit').value.trim(); if (!titulo) return;
-  const v = {titulo, quien: quienSel, bloqueo: $('fEsp').value.trim() || undefined, est: $('fEst').value.trim() || undefined, para: $('fPara').value.trim() || undefined};
+  const sub = [...$('fSubs').children].map(d => ({t: d.querySelector('[type=text]').value.trim(), ok: d.querySelector('[type=checkbox]').checked || undefined})).filter(x => x.t);
+  const v = {titulo, sub: sub.length ? sub : undefined, bloqueo: $('fEsp').value.trim() || undefined, est: $('fEst').value.trim() || undefined, para: $('fPara').value.trim() || undefined};
   if (editando) Object.assign(T.find(x => x.id === editando), v);
   else { let n = 1; while (T.some(x => x.id === 'n' + n) || orig['n' + n]) n++; T.push({id: 'n' + n, col: 'por-hacer', ...v}); }
   guardar(); pintar();
@@ -226,11 +231,13 @@ $('nueva').addEventListener('click', () => abrir(null));
 function resumen(){
   const L = [], ids = new Set(T.map(t => t.id));
   T.forEach(t => { const o = orig[t.id];
-    if (!o){ L.push(`- Nueva en «${nombre(t.col)}»: «${t.titulo}» (${BASE.quien[t.quien]})`); return; }
+    if (!o){ L.push(`- Nueva en «${nombre(t.col)}»: «${t.titulo}» `); return; }
     const d = [];
     if (o.col !== t.col) d.push(`pasa de «${nombre(o.col)}» a «${nombre(t.col)}»`);
     if (o.titulo !== t.titulo) d.push(`ahora se llama «${t.titulo}»`);
-    if (o.quien !== t.quien) d.push(`la hace: ${BASE.quien[t.quien]}`);
+    const os = o.sub || [], ts = t.sub || [];
+    ts.forEach(x => { const y = os.find(z => z.t === x.t); if (!y) d.push(`paso nuevo «${x.t}»${x.ok ? ' (hecho)' : ''}`); else if (!!y.ok !== !!x.ok) d.push(`«${x.t}» ${x.ok ? 'hecho' : 'sin hacer'}`); });
+    os.forEach(y => { if (!ts.some(x => x.t === y.t)) d.push(`quitar el paso «${y.t}»`); });
     if ((o.est || '') !== (t.est || '')) d.push(`tiempo: ${t.est || '(sin poner)'}`);
     if ((o.para || '') !== (t.para || '')) d.push(`para el ${t.para || '(sin fecha)'}`);
     if ((o.bloqueo || '') !== (t.bloqueo || '') && t.col === 'bloqueado') d.push(`bloqueado por: ${t.bloqueo || '(nada)'}`);
