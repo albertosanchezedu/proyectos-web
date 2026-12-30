@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Tablero Dualito en juego</title>
-<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
+<meta name="claude:search" content="Tablero kanban del proyecto Dualito en juego con cuatro columnas de colores: En curso, Por hacer, Bloqueado y Hecho, y el backlog plegado debajo. Cada tarjeta dice quién la hace, el tiempo estimado y la fecha. Las tarjetas se arrastran de una columna a otra con el dedo o el ratón, y los cambios se copian como texto para pegarlos en Claude.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -30,7 +30,14 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02e
 .b.ok{background:#3f7d4e;color:#fff}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
 @media(max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.cols{grid-template-columns:1fr}}
-.col{background:var(--col);border-radius:18px;padding:12px}
+.col{background:var(--col);border-radius:18px;padding:12px;border-top:6px solid var(--tono,transparent)}
+.col[data-color=azul]{--col:light-dark(#e3edf9,#17243a);--tono:#2f86cf}
+.col[data-color=gris]{--col:light-dark(#ece8e0,#1d1b25);--tono:#9a94a3}
+.col[data-color=rojo]{--col:light-dark(#fbe6e1,#3a1d1a);--tono:#d63e2a}
+.col[data-color=verde]{--col:light-dark(#e2efe3,#182b1c);--tono:#3f7d4e}
+details[data-color=lila]{background:light-dark(#ece6f6,#241f33)}
+.col h2 .lim{font-size:13px;font-weight:600;color:var(--mute)}
+.col h2 .lim.pasa{color:#fff;background:#d63e2a;border-radius:999px;padding:1px 8px}
 .col h2{font-size:19px;margin:2px 4px 2px;display:flex;gap:8px;align-items:baseline}
 .col h2 em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600}
 .col>p{margin:0 4px 10px;font-size:13.5px;color:var(--mute)}
@@ -40,7 +47,11 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.02e
 .c{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--line);cursor:grab;display:grid;gap:6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none}
 .c.cambiada{box-shadow:inset 0 0 0 2px var(--nar)}
 .c p{margin:0;font-size:15.5px;font-weight:600;line-height:1.3}
-.c .q{font-size:13px;color:var(--mute);font-weight:500}
+.c .pie2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);font-weight:500}
+.c .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;flex:none}
+.av.A{background:#ef7d22}.av.C{background:#1d4e89}.av.AC{background:linear-gradient(135deg,#ef7d22 50%,#1d4e89 50%)}
+.c .fecha{margin-left:auto;font-weight:600;color:var(--ink)}
+.c .inv{font-size:12px;font-weight:700;color:light-dark(#4b3a7a,#d4c6f5);background:light-dark(#ece6f6,#352d48);border-radius:6px;padding:1px 7px;justify-self:start}
 .c .w{font-size:13px;font-weight:600;color:var(--espera);background:var(--esperabg);border-radius:8px;padding:3px 8px;justify-self:start}
 .hueco{border-radius:14px;border:2px dashed var(--nar);background:light-dark(rgba(239,125,34,.08),rgba(239,125,34,.12))}
 .fantasma{position:fixed;z-index:50;pointer-events:none;transform:rotate(2deg) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.22),inset 0 0 0 2px var(--nar)}
@@ -61,6 +72,7 @@ input{font-size:16px;border-radius:12px;border:1.5px solid var(--line);backgroun
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:var(--col);font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#0f1a2a)}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pie{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14px;max-height:46vh;overflow:auto;margin:0;border:1.5px solid var(--line)}
 .aviso{font-size:14px;color:var(--mute);margin:0}
@@ -76,7 +88,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
       <button class="b" id="copiar" type="button">Copiar cambios para Claude</button>
     </div>
   </header>
-  <p class="intro">Arrastra las tarjetas de una columna a otra, o arriba y abajo para ordenarlas. Toca una para cambiarla. Cuando acabes, copia los cambios y pégamelos.</p>
+  <p class="intro">Arrastra las tarjetas de una columna a otra, o arriba y abajo para ordenarlas. Toca una para cambiarla. Cuando acabes, copia los cambios y pégamelos. Cada tarjeta dice quién la hace, cuánto lleva y para cuándo; las moradas son investigaciones que van antes de lo que desbloquean.</p>
   <div class="cols" id="cols"></div>
   <div id="plegadas"></div>
 </div>
@@ -85,6 +97,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
   <h3 id="dlgT">Tarea</h3>
   <label>Qué hay que hacer<input id="fTit" autocomplete="off"></label>
   <div><label>Quién</label><div class="seg" id="fQuien"></div></div>
+  <div class="fila2"><label>Tiempo estimado<input id="fEst" autocomplete="off" placeholder="2 h, 1 día…"></label><label>Para el<input id="fPara" autocomplete="off" placeholder="10 ene"></label></div>
   <label id="lEsp">Bloqueado por<input id="fEsp" autocomplete="off" placeholder="Por ejemplo: que Alberto apruebe el 2.1"></label>
   <div class="pie">
     <button class="b sec" type="button" id="fBorrar">Quitar</button>
@@ -101,7 +114,7 @@ pre{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;fo
 
 <script>
 {
-const BASE = {"version":"2026-12-29 v4","columnas":[{"id":"curso","titulo":"En curso","ayuda":"Lo que se está haciendo ahora. Pocas cosas a la vez."},{"id":"por-hacer","titulo":"Por hacer","ayuda":"Lo siguiente, en orden: arriba lo primero."},{"id":"bloqueado","titulo":"Bloqueado","ayuda":"No avanza hasta que alguien haga algo."},{"id":"hecho","titulo":"Hecho","ayuda":"Terminado y en la web."}],"plegadas":[{"id":"backlog","titulo":"Backlog (ideas para más adelante)"}],"quien":{"A":"Tú","C":"Claude","AC":"Los dos"},"tareas":[{"id":"t11","col":"por-hacer","titulo":"Montar la web de la saga con pocos clics","quien":"C"},{"id":"t12","col":"por-hacer","titulo":"Buscador «¿Qué quieres practicar?»","quien":"C"},{"id":"t14","col":"por-hacer","titulo":"Personajes con la luz y las poses nuevas","quien":"A"},{"id":"t13","col":"por-hacer","titulo":"Partículas nuevas en portada y final","quien":"C"},{"id":"t16","col":"por-hacer","titulo":"Efectos de sonido y música","quien":"AC"},{"id":"t19","col":"por-hacer","titulo":"Probarlo con un grupo en clase","quien":"A"},{"id":"t03","col":"curso","titulo":"Jugar el caso 2.1 en tu móvil y decir qué falla","quien":"A"},{"id":"t04","col":"curso","titulo":"Comprobar que cada reto del 2.1 sale de los apuntes","quien":"AC"},{"id":"t09","col":"curso","titulo":"Portada y final del caso con juego, capítulo y caso","quien":"C"},{"id":"t08","col":"curso","titulo":"Nota del juego en Moodle (SCORM)","quien":"C"},{"id":"t07","col":"bloqueado","titulo":"Casos 2.2 y siguientes","quien":"AC","bloqueo":"Que apruebes el 2.1"},{"id":"t06","col":"hecho","titulo":"Personalidad y manías de cada personaje","quien":"AC"},{"id":"t10","col":"bloqueado","titulo":"Cómo se entra a los juegos desde la web","quien":"A","bloqueo":"Que elijas entre las propuestas"},{"id":"t18","col":"bloqueado","titulo":"Cuánto y cómo se juega en clase","quien":"A","bloqueo":"Que lo decidas"},{"id":"t01","col":"hecho","titulo":"Medidas en iPhone, iPad y Android","quien":"C"},{"id":"t02","col":"hecho","titulo":"Correcciones visuales del 29-12","quien":"C"},{"id":"t05","col":"hecho","titulo":"Enlaces cortos e icono de la web","quien":"C"},{"id":"t15","col":"hecho","titulo":"Revisor automático de medidas","quien":"C"},{"id":"t25","col":"hecho","titulo":"Motor y panel de tres pantallas","quien":"C"},{"id":"t26","col":"hecho","titulo":"Nombres de los juegos","quien":"AC"},{"id":"t27","col":"hecho","titulo":"Guiones de Layton en el motor","quien":"C"},{"id":"t28","col":"hecho","titulo":"Método, equipo y hoja de ruta","quien":"C"},{"id":"t29","col":"hecho","titulo":"Propuesta de accesos","quien":"C"},{"id":"t24","col":"backlog","titulo":"Títulos de 0926, 0931, 1007, 1011 y 1110","quien":"A"},{"id":"t17","col":"backlog","titulo":"Voces de los personajes","quien":"AC"},{"id":"t21","col":"backlog","titulo":"Bocas que se mueven al hablar","quien":"AC"},{"id":"t23","col":"backlog","titulo":"Retos de otros tipos","quien":"C"},{"id":"t20","col":"backlog","titulo":"Códigos de acceso para el alumnado","quien":"C"},{"id":"t22","col":"backlog","titulo":"Realidad aumentada con Dualito en 3D","quien":"C"}]};
+const BASE = {"version":"2026-12-30","columnas":[{"id":"curso","titulo":"En curso","ayuda":"Lo que se está haciendo ahora. Pocas cosas a la vez.","color":"azul"},{"id":"por-hacer","titulo":"Por hacer","ayuda":"Lo siguiente, en orden: arriba lo primero.","color":"gris"},{"id":"bloqueado","titulo":"Bloqueado","ayuda":"No avanza hasta que alguien haga algo.","color":"rojo"},{"id":"hecho","titulo":"Hecho","ayuda":"Terminado y en la web.","color":"verde"}],"plegadas":[{"id":"backlog","titulo":"Backlog (ideas para más adelante)","color":"lila"}],"quien":{"A":"Tú","C":"Claude","AC":"Los dos"},"tareas":[{"id":"t03","col":"curso","titulo":"Jugar el caso 2.1 en tu móvil y decir qué falla","quien":"A","est":"1 h","para":"2 ene"},{"id":"i10","col":"curso","titulo":"Investigar: apartado de la UT de cada reto del 2.1","quien":"AC","est":"1 h","tipo":"investigar","para":"3 ene"},{"id":"t09","col":"curso","titulo":"Portada y final del caso con juego, capítulo y caso","quien":"C","est":"2 h","para":"5 ene"},{"id":"i1","col":"por-hacer","titulo":"Investigar: SCORM en el Moodle de tu centro","quien":"AC","est":"1 h","tipo":"investigar","para":"8 ene"},{"id":"t08","col":"por-hacer","titulo":"Nota del juego en Moodle (SCORM)","quien":"C","est":"1 día","para":"10 ene"},{"id":"i2","col":"por-hacer","titulo":"Investigar: qué móviles usa tu alumnado","quien":"A","est":"10 min","tipo":"investigar"},{"id":"t11","col":"por-hacer","titulo":"Montar la web de la saga con pocos clics","quien":"C","est":"2 días"},{"id":"t12","col":"por-hacer","titulo":"Buscador «¿Qué quieres practicar?»","quien":"C","est":"1 día"},{"id":"i3","col":"por-hacer","titulo":"Investigar: sonido y memoria en iPhone","quien":"C","est":"2 h","tipo":"investigar"},{"id":"i4","col":"por-hacer","titulo":"Investigar: licencias de efectos, música y voces","quien":"C","est":"1 h","tipo":"investigar"},{"id":"t16","col":"por-hacer","titulo":"Efectos de sonido y música","quien":"AC","est":"1 día"},{"id":"t14","col":"por-hacer","titulo":"Personajes con la luz y las poses nuevas","quien":"A","est":"3 h"},{"id":"t13","col":"por-hacer","titulo":"Partículas nuevas en portada y final","quien":"C","est":"2 h"},{"id":"i9","col":"por-hacer","titulo":"Investigar: cómo medir si el juego enseña","quien":"C","est":"2 h","tipo":"investigar"},{"id":"t19","col":"por-hacer","titulo":"Probarlo con un grupo en clase","quien":"A","est":"1 clase"},{"id":"t07","col":"bloqueado","titulo":"Casos 2.2 y siguientes","quien":"AC","bloqueo":"Que apruebes el 2.1","est":"1 día por caso"},{"id":"t10","col":"bloqueado","titulo":"Cómo se entra a los juegos desde la web","quien":"A","bloqueo":"Que elijas entre las propuestas","est":"20 min","para":"4 ene"},{"id":"t18","col":"bloqueado","titulo":"Cuánto y cómo se juega en clase","quien":"A","bloqueo":"Que lo decidas","est":"30 min","para":"18 ene"},{"id":"t01","col":"hecho","titulo":"Medidas en iPhone, iPad y Android","quien":"C"},{"id":"t02","col":"hecho","titulo":"Correcciones visuales del 29-12","quien":"C"},{"id":"t05","col":"hecho","titulo":"Enlaces cortos e icono de la web","quien":"C"},{"id":"t15","col":"hecho","titulo":"Revisor automático de medidas","quien":"C"},{"id":"t25","col":"hecho","titulo":"Motor y panel de tres pantallas","quien":"C"},{"id":"t26","col":"hecho","titulo":"Nombres de los juegos","quien":"AC"},{"id":"t27","col":"hecho","titulo":"Guiones de Layton en el motor","quien":"C"},{"id":"t28","col":"hecho","titulo":"Método, equipo y hoja de ruta","quien":"C"},{"id":"t29","col":"hecho","titulo":"Propuesta de accesos","quien":"C"},{"id":"t06","col":"hecho","titulo":"Personalidad y manías de cada personaje","quien":"AC"},{"id":"t24","col":"backlog","titulo":"Títulos de 0926, 0931, 1007, 1011 y 1110","quien":"A"},{"id":"t17","col":"backlog","titulo":"Voces de los personajes","quien":"AC"},{"id":"t21","col":"backlog","titulo":"Bocas que se mueven al hablar","quien":"AC"},{"id":"t23","col":"backlog","titulo":"Retos de otros tipos","quien":"C"},{"id":"t20","col":"backlog","titulo":"Códigos de acceso para el alumnado","quien":"C"},{"id":"t22","col":"backlog","titulo":"Realidad aumentada con Dualito en 3D","quien":"C"},{"id":"i5","col":"backlog","titulo":"Investigar: licencia de las imágenes de Flow","quien":"C","est":"30 min","tipo":"investigar"},{"id":"i6","col":"backlog","titulo":"Investigar: si «Dualito» está registrado como marca","quien":"C","est":"30 min","tipo":"investigar"},{"id":"i7","col":"backlog","titulo":"Investigar: realidad aumentada dentro de Moodle","quien":"C","est":"2 h","tipo":"investigar"},{"id":"i8","col":"backlog","titulo":"Investigar: accesibilidad exigida a centros públicos","quien":"C","est":"1 h","tipo":"investigar"}],"limite_curso":3};
 const CLAVE = 'tablero-dualito:' + BASE.version;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,12 +128,13 @@ if (!Array.isArray(T)) T = copia(BASE.tareas);
 const guardar = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(T)); }catch(e){} };
 const abiertas = new Set();
 const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-const cambiada = t => { const o = orig[t.id]; return !o || ['col','titulo','quien','bloqueo'].some(k => (o[k] || '') !== (t[k] || '')); };
-const tarjeta = t => `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button"><p>${esc(t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}<span class="q">${esc(BASE.quien[t.quien] || '')}</span></div>`;
+const cambiada = t => { const o = orig[t.id]; return !o || ['col','titulo','quien','bloqueo','est','para'].some(k => (o[k] || '') !== (t[k] || '')); };
+const ini2 = {A: 'Tú', C: 'C', AC: '+'};
+const tarjeta = t => `<div class="c${cambiada(t) ? ' cambiada' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.tipo === 'investigar' ? '<span class="inv">Investigar</span>' : ''}<p>${esc(t.tipo === 'investigar' ? t.titulo.replace(/^Investigar:\s*(.)/, (m, l) => l.toUpperCase()) : t.titulo)}</p>${t.col === 'bloqueado' && t.bloqueo ? `<span class="w">Bloqueado por: ${esc(t.bloqueo)}</span>` : ''}<span class="pie2"><span class="av ${esc(t.quien)}" aria-hidden="true">${t.quien === 'A' ? 'A' : t.quien === 'C' ? 'C' : ''}</span>${esc(BASE.quien[t.quien] || '')}${t.est ? ` · ${esc(t.est)}` : ''}${t.para && t.col !== 'hecho' ? `<span class="fecha">Para el ${esc(t.para)}</span>` : ''}</span></div>`;
 const lista = id => { const ts = T.filter(t => t.col === id); return `<div class="lista" data-col="${id}">${ts.length ? ts.map(tarjeta).join('') : '<div class="vacia">Suelta aquí</div>'}</div>`; };
 function pintar(){
-  $('cols').innerHTML = BASE.columnas.map(c => `<section class="col" data-c="${c.id}"><h2>${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></h2><p>${esc(c.ayuda)}</p>${lista(c.id)}</section>`).join('');
-  $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}"${abiertas.has(c.id) ? ' open' : ''}><summary>${flecha}${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></summary>${lista(c.id)}</details>`).join('');
+  $('cols').innerHTML = BASE.columnas.map(c => { const n = T.filter(t => t.col === c.id).length, lim = c.id === 'curso' && BASE.limite_curso; return `<section class="col" data-c="${c.id}" data-color="${c.color || ''}"><h2>${esc(c.titulo)} ${lim ? `<span class="lim${n > lim ? ' pasa' : ''}">${n} de ${lim} como mucho</span>` : `<em>${n}</em>`}</h2><p>${esc(c.ayuda)}</p>${lista(c.id)}</section>`; }).join('');
+  $('plegadas').innerHTML = BASE.plegadas.map(c => `<details data-col="${c.id}" data-color="${c.color || ''}"${abiertas.has(c.id) ? ' open' : ''}><summary>${flecha}${esc(c.titulo)} <em>${T.filter(t => t.col === c.id).length}</em></summary>${lista(c.id)}</details>`).join('');
 }
 $('plegadas').addEventListener('toggle', e => { const d = e.target; if (d.open) abiertas.add(d.dataset.col); else abiertas.delete(d.dataset.col); }, true);
 
@@ -192,7 +206,7 @@ const marcarQuien = () => $('fQuien').querySelectorAll('button').forEach(b => b.
 function abrir(id){
   editando = id; const t = id ? T.find(x => x.id === id) : {col: 'por-hacer', quien: 'C'};
   $('dlgT').textContent = id ? 'Cambiar tarea' : 'Nueva tarea (va a «Por hacer»)'; $('fBorrar').hidden = !id;
-  $('fTit').value = t.titulo || ''; $('fEsp').value = t.bloqueo || ''; $('lEsp').hidden = t.col !== 'bloqueado';
+  $('fTit').value = t.titulo || ''; $('fEsp').value = t.bloqueo || ''; $('fEst').value = t.est || ''; $('fPara').value = t.para || ''; $('lEsp').hidden = t.col !== 'bloqueado';
   quienSel = t.quien; marcarQuien(); $('dlg').showModal();
 }
 document.addEventListener('click', e => { const c = cerca(e, '.c'); if (c && Date.now() - ultimoArrastre > 300) abrir(c.dataset.id); });
@@ -200,7 +214,7 @@ document.addEventListener('keydown', e => { const c = cerca(e, '.c'); if (c && (
 $('dlg').addEventListener('close', () => {
   if ($('dlg').returnValue !== 'ok') return;
   const titulo = $('fTit').value.trim(); if (!titulo) return;
-  const v = {titulo, quien: quienSel, bloqueo: $('fEsp').value.trim() || undefined};
+  const v = {titulo, quien: quienSel, bloqueo: $('fEsp').value.trim() || undefined, est: $('fEst').value.trim() || undefined, para: $('fPara').value.trim() || undefined};
   if (editando) Object.assign(T.find(x => x.id === editando), v);
   else { let n = 1; while (T.some(x => x.id === 'n' + n) || orig['n' + n]) n++; T.push({id: 'n' + n, col: 'por-hacer', ...v}); }
   guardar(); pintar();
@@ -217,6 +231,8 @@ function resumen(){
     if (o.col !== t.col) d.push(`pasa de «${nombre(o.col)}» a «${nombre(t.col)}»`);
     if (o.titulo !== t.titulo) d.push(`ahora se llama «${t.titulo}»`);
     if (o.quien !== t.quien) d.push(`la hace: ${BASE.quien[t.quien]}`);
+    if ((o.est || '') !== (t.est || '')) d.push(`tiempo: ${t.est || '(sin poner)'}`);
+    if ((o.para || '') !== (t.para || '')) d.push(`para el ${t.para || '(sin fecha)'}`);
     if ((o.bloqueo || '') !== (t.bloqueo || '') && t.col === 'bloqueado') d.push(`bloqueado por: ${t.bloqueo || '(nada)'}`);
     if (d.length) L.push(`- «${o.titulo}»: ${d.join('; ')}`);
   });
