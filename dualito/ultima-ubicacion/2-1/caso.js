@@ -1,4 +1,4 @@
-/* Dualito y el palé sin dueño · guion del caso (hilo de historias), v5 29-12 (retos exigentes de v4 y diálogos rehechos con los matices del documento de Layton).
+/* Dualito y el palé sin dueño · guion del caso (hilo de historias), v5 29-12, con las manías aprobadas el 30-12 (retos exigentes de v4 y diálogos rehechos con los matices del documento de Layton).
    Explicación en motor/GUION_PALE.md. Reglas en motor/GUION.md.
    Sin esc en una línea = la colocación sigue como estaba.
    «Qué desastre» (tirar la toalla) lo pone el motor según quien plantea el reto.
@@ -32,7 +32,7 @@ window.CASO = {
       ['dua','dua_05','Un momento… viene corriendo. Aitana nunca corre.'],
       ['ait','AIT_D07','¡Hola! Perdón, perdón… Un segundo, que recupero el aire.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['ait','AIT_D04','¡Anda, una cara nueva! Mejor: hoy toda ayuda es poca.'],
-      ['ait','AIT_D01','Venía a mi cita tan tranquila y me ha pasado algo rarísimo.'],
+      ['ait','AIT_D01','Lo tengo todo controlado. Bueno, casi todo: me ha pasado algo rarísimo.'],
       ['alb','ALB_D02_der','Respira y empieza por el principio. Siempre ayuda.'],
       ['ait','AIT_D07','Hay un palé enorme en la puerta de mi tienda.'],
       ['ait','AIT_D05','¡Y yo solo pedí dos cajas de pintura para las sudaderas!'],
@@ -160,7 +160,7 @@ window.CASO = {
     { k:'charla', id:'vuelta', fondo:'acera', objetivo:'Volver a la oficina', lineas: [
       ['ait','AIT_D04','Dos cajas y en fecha. Ahora sí: firmado.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
       ['rep','REP_D06_der','¡Gracias! Desde hoy, primero leo la etiqueta. Prometido.'],
-      ['rep','REP_D03_der','Me voy al taller, y apunto las dos cajas golpeadas. ¡Y luego, el café!'],
+      ['rep','REP_D03_der','Me voy al taller y apunto las cajas golpeadas. ¡Diecinueve entregas y un café!'],
       ['alb','ALB_D02_der','Pues misión cumplida. ¿Volvemos a tu cita?', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['ait','AIT_D08','Sí. ¡Y ahora tengo muchísimo que contaros!'],
       ['nar',null,'El palé se va al taller, y las pinturas, a la tienda.', {boton:'Volver a la oficina'}]
@@ -169,13 +169,13 @@ window.CASO = {
     { k:'lugar', tipo:'Oficina', nombre:'Dual&Co.', hora:'10:30', fondo:'oficina' },
 
     { k:'charla', id:'final', fondo:'oficina', objetivo:'Cerrar el caso', lineas: [
-      ['alb','ALB_D02_der','Bueno, menudo comienzo de mañana.', {pos:{ait:'AIT_D04'}, esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
+      ['alb','ALB_D02_der','Bueno. Una mañana entretenida.', {pos:{ait:'AIT_D04'}, esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['ait','AIT_D04','Un palé que no era mío… ni de nadie, hasta que leímos la etiqueta.'],
       ['dua','dua_06','Su SSCC, su matrícula, lo llevó al taller del 21.'],
       ['ait','AIT_D06','Y yo casi firmo 48 cajas sin mirar.'],
       ['alb','ALB_D03_der','Casi. Un albarán no se firma sin comprobar lo que llega.'],
       ['alb','ALB_D02_der','Y todo por fijarse en unos números que nadie miraba. Buen trabajo.'],
-      ['ait','AIT_D08','Pues ya sé a quién avisar la próxima vez.'],
+      ['ait','AIT_D08','La próxima vez lo tendré controlado. Y si no, ya sé dónde estáis.'],
       ['dua','dn_09','Lo he guardado todo. ¡Hasta lo del café!']
     ]},
 
