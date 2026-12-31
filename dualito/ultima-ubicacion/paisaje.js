@@ -45,5 +45,7 @@ function encaja(cent) {
   L.forEach((e) => e.style.setProperty('--em', .5));
   [...L].map((e) => [e, ancho(e).width]).forEach(([e, w]) => { if (w > 0) e.style.setProperty('--em', Math.max(.3, Math.min(.74, .5 * fila / w)).toFixed(4)); });
 }
-globalThis.PAISAJE = { html, arranca, titulo, encaja };
+/* el título de la portada, para otras pantallas: cara es el visor de esa pantalla */
+const logo = (t, cara) => { const [a, r] = titulo(t); return `<div class="logo">${cara}<div class="marca"><span>Dualito${a ? ` <span class="art">${a}</span>` : ''}</span><em>${r}</em></div></div>`; };
+globalThis.PAISAJE = { html, arranca, titulo, encaja, logo };
 })();

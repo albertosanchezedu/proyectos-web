@@ -41,3 +41,9 @@
 .mv .pTira:not(.acera){height:calc(140*var(--u))}
 .pMov~.pie{color:#fff6e6;font-size:calc(13*var(--u));font-weight:500;bottom:calc(var(--sb,0px) + 7*var(--u))}
 .tl{display:block}.tl small{font-size:.56em;font-weight:500;letter-spacing:-.01em}
+/* LOGO: el mismo título de la portada, en pequeño, para cualquier otra pantalla (p. ej. la «?»). Lo pinta PAISAJE.logo(); su tamaño es --tt y después hay que llamar a PAISAJE.encaja() con él */
+.logo.logo{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:end;justify-items:center;color:var(--ink,#15131c)}
+.logo.logo .marca{display:contents;--t:var(--tt)}.logo.logo .cara{--w:calc(var(--tt)*.735);margin:0 calc(var(--tt)*.125) calc(var(--tt)*.219) calc(var(--tt)*.085);justify-self:end}
+.logo.logo .cara.cara:before{filter:drop-shadow(0 calc(var(--w)*.02) calc(var(--w)*.03) #1a120a33)}
+.logo.logo .marca>span{justify-self:start}.logo.logo .marca .art{width:auto;left:0;margin-left:.3em}
+.logo.logo .marca em{grid-column:1/3;font-size:1em;margin-top:-.03em;display:grid;justify-items:center}.logo.logo .tl{font-size:calc(var(--em,.6)*1em);line-height:.95}
