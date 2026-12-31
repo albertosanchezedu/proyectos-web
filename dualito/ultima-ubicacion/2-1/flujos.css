@@ -309,7 +309,7 @@ body.fJuego{position:fixed;inset:0;margin:0;background:#0b0f1a;overflow:hidden;o
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fJuego{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .fJuego .duo .pc,.fJuego .duo .mv{position:fixed;top:var(--Y,0);right:0;bottom:auto;left:0;margin:0 auto;width:var(--W,100vw);height:var(--H,100vh);aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:normal;touch-action:none}
-.fJuego .duo .s{--u:var(--U,1px)}
+.fJuego .duo .s{--u:var(--U,1px)}.fJuego .duo .fHoja .fCu{--u:calc(var(--U,1px)*var(--fu,1))}
 .fJuego .mv .s{--st:env(safe-area-inset-top,0px);--sb:max(env(safe-area-inset-bottom,0px),calc(8*var(--u)))}
 @media(orientation:landscape) and (max-height:480px) and (pointer:coarse){body.fJuego::after{content:"Gira el móvil para jugar";position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0f1a;color:#fff;font:700 24px/1.2 Bri}}
 /* pantallas bajas (el navegador del móvil se come la parte de arriba y la de abajo): los retos y la solución caben enteros */

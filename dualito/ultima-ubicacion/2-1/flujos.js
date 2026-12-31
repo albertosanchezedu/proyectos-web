@@ -13,9 +13,11 @@ const TACTIL=()=>matchMedia('(pointer:coarse)').matches;
    REF: medidas de diseño de cada pantalla; LIM: proporciones entre las que llena todo el dispositivo. Fuera de ellas se centra. */
 const REF={v1:[1440,810],v2:[393,700],v3:[360,690]},LIM={v1:[1.2,2.35],v2:[0,.86],v3:[0,.86]};
 const SONDA=document.createElement('i');SONDA.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100dvh;visibility:hidden;pointer-events:none';
+/* CAMARA: lo que se reserva arriba para la cámara (--st). Se descuenta del alto útil: si no, en pantalla completa los retos no caben */
+const CAMARA=document.createElement('i');CAMARA.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:max(env(safe-area-inset-top,0px),var(--st,0px));visibility:hidden;pointer-events:none';
 function mide(){const v=window.visualViewport,z=v&&Math.abs(v.scale-1)>.01;const W=document.documentElement.clientWidth||innerWidth;let H=z?document.documentElement.clientHeight:innerHeight;const d=SONDA.offsetHeight;if(d&&d<H)H=d;return [W,H]}
-function ajusta(){if(PANEL)return;if(!SONDA.isConnected)document.body.append(SONDA);const [W,H]=mide(),v=IDS[0],[a,b]=REF[v],[lo,hi]=LIM[v];const w=Math.min(W,H*hi),h=lo?Math.min(H,w/lo):H,u=Math.min(w/a,h/b),e=document.body.style;
- e.setProperty('--W',w.toFixed(2)+'px');e.setProperty('--H',h.toFixed(2)+'px');e.setProperty('--Y',((H-h)/2).toFixed(2)+'px');e.setProperty('--U',u.toFixed(4)+'px');document.body.classList.toggle('fBajo',v!='v1'&&w/h>=.52);return [W,H]}
+function ajusta(){if(PANEL)return;if(!SONDA.isConnected)document.body.append(SONDA,CAMARA);const [W,H]=mide(),v=IDS[0],[a,b]=REF[v],[lo,hi]=LIM[v];const w=Math.min(W,H*hi),h=lo?Math.min(H,w/lo):H,util=v=='v1'?h:h-CAMARA.offsetHeight,u=Math.min(w/a,util/b),e=document.body.style;
+ e.setProperty('--W',w.toFixed(2)+'px');e.setProperty('--H',h.toFixed(2)+'px');e.setProperty('--Y',((H-h)/2).toFixed(2)+'px');e.setProperty('--U',u.toFixed(4)+'px');document.body.classList.toggle('fBajo',v!='v1'&&w/util>=.475);return [W,H]}
 const ESTRECHO=PANEL&&innerWidth<=760;let IDS=!PANEL?[equipo()]:ESTRECHO?[ANDROID?'v3':'v2']:TODAS;const SS=()=>IDS.map($);
 const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''});ajusta()};soloUna();
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(ITF|GS1|EAN)-(?=\d)/g,'$1\u2011').replace(/: (?=(ITF|GS1|EAN)\u2011)/g,':\u00a0');/* los códigos no se parten entre dos líneas */
@@ -443,8 +445,10 @@ let hold=null;document.addEventListener('pointerdown',e=>{const b=e.target.close
 
 /* ---------- retos: se resuelven de verdad ---------- */
 const retoAct=()=>{const st=S[FL.cur];return st&&st.k=='reto'?st.reto:null};
+/* CABE: el reto entero se ve sin deslizar. Si no entra, se encoge solo su contenido (--fu), igual en las dos partes; las pestañas y el botón no cambian */
+function fija(h,k){if(h._f&&h._k==innerWidth+'x'+innerHeight+document.body.className)h.style.setProperty('--fu',h._f);else{h.style.removeProperty('--fu');h._m=null;h._k=innerWidth+'x'+innerHeight+document.body.className;iguala(h,k);let f=1;while(h.scrollHeight>h.clientHeight+1&&f>.7){f=+(f-.02).toFixed(2);h.style.setProperty('--fu',f);h._m=null;iguala(h,k)}h._f=f;return}iguala(h,k)}
 /* las dos partes miden lo mismo: al pasar de paso solo cambian la pregunta y la respuesta */
-function fija(h,k){const u=h.querySelector('.fCu'),P=CASO.retos[k].partes;if(P.length<2||!u)return;if(!h._m||h._w!=u.offsetWidth){const t=u.cloneNode(false);t.removeAttribute('style');t.style.cssText=`position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${u.offsetWidth}px;flex:none;height:auto`;h.appendChild(t);let a=0,q=0;P.forEach((p,n)=>{t.innerHTML=`<h4>${esc(p.q)}</h4>${cuerpo(k,n)}`;a=Math.max(a,t.offsetHeight-t.firstChild.offsetHeight);q=Math.max(q,t.firstChild.offsetHeight)});t.remove();h._m=[q,a+q];h._w=u.offsetWidth}
+function iguala(h,k){const u=h.querySelector('.fCu'),P=CASO.retos[k].partes;if(P.length<2||!u)return;if(!h._m||h._w!=u.offsetWidth){const t=u.cloneNode(false);t.removeAttribute('style');t.style.cssText=`position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${u.offsetWidth}px;flex:none;height:auto`;h.appendChild(t);let a=0,q=0;P.forEach((p,n)=>{t.innerHTML=`<h4>${esc(p.q)}</h4>${cuerpo(k,n)}`;a=Math.max(a,t.offsetHeight-t.firstChild.offsetHeight);q=Math.max(q,t.firstChild.offsetHeight)});t.remove();h._m=[q,a+q];h._w=u.offsetWidth}
  u.style.minHeight=h._m[1]+'px';u.querySelector('h4').style.minHeight=h._m[0]+'px'}
 function repinta(k,dir){SS().forEach(sc=>{const h=sc.querySelector('.fHoja');if(!h)return;const l0=h.querySelector('.dos>.lab');h.innerHTML=hoja(k);const l1=h.querySelector('.dos>.lab'),misma=l0&&l1&&l0.innerHTML==l1.innerHTML;if(misma)l1.replaceWith(l0);fija(h,k);
  if(dir){const e=misma?[h.querySelector('.fCu>h4'),...h.querySelectorAll('.dos>:not(.lab)')]:[h.querySelector('.fCu')];e.forEach(x=>an(x,[{opacity:.4,translate:dir*8+'px 0'},{opacity:1,translate:'0 0'}],{duration:240}))}})}
@@ -574,8 +578,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dev]');if(
 /* cambios de tamaño: barras de Safari que salen o se van, giro, pantalla dividida del iPad, teclado */
 if(!PANEL){let t=0,[w,h]=mide();const escribiendo=()=>document.activeElement&&document.activeElement.matches('.fIn');
  const mira=()=>{if(escribiendo())return;ajusta();clearTimeout(t);t=setTimeout(()=>{if(escribiendo())return;const [W,H]=ajusta();if(W==w&&H==h)return;const salto=Math.abs(W-w)/w>.12||Math.abs(H-h)/h>.2;w=W;h=H;const v=equipo();if(v!=IDS[0]||salto){cambia(v);return}
-  SS().forEach(sc=>{const i=sc.querySelector('.inv');if(i)D.invAjusta(i);const o=sc.querySelector('.fHoja');if(o&&retoAct()){o._m=null;const u=o.querySelector('.fCu');if(u)u.style.minHeight='';const q=u&&u.querySelector('h4');if(q)q.style.minHeight='';fija(o,retoAct())}})},180)};
- addEventListener('resize',mira);addEventListener('orientationchange',()=>setTimeout(mira,250));addEventListener('pageshow',mira);if(window.visualViewport)visualViewport.addEventListener('resize',mira);
+  SS().forEach(sc=>{const i=sc.querySelector('.inv');if(i)D.invAjusta(i);const o=sc.querySelector('.fHoja');if(o&&retoAct()){o._m=o._f=null;const u=o.querySelector('.fCu');if(u)u.style.minHeight='';const q=u&&u.querySelector('h4');if(q)q.style.minHeight='';fija(o,retoAct())}})},180)};
+ /* al entrar o salir de pantalla completa cambia lo que se reserva para la cámara */
+ let cam=CAMARA.offsetHeight;new MutationObserver(()=>{const c=CAMARA.offsetHeight;if(c==cam)return;cam=c;h-=1;mira()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});addEventListener('resize',mira);addEventListener('orientationchange',()=>setTimeout(mira,250));addEventListener('pageshow',mira);if(window.visualViewport)visualViewport.addEventListener('resize',mira);
  /* al cerrar el teclado, Safari deja la página corrida hacia arriba */
  document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('.fIn'))setTimeout(()=>{if(!escribiendo()){scrollTo(0,0);mira()}},80)});
  /* sin pellizco de página ni doble toque para ampliar: el zoom es el de la foto de investigar */
