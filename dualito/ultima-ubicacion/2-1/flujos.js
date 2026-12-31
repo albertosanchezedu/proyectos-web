@@ -8,8 +8,7 @@ const D=window.DUA,CASO=window.CASO,$=i=>document.getElementById(i),TODAS=['v1',
    · con ?panel: las tres pantallas a la vez, con pasos y mapa. En un móvil se ve un aparato y los otros dos se eligen arriba */
 const PANEL=/[?&]panel\b/.test(location.search),UA=navigator.userAgent,ANDROID=/Android/i.test(UA),MOVIL=()=>matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<500;
 const equipo=()=>!MOVIL()&&innerWidth/innerHeight>=1.05?'v1':ANDROID?'v3':'v2';
-/* APPLE táctil: el iPad dice ser un Mac, se le reconoce por los dedos */
-const APPLE=/iP(hone|od|ad)/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,TACTIL=()=>matchMedia('(pointer:coarse)').matches;
+const TACTIL=()=>matchMedia('(pointer:coarse)').matches;
 /* AJUSTE: el tamaño lo mide el juego y lo escribe en píxeles (--W, --H, --U). Nada depende de unidades que falten en iPhone y iPad con sistema antiguo (cqw, dvh) ni de cómo cuente Safari sus barras.
    REF: medidas de diseño de cada pantalla; LIM: proporciones entre las que llena todo el dispositivo. Fuera de ellas se centra. */
 const REF={v1:[1440,810],v2:[393,700],v3:[360,690]},LIM={v1:[1.2,2.35],v2:[0,.86],v3:[0,.86]};
@@ -474,18 +473,13 @@ function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
 /* empezar de verdad: partida limpia */
 const empieza=()=>{olvida();nueva();FL.vistoFoco=0;pasa(S.portada.next,FL.entrada)};
 /* «¿Lo vemos en grande?»: solo donde el navegador deja ocupar toda la pantalla (en iPhone no se puede; en iPad, deslizar hacia abajo la cierra y su aspa tapa la píldora). Diga sí o no, después va la entrada por los ojos */
-const enGrande=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const admiteGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!APPLE};
-const puedeGrande=()=>!enGrande()&&admiteGrande();
-/* en grande, en un móvil, lo de arriba se aparta de la cámara (motor/estilos/cristal.css) */
-['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>document.documentElement.classList.toggle('grande',!!enGrande()&&TACTIL())));
+const GR=window.GRANDE,enGrande=()=>GR.si(),admiteGrande=()=>!PANEL&&GR.admite(),puedeGrande=()=>!enGrande()&&admiteGrande();
 /* cuaderno: ampliar o reducir. Se cierra antes, porque la pantalla cambia de medida */
-document.addEventListener('click',e=>{if(!e.target.closest('.cuGra'))return;const d=document.documentElement,g=enGrande();SS().forEach(s=>D.cuCierra(s));try{sessionStorage.setItem('dualito:grande',g?'0':'1')}catch(x){}try{const r=g?(document.exitFullscreen||document.webkitExitFullscreen).call(document):d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(x){}});
-const quiereto=()=>new Promise(f=>{let u=0,t=0;const L=()=>innerWidth+'x'+innerHeight;let a=L();(function v(){const b=L();b==a?u++:(u=0,a=b);u>5||++t>60?f():setTimeout(v,40)})()});
+document.addEventListener('click',e=>{if(!e.target.closest('.cuGra'))return;const g=enGrande();SS().forEach(s=>D.cuCierra(s));GR.apunta(!g);g?GR.quita():GR.pone()});
 function grande(f){const sc=SS()[0];if(!puedeGrande()||sc.querySelector('.fGra')){if(!sc.querySelector('.fGra'))f();return}
  sc.insertAdjacentHTML('beforeend',`<div class="fGra" role="dialog" aria-modal="true" aria-label="¿Lo vemos en grande?"><div><b>¿Lo vemos en grande?</b><button class="b p" data-g="1">${D.sv('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>')}Pantalla completa</button><button class="fGno" data-g="0">Seguir así</button></div></div>`);const g=sc.lastElementChild;
  an(g,[{opacity:0},{opacity:1}],{duration:260});an(g.firstElementChild,[{transform:'translateY(16px) scale(.97)'},{transform:'none'}],{duration:420});g.querySelector('.b').focus({preventScroll:true});
- g.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b||g._o)return;g._o=1;try{sessionStorage.setItem('dualito:grande',b.dataset.g)}catch(x){}if(b.dataset.g=='1'){const d=document.documentElement;try{await (d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen())}catch(x){}await espera(120);await quiereto()}
+ g.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b||g._o)return;g._o=1;GR.apunta(b.dataset.g=='1');if(b.dataset.g=='1')await GR.pone();
   g.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).finished.then(()=>{g.remove();f()})})}
 const reinicia=()=>{olvida();nueva();FL.hist=[];FL.vistoFoco=0;pasa(NAV?S.portada.next:'portada','negro')};
 /* «?»: créditos y reiniciar */
@@ -589,9 +583,8 @@ const h0=location.hash.slice(1);
 /* dentro de una partida no hay portada del caso: se llega del mapa a oscuras y se abre la primera escena, o donde se dejó. Sin partida o con el caso cerrado, se va a la portada del juego o a su mapa */
 async function entraCaso(){const p=PARTIDA.lee(JUEGO.id),c=+JUEGO.caso.split('.')[0];if(!p||!PARTIDA.puede(JUEGO,p,JUEGO.caso)){location.replace(p?'../?mapa='+c:'../');return}
  const x=guardada();if(x)G=x.g;const T=document.createElement('div');T.style.cssText='position:fixed;inset:0;z-index:9;background:#17151c;visibility:visible';document.body.append(T);
- let no=0;try{no=sessionStorage.getItem('dualito:grande')==='0'}catch(e){}
  const abre=()=>pasa(x?x.p:S.portada.next,'corte').then(()=>{/* el negro se abre en círculo desde los tres en miniatura */const ven=[...document.querySelectorAll('.fMini')].find(x=>x.offsetWidth);if(REDUCE||!ven){T.animate([{opacity:1},{opacity:0}],{duration:REDUCE?1:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>T.remove();return}const q=ven.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx=q.left+q.width/2,cy=q.top+q.height/2,mx=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))+4,t0=performance.now();(function p(t){const x=Math.min(1,Math.max(0,(t-t0)/1000)),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,r=Math.max(.1,mx*e).toFixed(1);T.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z")`;x<1?requestAnimationFrame(p):T.remove()})(t0)});
- if(no||!puedeGrande()){abre();return}
+ if(GR.dijoNo()||!puedeGrande()){abre();return}
  document.body.classList.add('fListo');SS()[0].className='s pal5';SS()[0].style.background='#17151c';T.style.display='none';await LETRAS;grande(()=>{T.style.display='';SS()[0].style.background='';abre()})}
 if(NAV)entraCaso();else pasa(S[h0]?h0:'portada','corte');
 })();

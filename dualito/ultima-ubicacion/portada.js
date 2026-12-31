@@ -6,7 +6,7 @@ const J = window.JUEGO, P = window.PARTIDA, app = document.getElementById('app')
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const SIG = sv('<path d="M9.500 6l6 6-6 6"/>'), ATR = sv('<path d="M14.500 6l-6 6 6 6"/>'), CAND = sv('<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), OK = sv('<path d="M5 12.500l4.500 4.500L19 7.500"/>');
-const JUGAR = sv('<path d="M8 5.500v13L18.500 12z" fill="currentColor"/>'), AJUS = sv('<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>'), METE = sv('<path d="M13 4h4.500A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500H13M4 12h10M10 8l4 4-4 4"/>'), COPIA = sv('<rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5 15H4.500A1.500 1.500 0 0 1 3 13.500v-9A1.500 1.500 0 0 1 4.500 3h9A1.500 1.500 0 0 1 15 4.500V5"/>'), GENTE = sv('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500A6.500 6.500 0 0 1 21.500 20"/>'), CUBO = sv('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>');
+const JUGAR = sv('<path d="M8 5.500v13L18.500 12z" fill="currentColor"/>'), AJUS = sv('<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>'), METE = sv('<path d="M13 4h4.500A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500H13M4 12h10M10 8l4 4-4 4"/>'), COPIA = sv('<rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5 15H4.500A1.500 1.500 0 0 1 3 13.500v-9A1.500 1.500 0 0 1 4.500 3h9A1.500 1.500 0 0 1 15 4.500V5"/>'), GRANDE_IC = sv('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>'), GENTE = sv('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500A6.500 6.500 0 0 1 21.500 20"/>'), CUBO = sv('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>');
 const CARA = '<span class="cara"><span class="ojos"><i></i><i></i></span></span>', REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches, TACTIL = matchMedia('(pointer: coarse)').matches;
 /* «ANA LUIS Y MARTA» → «Ana Luis y Marta» */
 const nom = (t) => esc(t.toLowerCase().replace(/(^| )(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Y|E|De|Del|La)(?= )/g, (m) => m.toLowerCase()));
@@ -27,8 +27,12 @@ const ACC = {
   pega: () => `<form class="campo" data-f="pega" style="--an:560"><input name="x" placeholder="Pega tu nota" aria-label="Tu nota" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b p">Abrir</button></form><p class="dice mal" role="status"></p><button class="txt" style="margin-top:calc(-14*var(--u))" data-a="${hay() && !ajeno ? 'extras' : 'inicio'}">Volver</button>`,
   extras: () => `<div class="par"><button class="b s" data-a="equipos">${GENTE}Cambiar equipo</button><button class="b s" data-a="pega">${METE}Pegar nota</button><button class="b s" data-a="copia" ${Object.keys(hay()?.casos || {}).length ? '' : 'disabled'}>${COPIA}Copiar nota</button><button class="b s" data-a="borrar">${CUBO}Borrar partida</button></div><button class="txt" data-a="inicio">Volver</button>`,
   equipos: () => `<div class="par eqs">${P.equipos(J.id).map((n) => `<button class="b s" data-eq="${esc(n)}"><span>${nom(n)}</span></button>`).join('')}</div><div class="par"><button class="b s" data-a="equipo">${JUGAR}Equipo nuevo</button><button class="b s" data-a="pega">${METE}Pegar nota</button></div><button class="txt" data-a="${hay() && !ajeno ? 'extras' : 'inicio'}">Volver</button>`,
+  /* lo primero al empezar o continuar, antes del nombre (Alberto, 31-12). Quien dice que no, no la vuelve a ver en esa pestaña */
+  grande: () => `<p class="preg gra">¿Lo vemos en grande?</p><button class="b p" data-g="1">${GRANDE_IC}Pantalla completa</button><button class="b s" data-g="0">Seguir así</button>`,
   borrar: () => { const e = hay()?.equipo; return `<p class="preg">${e ? `¿Borrar la partida de ${nom(e)}?` : '¿Borrar la partida?'}</p><div class="par"><button class="b s" data-a="borra">Sí, borrar</button><button class="b s" data-a="extras">No</button></div>`; },
 };
+let trasGrande = null;
+const pregunta = () => GRANDE.admite() && !GRANDE.si() && !GRANDE.dijoNo();
 const PARRA = [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }];
 function pinta(p) { paso = p; const a = $('.acc'); a.innerHTML = ACC[p](); if (!REDUCE) [...a.children].forEach((e, i) => e.animate(PARRA, { duration: 320, delay: i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })); a.querySelector('input,.b')?.focus({ preventScroll: true }); }
 function portada() {
@@ -95,7 +99,7 @@ async function entra() {
 }
 /* al caso: todo se oscurece y el caso abre desde el mismo color */
 async function alCaso(id) { if (ocupado) return; ocupado = true; const [c, k] = id.split('.').map(Number), ruta = J.capitulos.find((x) => x.n === c).casos.find((x) => x.n === k).ruta; P.empieza(J.id, id);
-  const t = document.createElement('div'); t.className = 'telon'; app.append(t); if (!REDUCE) await t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-in', fill: 'both' }).finished; location.href = `${ruta}/`; }
+  const t = document.createElement('div'); t.className = 'telon'; app.append(t); if (!REDUCE) await t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-in', fill: 'both' }).finished; GRANDE.abre(`${ruta}/`); }
 async function atras() { enMapa = false; sel = llave = destino = null; ajeno = false; paso = 'inicio'; try { history.replaceState(null, '', location.pathname); } catch { /* maqueta */ } const t = document.createElement('div'); t.className = 'telon'; app.append(t); if (!REDUCE) await t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' }).finished; portada(); app.append(t); t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REDUCE ? 1 : 420, fill: 'forwards' }).onfinish = () => t.remove(); }
 
 /* ---------- toques ---------- */
@@ -107,7 +111,10 @@ app.addEventListener('click', async (e) => {
     nota._t = setTimeout(() => { nota._t = 0; if (!nota.isConnected) return; nota.classList.remove('hecho'); nota.querySelector('svg').outerHTML = COPIA; s.textContent = 'Copiar nota'; if (!ok) d.textContent = 'Elige un caso'; }, ok ? 1900 : 4000); return; }
   if (cap) { sel = +cap.dataset.cap; llave = null; return mapa(true); }
   if (cerr) { llave = cerr.dataset.llave; mapa(); return $('.campo input').focus({ preventScroll: true }); }
-  if (caso) return alCaso(caso.dataset.caso); const eq = e.target.closest('[data-eq]'); if (eq) return P.cambiaA(J.id, eq.dataset.eq, J.cajas) ? (ajeno = false, entra()) : undefined; if (!b) return; const a = b.dataset.a;
+  if (caso) return alCaso(caso.dataset.caso); const eq = e.target.closest('[data-eq]'); if (eq) return P.cambiaA(J.id, eq.dataset.eq, J.cajas) ? (ajeno = false, entra()) : undefined; const g = e.target.closest('[data-g]');
+  if (g) { if (g._o) return; g._o = 1; const s = trasGrande; GRANDE.apunta(g.dataset.g === '1'); if (g.dataset.g === '1') await GRANDE.pone(); if (s === 'entra') { paso = 'inicio'; return entra(); } return pinta(s); }
+  if (!b) return; const a = b.dataset.a;
+  if (paso === 'inicio' && !enMapa && ['entra', 'equipo', 'equipos', 'pega'].includes(a) && pregunta()) { trasGrande = a; return pinta('grande'); }
   if (a === 'entra') return entra(); if (a === 'portada') return atras(); if (a === 'capitulos') { sel = null; return mapa(true); }
   if (a === 'borra') { P.borra(J.id, J.cajas); return pinta('inicio'); }
   if (a === 'copia') { const ok = await alPorta(P.texto(J.id, J.enlace, hay().casos[hay().ult] != null ? hay().ult : Object.keys(hay().casos).pop())); if (!b.isConnected || b._t) return; b.style.width = b.offsetWidth + 'px'; b.innerHTML = ok ? `${OK}Copiada` : 'No se ha copiado'; b._t = setTimeout(() => { b._t = 0; if (b.isConnected) { b.innerHTML = COPIA + 'Copiar nota'; b.style.width = ''; } }, 1900); return; }

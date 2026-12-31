@@ -47,7 +47,7 @@
 .duo .s.s .barra .chev svg{stroke-width:3}
 
 /* pantalla completa en móvil: la foto llega arriba, pero lo que se lee y se toca empieza debajo de la cámara. Algunos Android no dicen cuánto mide: entonces, 38 px */
-html.grande .fJuego .mv .s,.fJuego.grande .mv .s{--st:max(env(safe-area-inset-top,0px),38px)}
+html.grande,html.grande .fJuego .mv .s{--st:max(env(safe-area-inset-top,0px),var(--camara,0px),38px)}
 .fJuego .pc .s.s .barra{margin-left:env(safe-area-inset-left,0px)}
 
 /* ---------- cuaderno ---------- */
