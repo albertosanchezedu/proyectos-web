@@ -11,15 +11,15 @@ window.CASO = {
   titulo: ['y el', 'palé sin dueño'],
   gente: { rep:{ nombre:'Repartidora' }, ser:{ nombre:'Serigrafista' } },
   pasos: [
-    { k:'lugar', tipo:'Oficina', nombre:'Dual&Co.', hora:'9:05', fondo:'puerta' },
+    { k:'lugar', tipo:'Oficina', nombre:'Dual&Co.', fondo:'puerta' },
 
-    { k:'charla', id:'puerta', fondo:'puerta', objetivo:'Llamar a la puerta', lineas: [
+    { k:'charla', id:'puerta', fondo:'puerta', objetivo:'Llama a la puerta', lineas: [
       ['alb','ALB_D02_der','¿Sí? ¡Pasa, pasa, que está abierto!', {esc:{izq:'alb'}, espera:'puerta'}],
       ['alb','ALB_D01_der','¡Ah, mira! Ya ha llegado nuestro fichaje en prácticas.'],
       ['alb','ALB_D04_der','Llegas en buen momento. Aquí las mañanas tranquilas duran poco.']
     ]},
 
-    { k:'charla', id:'llegada', fondo:'oficina', objetivo:'Conocer al equipo', lineas: [
+    { k:'charla', id:'llegada', fondo:'oficina', objetivo:'Conoce al equipo', lineas: [
       ['alb','ALB_D02_der','Pasa, que aquí hay alguien que no ha parado desde las siete.', {esc:{izq:'alb'}}],
       ['alb','ALB_D01_der','Dualito, ¿estás por ahí?'],
       ['dua','dn_11','¡Hola, hola! ¡Por fin llegas! Tengo la agenda a punto.', {esc:{izq:'alb', dua:'der'}}],
@@ -40,8 +40,8 @@ window.CASO = {
       ['ait','AIT_D01','La repartidora. Está entregando en la tienda de al lado y me espera para que firme.'],
       ['alb','ALB_D03_der','Pues de momento no firmes nada. Primero hay que entenderlo.'],
       ['alb','ALB_D02_der','Dualito, apúntalo todo. Los detalles pequeños son los que hablan.'],
-      ['dua','dua_03','¡Apuntado! Va directo a mi cuaderno.'],
-      ['dua','dua_06','Mi cuaderno está aquí arriba. Tócalo y mira qué llevamos.', {esc:{dua:'izq'}, espera:'abrirCuaderno'}],
+      ['dua','dua_03','¡Apuntado! Va directo al cuaderno.'],
+      ['dua','dua_06','El cuaderno del caso está aquí arriba. Tócalo y mira qué llevamos.', {esc:{dua:'izq'}, espera:'abrirCuaderno'}],
       ['dua','dua_09','Tus puntos, tus chispas y todo lo que vayamos descubriendo.'],
       ['dua','dua_06','Cuando quieras, toca fuera para cerrarlo.', {espera:'cerrarCuaderno'}],
       ['ait','AIT_D04','La repartidora me ha dejado el albarán. Lo tenéis en la mesa.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
@@ -50,14 +50,14 @@ window.CASO = {
       ['dua','dua_03','¡Te acompaño! Mirar es lo que mejor se me da.']
     ]},
 
-    { k:'investigar', id:'inv_oficina', fondo:'oficina', objetivo:'Revisar lo que trae Aitana', tutorial:true,
+    { k:'investigar', id:'inv_oficina', fondo:'oficina', objetivo:'Revisa lo que trae Aitana', tutorial:true,
       guia: {
         mueve:  'Arrastra para mirar por la {lugar}. ¡Sin miedo!',
         zoom:   '¿Ves eso que brilla? Pellizca para acercarte.',
         zoomPC: '¿Ves eso que brilla? Acércate con la rueda o con dos dedos en el trackpad.',
         pista:  '¡Ahí hay algo! Tócalo y lo apunto.',
         chispa: 'Lo curioso a veces esconde una chispa. ¡Guárdalas! Con ellas desbloqueas pistas en los retos.',
-        radar:  '¿Una pista se resiste? Toca mi visor, abajo a la derecha. Luego descanso 25 segundos.',
+        radar:  '¿Una pista se resiste? Toca el visor, abajo a la derecha. Luego descansa 25 segundos.',
         fin:    '¡Listo! A buscar.'
       },
       pistas: [
@@ -79,7 +79,7 @@ window.CASO = {
       ]
     },
 
-    { k:'charla', id:'tras_oficina', fondo:'oficina', objetivo:'Ir a la tienda', lineas: [
+    { k:'charla', id:'tras_oficina', fondo:'oficina', objetivo:'Ve a la tienda de Aitana', lineas: [
       ['ait','AIT_D02','Entonces… mi albarán dice dos cajas.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['dua','dua_06','Y en tu ficha, tu último pedido también: dos cajas.'],
       ['ait','AIT_D07','Entonces alguien se ha equivocado. ¿Pero quién? ¿Y en qué?'],
@@ -90,16 +90,16 @@ window.CASO = {
       ['nar',null,'Salís con Aitana hacia su tienda. La repartidora no tiene toda la mañana.', {boton:'Ir a la tienda'}]
     ]},
 
-    { k:'lugar', tipo:'Acera', nombre:'Distrito Cero', hora:'9:20', fondo:'acera' },
+    { k:'lugar', tipo:'Acera', nombre:'Distrito Cero', fondo:'acera' },
 
-    { k:'charla', id:'acera', fondo:'acera', objetivo:'Revisar el palé', lineas: [
+    { k:'charla', id:'acera', fondo:'acera', objetivo:'Revisa el palé', lineas: [
       ['ait','AIT_D01','Ahí lo tenéis. Ocupa media acera.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['ait','AIT_D07','Un vecino me ha preguntado si me estoy mudando.'],
       ['alb','ALB_D04_der','Las mudanzas no llevan etiqueta. Y este palé lleva dos hojas.'],
       ['dua','dua_06','La de la izquierda es la etiqueta logística del palé.']
     ]},
     { k:'imagen', foto:'inserto_etiqueta.jpg' },
-    { k:'charla', id:'acera_b', fondo:'acera', objetivo:'Revisar el palé', lineas: [
+    { k:'charla', id:'acera_b', fondo:'acera', objetivo:'Revisa el palé', lineas: [
       ['ait','AIT_D02','¿Y esos números entre paréntesis? Parece un código secreto.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['alb','ALB_D04_der','Uno que cualquiera puede leer: cada paréntesis avisa de qué dato viene detrás.'],
       ['dua','dua_06','¡Me los sé! El (37) es cuántas cajas lleva.'],
@@ -110,7 +110,7 @@ window.CASO = {
       ['dua','dua_03','¡Y fíjate en todo lo que te parezca curioso!']
     ]},
 
-    { k:'investigar', id:'inv_acera', fondo:'acera', objetivo:'Revisar el palé',
+    { k:'investigar', id:'inv_acera', fondo:'acera', objetivo:'Revisa el palé',
       pistas: [
         { t:'La hoja de la izquierda', d:'La etiqueta logística del palé, llena de números entre paréntesis.', mem:'Etiqueta GS1-128 del palé.', reto:'R2' },
         { t:'La hoja de la derecha', d:'«Entregar en el número 21». Distrito Cero es el 12.', mem:'El palé va al número 21.' },
@@ -129,7 +129,7 @@ window.CASO = {
       ]
     },
 
-    { k:'charla', id:'tras_acera', fondo:'acera', objetivo:'Hablar con la repartidora', lineas: [
+    { k:'charla', id:'tras_acera', fondo:'acera', objetivo:'Habla con la repartidora', lineas: [
       ['ait','AIT_D02','Y la otra hoja dice «número 21». Mi tienda es el 12.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['alb','ALB_D02_der','El 12 y el 21: las mismas cifras, al revés. Y mira quién viene.'],
       ['rep','REP_D03_der','¡Ya estoy aquí! ¿Firmamos? Me quedan veinte entregas y un café.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
@@ -142,7 +142,7 @@ window.CASO = {
     ]},
     { k:'reto', reto:'R3' },
 
-    { k:'charla', id:'resolucion', fondo:'acera', objetivo:'Devolver el palé', lineas: [
+    { k:'charla', id:'resolucion', fondo:'acera', objetivo:'Devuelve el palé', lineas: [
       ['rep','REP_D06_der','¡La B, la del taller! Menos mal que no lo dejé en la mercería.', {pos:{ait:'AIT_D04'}, esc:{izq:'rep', dua:'conDer', der:'ait'}}],
       ['rep','REP_D02_der','Una firma de más y me paso la tarde deshaciendo el lío.'],
       ['ser','SER_D02_der','Perdonad, soy del taller del 21. ¿Ese palé no será el mío?', {esc:{izq:'ser', dua:'conDer', der:'ait'}}],
@@ -157,7 +157,7 @@ window.CASO = {
     ]},
     { k:'reto', reto:'R4' },
 
-    { k:'charla', id:'vuelta', fondo:'acera', objetivo:'Volver a la oficina', lineas: [
+    { k:'charla', id:'vuelta', fondo:'acera', objetivo:'Vuelve a la oficina', lineas: [
       ['ait','AIT_D04','Dos cajas y en fecha. Ahora sí: firmado.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
       ['rep','REP_D06_der','¡Gracias! Desde hoy, primero leo la etiqueta. Prometido.'],
       ['rep','REP_D03_der','Me voy al taller y apunto las cajas golpeadas. ¡Diecinueve entregas y un café!'],
@@ -166,9 +166,9 @@ window.CASO = {
       ['nar',null,'El palé se va al taller, y las pinturas, a la tienda.', {boton:'Volver a la oficina'}]
     ]},
 
-    { k:'lugar', tipo:'Oficina', nombre:'Dual&Co.', hora:'10:30', fondo:'oficina' },
+    { k:'lugar', tipo:'Oficina', nombre:'Dual&Co.', fondo:'oficina' },
 
-    { k:'charla', id:'final', fondo:'oficina', objetivo:'Cerrar el caso', lineas: [
+    { k:'charla', id:'final', fondo:'oficina', objetivo:'Cierra el caso', lineas: [
       ['alb','ALB_D02_der','Bueno. Una mañana entretenida.', {pos:{ait:'AIT_D04'}, esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['ait','AIT_D04','Un palé que no era mío… ni de nadie, hasta que leímos la etiqueta.'],
       ['dua','dua_06','Su SSCC, su matrícula, lo llevó al taller del 21.'],
@@ -181,7 +181,7 @@ window.CASO = {
 
     { k:'cierre', lineas: ['Un palé sin dueño.', 'Una etiqueta que nadie había leído.', 'Y alguien nuevo que supo leerla.'] },
 
-    { k:'charla', id:'gancho', fondo:'oficina', objetivo:'Cerrar el caso', lineas: [
+    { k:'charla', id:'gancho', fondo:'oficina', objetivo:'Cierra el caso', lineas: [
       ['dua','dua_04','¿Dual&Co.? ¿Una caja sin etiqueta?', {esc:{dua:'izq'}}],
       ['dua','dua_02','Tranquila. De esto ya me encargo yo.']
     ]},

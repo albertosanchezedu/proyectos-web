@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dualito en juego</title>
+<link rel="stylesheet" href="../portada.css">
+<link rel="stylesheet" href="../paisaje.css">
+<link rel="stylesheet" href="../visor.css">
+<style>
+body{background:none}
+/* La persecución (idea de Alberto, 31-12): los tres en miniatura andan detrás del objeto del capítulo, que huye. Pocas piezas: ni título del juego, ni edificios, ni coches, ni asfalto (tres jueces: 8, 9 y 8).
+   --H: alto de Alberto. --s: alto de la acera, que es la misma foto de la calle de la portada, solo su parte clara */
+#app{--px:clamp(20px,4.6vw,48px);--s:28px;--H:clamp(62px,12.2vw,104px);--h:clamp(28px,5.8vw,52px);position:absolute;inset:0;overflow:hidden}
+#app.mv{--px:clamp(22px,6vw,40px);--s:36px;--H:clamp(78px,25vw,112px);--h:clamp(40px,12vw,60px)}
+.cap{position:absolute;z-index:4;left:var(--px);top:0;bottom:var(--s);display:grid;align-content:center;justify-items:start;gap:20px}
+.cap h1{margin:0;font:750 var(--h)/.96 Bri;letter-spacing:-.04em;white-space:nowrap;color:var(--navy)}
+.cap h1 span{display:block;margin-bottom:.1em;font:700 clamp(19px,2.6vw,23px)/1 Bri;letter-spacing:-.02em;color:inherit}
+.cap a{display:flex;align-items:center;justify-content:center;gap:9px;width:clamp(190px,40vw,380px);height:54px;border-radius:99px;background:var(--ink);color:#fff;font:650 18px/1 Int;text-decoration:none;white-space:nowrap;transition:background-color .2s,scale .18s}
+.cap a svg{width:1.15em;height:1.15em;flex:none}
+.cap a small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mv .cap{right:var(--px);justify-items:stretch;bottom:calc(var(--s) + var(--H)*1.08);gap:22px}.mv .cap a{width:auto;height:58px}
+/* la acera pasa por debajo: --l es lo que mide una vuelta de la foto */
+.ace{--l:calc(var(--s)*17.14);position:absolute;inset:auto 0 0;height:var(--s);overflow:hidden}
+.ace i{position:absolute;left:0;top:0;bottom:0;right:calc(var(--l)*-1);background-size:var(--l) auto;background-repeat:repeat-x;animation:bAce var(--t,11s) linear infinite}@keyframes bAce{to{transform:translateX(calc(var(--l)*-1))}}
+/* detrás, las farolas y los árboles van a la velocidad de la acera, y los edificios, más despacio. Asoman desde el final del botón */
+#app .pMov{--u:1px;height:auto;top:0;-webkit-mask:var(--ve);mask:var(--ve)}.pMov .pSuelo{display:none}
+#app .pMov .pTira.acera{bottom:calc(var(--s) - 5px);height:calc(var(--H)*2.2);z-index:1}.pMov .pTira.acera>*{margin-right:calc(var(--H)*.62)!important}
+#app .pMov .pTira.calle{bottom:calc(var(--s) - 1px);height:calc(var(--H)*1.12)}#app.pc .pMov .pTira.calle{height:calc(var(--H)*1.04)}
+/* tres pesos (Alberto, 31-12): personajes y objeto, enteros; farolas y árboles, suaves; edificios, los que menos */
+#app .pMov{--lej:.36;--med:saturate(.6) contrast(.62) brightness(1.25)}#app .pTira.calle img{filter:saturate(.9)}
+/* --fin: dónde acaba el botón (lo mide mide()). La calle asoma ya por detrás de él, siempre por debajo del nombre */
+#app.pc .pMov .pTira.acera{height:calc(var(--H)*2)}
+#app{--ve:linear-gradient(90deg,transparent calc(var(--fin,45%) - 80px),#000 calc(var(--fin,45%) + 60px))}#app.mv{--ve:none}
+/* una columna muy estrecha y baja (el aula con los dos cajones abiertos): solo el texto */
+.solo .fig,.solo .pMov{display:none}.solo .cap{right:var(--px);justify-items:stretch}.solo .cap a{width:auto}
+/* cada uno anda a su paso, como en el cambio de lugar del juego (.fMini en flujos.css): se mueve la imagen entera, nunca partes */
+.pc .cap br{display:none}
+.fig{position:absolute;z-index:3;right:58px;bottom:calc(var(--s) - 9px);display:flex;align-items:flex-end;gap:calc(var(--H)*.1)}
+.mv .fig{left:0;right:0;justify-content:center}
+.fig span{position:relative;display:block;height:calc(var(--al)*var(--H));animation:bVa var(--v) ease-in-out infinite alternate}
+.fig span:before{content:"";position:absolute;left:6%;right:6%;bottom:-4px;height:9px;border-radius:50%;background:radial-gradient(closest-side,#14121c70,#14121c00)}
+.fig i{position:relative;display:block;height:100%;transform-origin:50% 100%;animation:var(--an) var(--p) ease-in-out infinite}
+.fig img{display:block;height:100%;width:auto;max-width:none}
+.m-ait{--al:1.067;--p:.92s;--v:4.6s;--d:5px;--an:bPasA}.m-dua{--al:.62;--p:.62s;--v:3.4s;--d:9px;--an:bPasD}.m-alb{--al:1;--p:1.06s;--v:5.4s;--d:-4px;--an:bPasB}
+.fig .m-obj{--al:.76;--p:1.5s;--v:5s;--d:8px;--an:bHuye;margin-left:calc(var(--H)*.24)}.mv .fig .m-obj{margin-left:calc(var(--H)*.16)}.m-obj img{max-width:calc(var(--H)*1.02);object-fit:contain;object-position:50% 100%}
+@keyframes bVa{from{transform:translateX(calc(var(--d)*-.5))}to{transform:translateX(calc(var(--d)*.5))}}
+@keyframes bPasA{0%,50%,100%{transform:none}25%{transform:translateY(-5.5%) rotate(2.4deg)}75%{transform:translateY(-4.5%) rotate(-1.8deg)}}
+@keyframes bPasB{0%,50%,100%{transform:rotate(.6deg)}25%{transform:translateY(-3.6%) rotate(2.2deg)}75%{transform:translateY(-3.6%) rotate(-1.4deg)}}
+@keyframes bPasD{0%,50%,100%{transform:none}25%{transform:translateY(-7%) rotate(7deg)}75%{transform:translateY(-7%) rotate(-7deg)}}
+@keyframes bHuye{0%,100%{transform:rotate(3deg)}50%{transform:translateY(-4%) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.fig *,.ace i{animation:none}.m-obj i{transform:translateY(-7%) rotate(9deg)}}
+/* «?»: lo que pone está en motor/juego/creditos.js, igual para toda la saga */
+.que{all:unset;box-sizing:border-box;position:absolute;z-index:5;right:12px;bottom:4px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #15131c1f;color:var(--ink);font:700 14px/1 Int;cursor:pointer;transition:background-color .2s,color .2s,scale .18s}
+.que:before{content:"";position:absolute;inset:-8px}
+.que[aria-expanded=true]{background:var(--ink);color:#fff;z-index:9}
+.cre{position:absolute;inset:0;z-index:8;background:#0b0f1a66;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}.cre[hidden]{display:none}
+.cre>div{position:absolute;right:14px;bottom:42px;box-sizing:border-box;width:min(360px,100% - 28px);padding:20px 22px 16px;border-radius:24px;background:#fff;color:var(--ink);text-align:center;display:grid;justify-items:center;gap:8px}
+.cre .fCrT{display:inline-flex;align-items:center;gap:12px;font:800 24px/1 Bri;letter-spacing:-.025em}.cre .cara{--w:44px}
+.cre em{font:600 15px/1.3 Int;color:#bf5508}.cre p{margin:0;font:500 15px/1.45 Int;color:#15131cc7}.cre a{font-weight:700;color:var(--ink);text-underline-offset:3px;white-space:nowrap}
+.cre small{padding-top:10px;border-top:1px solid #15131c1a;font:500 12px/1.4 Int;color:#15131c99}
+@media(hover:hover) and (pointer:fine){.cap a:hover{background:#2b2738}.que:hover{background:var(--ink);color:#fff}.cre a:hover{color:#bf5508}}
+.cap a:active,.que:active{scale:.97}
+:is(.cap a,.que,.cre a):focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="app" class="pag"></div>
+<script>window.JUEGO={"titulo":["y la","última ubicación"],"paisaje":{"velocidad":[52,190],"calle":[{"img":"ed_ladrillo.webp","alto":172},{"img":"ed_mercado.webp","alto":107},{"img":"ed_reloj.webp","alto":200},{"img":"ed_jardin.webp","alto":150},{"img":"ed_ocre.webp","alto":170},{"img":"ed_cupula.webp","alto":190},{"img":"ed_rosa.webp","alto":93},{"img":"ed_torre.webp","alto":195},{"img":"ed_teatro.webp","alto":158},{"img":"ed_soportales.webp","alto":168},{"img":"ed_estacion.webp","alto":112},{"img":"ed_balcones.webp","alto":176},{"img":"ed_escuela.webp","alto":128},{"img":"ed_mirador.webp","alto":200},{"img":"ed_taller.webp","alto":88},{"img":"ed_azotea.webp","alto":166}],"acera":[{"img":"farola.webp","alto":112,"farol":[0.5,0.166]},{"img":"arbol.webp","alto":90},{"img":"quiosco.webp","alto":68},{"img":"farola.webp","alto":112,"farol":[0.5,0.166]},{"img":"olivo.webp","alto":58},{"img":"banco.webp","alto":29},{"img":"arbol.webp","alto":90},{"img":"cajas.webp","alto":18}],"quietos":[{"img":"coche.webp","ancho":172,"x":22,"xMovil":21,"vaiven":120,"ruedas":[[0.1887,0.8102,0.1051],[0.8201,0.8117,0.1046]]},{"img":"camion.webp","ancho":236,"x":72,"xMovil":72,"ruedas":[[0.3429,0.8568,0.0712],[0.8595,0.8568,0.0712]],"vaiven":60}],"carretera":{"img":"carretera.webp","ancho":240}},"capitulos":[{"n":0,"titulo":"Un envío de madrugada","objeto":"capitulo-0.webp"},{"n":1,"titulo":"La primera descarga","objeto":"capitulo-1.webp"},{"n":2,"titulo":"Las marcas del palé","objeto":"capitulo-2.webp"},{"n":3,"titulo":"El pasillo del fondo","objeto":"capitulo-3.webp"},{"n":4,"titulo":"La cuenta que no cuadra","objeto":"capitulo-4.webp"},{"n":5,"titulo":"La última furgoneta","objeto":"capitulo-5.webp"}]}</script>
+<script src="../creditos.js"></script>
+<script src="../paisaje.js"></script>
+<script>
+{
+  const J = window.JUEGO, app = document.getElementById('app'), n = +new URLSearchParams(location.search).get('capitulo'), c = J.capitulos.find((x) => x.n === n) || J.capitulos[0];
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  app.className = 'pag pc';
+  const CARA = '<span class="cara"><span class="ojos"><i></i><i></i></span></span>';
+  /* el nombre, siempre en dos líneas: se corta por donde queden más parecidas, sin dejar un «de» o un «la» al final */
+  const w = c.titulo.split(' '); let corte = 1; for (let k = 2, m = (x) => Math.max(w.slice(0, x).join(' ').length, w.slice(x).join(' ').length) + (w[x - 1].length < 4 ? 4 : 0); k < w.length; k++) if (m(k) < m(corte)) corte = k;
+  const nombre = [w.slice(0, corte), w.slice(corte)].filter((x) => x.length).map((x) => esc(x.join(' '))).join(' <br>');
+  const fig = (k, src) => `<span class="m-${k}"><i><img src="../img/${esc(src)}" alt=""></i></span>`, foto = J.paisaje?.carretera?.img;
+  app.innerHTML = `<div class="halo cielo"></div>${PAISAJE.html(J.paisaje && { ...J.paisaje, acera: (J.paisaje.acera || []).filter((e) => e.farol || e.alto >= 80) }, { base: '../img/', sinCoches: true, farolas: true })}${foto ? `<div class="ace"><i style="background-image:url('../img/${esc(foto)}')"></i></div>` : ''}<div class="fig" aria-hidden="true">${['ait', 'dua', 'alb'].map((k) => fig(k, `mini_${k}.webp`)).join('')}${c.objeto ? fig('obj', c.objeto) : ''}</div><div class="cap"><h1><span>Capítulo ${c.n}</span>${nombre}</h1><a href="../#capitulo=${c.n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg>Jugar capítulo<small> (se abre en otra pestaña)</small></a></div><div class="cre" hidden><div role="dialog" aria-label="Créditos">${CREDITOS.html({ visor: CARA, juego: `Dualito ${esc(J.titulo.join(' '))}` })}</div></div><button class="que" aria-label="Créditos y licencia" aria-expanded="false">?</button>`;
+  const cre = app.querySelector('.cre'), que = app.querySelector('.que'), abre = (si) => { cre.hidden = !si; que.setAttribute('aria-expanded', si); que.textContent = si ? '×' : '?'; };
+  que.onclick = () => abre(cre.hidden); cre.onclick = (e) => { if (e.target === cre) abre(false); }; addEventListener('keydown', (e) => { if (e.key === 'Escape') abre(false); });
+  const CLASE = () => `pag ${innerHeight > 330 && innerWidth < 760 ? 'mv' : innerWidth < 500 ? 'pc solo' : 'pc'}`;
+  /* si el nombre no cabe a lo ancho, o llega hasta los personajes, se hace más pequeño lo justo */
+  const mide = () => { app.className = CLASE(); app.style.removeProperty('--h'); const h = app.querySelector('h1'), a = app.querySelector('.cap a'), der = (e) => e.getBoundingClientRect().right, f = app.querySelector('.fig'), pc = app.className === 'pag pc', tope = pc ? f.offsetLeft - 24 : app.clientWidth - 20, R = document.createRange(), ancho = () => { R.selectNodeContents(h); return der(R); }; let t = parseFloat(getComputedStyle(h).fontSize);
+    while (t > 20 && ancho() > tope) app.style.setProperty('--h', --t + 'px'); app.style.setProperty('--fin', Math.ceil(der(a)) + 'px'); };
+  addEventListener('resize', mide);
+  /* a cada tira, el tiempo que tarda en dar la vuelta para ir a su velocidad (px por segundo) */
+  const PASO = 54, ritmo = () => { const l = (q, v) => app.querySelectorAll(q).forEach((t) => t.style.setProperty('--t', (t.offsetWidth / 2 / v).toFixed(1) + 's')); l('.pTira.acera', PASO); l('.pTira.calle', PASO * .26); const a = app.querySelector('.ace'); if (a) a.style.setProperty('--t', (a.offsetHeight * 17.14 / PASO).toFixed(2) + 's'); };
+  Promise.all([...app.querySelectorAll('.pMov img,.fig img')].map((i) => i.decode().catch(() => {}))).then(() => { mide(); ritmo(); app.querySelector('.pMov')?.classList.add('va'); });
+  const ya = () => document.body.classList.add('listo'); Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => { mide(); ya(); });
+}
+</script>
+</body>
+</html>
