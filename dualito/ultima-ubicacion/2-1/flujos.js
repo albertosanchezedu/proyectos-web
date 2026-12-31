@@ -170,7 +170,7 @@ const SIN_FOTO=['intro','reto','fallo','puntos','resp','clave'];
 /* solo las posturas que salen en este caso, y solo por el lado en el que sale cada persona */
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
  for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{for(const h of [0,1]){const k=D.LADO(D.NUEVA(m,h),l);if(D.PZ2[k])U.add(k)}});return [...U]};
-FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${D.CARP(k)}/${k}_${n}.webp`)));D.DNS.forEach(k=>carga(`img/${k}.webp`));if(D.CARAS)D.DNH.forEach(k=>carga(`img/${k}_h.webp`));
+FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${D.CARP(k)}/${k}_${n}.webp`)));D.DUAQ.forEach(k=>carga(`img/${k}.webp`));D.DUAO.forEach(k=>carga(`img/${k}_o.webp`));
 Object.values(FONDO).forEach(f=>Object.values(f).forEach(x=>carga('img/'+x)));
 
 /* ---------- cambio de pantalla ---------- */
@@ -314,8 +314,7 @@ function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._
 /* Dualito: junto a alguien, en su sitio de «Colocar a Dualito»; solo, en el sitio del personaje de ese lado. Siempre el mismo tamaño y nunca en el centro */
 const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v2:25,v3:26},der:{v1:70,v2:75,v3:74}};
 /* mira y señala siempre hacia dentro: las posturas giradas (08-11) miran a la derecha y solo sirven a la izquierda; a la derecha se usa su equivalente de frente */
-const DUAIZQ={dn_06:'dn_11',dn_02:'dn_11'},DUADER={dn_02:'dn_06',dn_08:'dn_01',dn_09:'dn_03',dn_10:'dn_04',dn_11:'dn_06'};
-const DUAPOSE=(p,l)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return (l=='izq'?DUAIZQ:DUADER)[k]||k};
+const DUAPOSE=(p,l,hab,centro)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return D.DUA2(k,l=='izq',hab,centro)};
 const REPOSO={alb:'ALB_D10_der',ait:'AIT_D10',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
 const GEN=CASO.gente||{};for(const k in GEN)if(GEN[k].reposo)REPOSO[k]=GEN[k].reposo;
 /* las posturas fuertes no se quedan congeladas: quien lleva dos frases callado vuelve a una de escucha */
@@ -341,7 +340,7 @@ const apaga=(b,si)=>{if(!b)return;b.classList.toggle('dis',!!si);si?b.setAttribu
 /* hasta dónde se puede volver: el tutorial del cuaderno no se repite hacia atrás */
 const tope=(L,i)=>{const A=L.findIndex(z=>(z[3]||{}).espera=='abrirCuaderno'),Z=L.findIndex(z=>(z[3]||{}).espera=='cerrarCuaderno');return A<0||i<A?0:i<=Z?i:Z+1};
 function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pri=c.i<0;c.i=i;const x={...(l[3]||{})};suena('linea',{quien:l[0],texto:l[2],voz:x.voz});if(x.espera=='puerta')delete x.espera;
- SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo);
+ SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua');
   cv.querySelectorAll('.cvf').forEach(f=>{const on=f.classList.contains('q-'+l[0]);f.classList.toggle('on',on);f.classList.toggle('off',!on)});delete cv.dataset.hab;
   if(l[0]=='nar'){narra(sc,l);return}
   const p=sc.querySelector('.fPan:not(.fNarr)');sc.querySelector('.fNarr')?.remove();const q=p.querySelector('.quien'),d=p.querySelector('.dice');const cambia=q.textContent!=NOM[l[0]];q.textContent=NOM[l[0]];q.style.setProperty('--qc',D.C[l[0]]);if(cambia&&!pri)an(q,[{opacity:0},{opacity:1}],{duration:180});
@@ -392,8 +391,8 @@ function humanos(cv,e,pose,pri,modo){let salen=0;cv.querySelectorAll('.fAc:not(.
   if(!w){w=capa(cv,q,l);w.appendChild(pz);tarda(w);if(modo==3)asoma(w,cv.closest('.s').id);else if(!pri||modo)llega(w,l,(pri?ENTRA0(modo):0)+(salen?260:0));return}
   /* misma persona: la pose nueva se funde encima mientras el cuerpo asiente */
   nu._a=el._a;nu._b=el._b;pz.style.opacity=0;pz._espera=1;w.appendChild(pz);/* puesta ya en su sitio, invisible, para poder medirla */const o=donde(el),n=donde(nu),T=el.offsetHeight*.018;/* tope: si solo gira la cabeza, el cuerpo no se arrastra con ella */funde(w,w,pz,{q:'q-'+q,dx:Math.max(-T,Math.min(T,n.x-o.x)),dy:n.y-o.y,alto:o.suelo-o.y,suelo:o.suelo})})}
-const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.CARAS&&D.DNH.includes(k)?`<img class="bo" src="img/${k}_h.webp" alt="">`:''}`;return d};
-function dualito(cv,vid,e,pose,pri,modo){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado);
+const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.DUAO.includes(k)?`<img class="bo" style="opacity:0" src="img/${k}_o.webp" alt="">`:''}`;return d};
+function dualito(cv,vid,e,pose,pri,modo,hab){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab,e.izq&&e.der);
  if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));tarda(w);w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
  const el=w.firstElementChild;if(el.dataset.l!=l){const x0=parseFloat(el.style.left);el.dataset.l=l;el.style.left=x+'%';w.dataset.l=lado;w.style.setProperty('--ox',x+'%');el.animate([{left:x0+'%'},{left:x+'%'}],{duration:640,easing:SALE});w.animate([{transform:'none'},{transform:`rotate(${x>x0?3:-3}deg)`,offset:.35},{transform:'none'}],{duration:640,easing:'ease-in-out',composite:'add'})}
  const act=[...el.querySelectorAll('.fPz')].pop();if(act.dataset.d!=src){const o=D.VISOR[act.dataset.d],n=D.VISOR[src],H=el.offsetHeight;funde(w,el,posDua(src),{dx:(n[0]-o[0])*H,dy:(n[1]-o[1])*H,alto:(.965-o[1])*H,suelo:.965*H})}}
