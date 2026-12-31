@@ -421,15 +421,23 @@ const CUADR=(md='r')=>`<div class="cuVelo"></div><div class="cuB cuR ${md=='como
  <div class="cuM mT"><div class="cuS2"><small>Tiro la toalla</small><div class="avC2"><p>Dualito lo resuelve por ti y sigues con la historia. El reto no suma puntos.</p><div class="avP"><span>Puntos en juego</span><s>5</s><b>0</b></div></div></div><button class="b p cuRin">Que lo resuelva Dualito</button><button class="cuVol cuVolC">Seguir intentándolo</button></div>
  </div>`;
 const EZ='cubic-bezier(.3,.9,.3,1)';
-function cuAlto(c,fn){const h0=c.offsetHeight;fn();const h1=c.offsetHeight;if(Math.abs(h1-h0)<2)return;c.style.overflow='hidden';c.animate([{height:h0+'px'},{height:h1+'px'}],{duration:380,easing:EZ}).onfinish=()=>{c.style.overflow=''}}
+/* algo cambia dentro del cuaderno: la caja crece o mengua y todo lo que ya estaba se desliza a su sitio nuevo a la vez, con la misma curva. Nada salta ni se pisa */
+function cuAlto(c,fn){const QS='.cuN,.cuM>*,.cuS2>*,.pstG>*,.cuPkB,.cuPie',k=c.offsetWidth/(c.getBoundingClientRect().width||1),y=()=>c.getBoundingClientRect().top,pos=new Map(),h0=c.getBoundingClientRect().height*k;
+ c.querySelectorAll(QS).forEach(e=>{if(e.offsetParent)pos.set(e,(e.getBoundingClientRect().top-y())*k)});(c._mov||[]).forEach(a=>a.cancel());c._mov=[];fn();
+ const h1=c.offsetHeight,o={duration:420,easing:EZ};c.querySelectorAll(QS).forEach(e=>{if(!e.offsetParent||!pos.has(e))return;let d=pos.get(e)-(e.getBoundingClientRect().top-y())*k;for(let q=e.parentElement;q&&q!==c;q=q.parentElement)if(q._d)d-=q._d;e._d=d;if(Math.abs(d)>1)c._mov.push(e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],o))});
+ /* lo nuevo se descubre a la vez que baja lo de debajo: nunca se ve encima */
+ c.querySelectorAll('.cuS2>*,.pstG>*').forEach(e=>{if(!e.offsetParent||pos.has(e))return;let x=e.nextElementSibling;while(x&&!x.offsetParent)x=x.nextElementSibling;const baja=x&&x._d!=null?-x._d:h1-h0;if(baja>2)c._mov.push(e.animate([{clipPath:`inset(0 0 ${Math.min(baja,e.offsetHeight-8)}px 0 round 18px)`},{clipPath:'inset(0 0 0 0 round 18px)'}],o))});
+ c.querySelectorAll(QS).forEach(e=>{delete e._d});if(Math.abs(h1-h0)<2)return;c.style.overflow='hidden';const a=c.animate([{height:h0+'px'},{height:h1+'px'}],o);c._mov.push(a);a.onfinish=()=>{c.style.overflow=''}}
 function cuEntra(els,d0=60){[...els].forEach((el,i)=>/* solo se funde: si además bajara, los textos seguirían moviéndose con la caja ya quieta y parecería un salto */el.animate([{opacity:0},{opacity:1}],{duration:260,delay:Math.min(220,d0+i*40),easing:'ease-out',fill:'both'}))}
 function cuModo(c,m){const old=c.querySelector(`.cuM[class*="m"]:not([style*="none"])`);cuAlto(c,()=>{c.dataset.m=m;if(m=='como')c.classList.add('ayu5')});
  const vis=c.querySelector(m=='r'?'.mR':m=='aviso'?'.mA':m=='toalla'?'.mT':'.mC');if(vis){vis.style.animation='none';cuEntra(vis.querySelectorAll('.cuS2>small,.pstA,.avC2,.b.p,.cuVol,.pstC,.cuPkB,.cuNo'))}
  if(m=='como'){const n=c.querySelector('.pj5 b');if(n){n.animate([{transform:'scale(1.6)',color:'#ffb070'},{transform:'none'}],{duration:500,delay:200,easing:EZ})}}}
 function cuDesbloquea(pc){const c=pc.closest('.cuB'),ch=c.querySelector('.cuN>div:nth-child(2) b');
  if(ch){ch.insertAdjacentHTML('afterend','<i class="menos2">−'+(pc.dataset.c||2)+'</i>');setTimeout(()=>c.querySelector('.menos2')?.remove(),1100);let n=+ch.textContent;const nf=Math.max(0,n-(pc.dataset.c||2));const t=setInterval(()=>{n--;ch.textContent=n;ch.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:220});if(n<=nf)clearInterval(t)},160)}
- pc.animate([{opacity:1},{opacity:0,transform:'scale(.97)'}],{duration:160,fill:'forwards'}).onfinish=()=>{cuAlto(c,()=>{pc.outerHTML='<div class="pstA nueva">'+BOMB+'<div><b>'+(pc.dataset.n||'Pista 2')+'</b><span>'+(pc.dataset.p||'Los 6 números que siguen al (17) son año, mes y día.')+'</span></div></div>'});
-  const nv=c.querySelector('.pstA.nueva');nv&&nv.animate([{opacity:0,transform:'scale(.94) rotateX(40deg)'},{opacity:1,transform:'none'}],{duration:420,easing:EZ})}}
+ /* la tarjeta de la pregunta es la misma que enseña la pista: no se va ninguna, cambia de tamaño y el texto entra dentro */
+ const a0=pc.offsetHeight,n0=pc.dataset.n||'Pista 2',p0=pc.dataset.p||'Los 6 números que siguen al (17) son año, mes y día.',nv=document.createElement('div');nv.className='pstA nueva';nv.innerHTML=BOMB+'<div><b>'+n0+'</b><span>'+p0+'</span></div>';
+ cuAlto(c,()=>pc.replaceWith(nv));const d=a0-nv.offsetHeight,pb=parseFloat(getComputedStyle(nv).paddingBottom);if(d>0)nv.animate([{paddingBottom:pb+d+'px',marginBottom:-d+'px'},{paddingBottom:pb+'px',marginBottom:'0px'}],{duration:420,easing:EZ});
+ nv.lastElementChild.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:380,easing:EZ,delay:60,fill:'backwards'})}
 function cuGeo(sc){const br=sc.querySelector('.barra'),R=sc.getBoundingClientRect(),q=br.getBoundingClientRect(),k=sc.offsetWidth/R.width;return {br,t:(q.top-R.top)*k,l:(q.left-R.left)*k,w:q.width*k,h:q.height*k,rad:getComputedStyle(br).borderTopLeftRadius,mv:!!sc.closest('.mv')}}
 function cuLbl(br,txt){const o=br.querySelector('.obj');if(!o)return;o.classList.add('is-swapping');setTimeout(()=>{const w0=br.getBoundingClientRect().width;if(txt==null){o.innerHTML=br.dataset.lbl}else{br.dataset.lbl=br.dataset.lbl||o.innerHTML;o.innerHTML=txt}o.classList.remove('is-swapping');const w1=br.getBoundingClientRect().width;if(!br.closest('.mv')&&!br.closest('.cuMorf')&&Math.abs(w1-w0)>1){const k=br.offsetWidth/w1;br.animate([{width:w0*k+'px'},{width:br.offsetWidth+'px'}],{duration:260,easing:'cubic-bezier(.32,.72,0,1)'})}},180)}
 function cuAbre(sc,md){if(!sc||sc.querySelector('.cuB'))return;const r=sc.querySelector('.barra.reto'),bz=sc.querySelector('.barra'),bc=bz?getComputedStyle(bz):null,piel=bc?{bi:bc.backgroundImage,bg:bc.backgroundColor,bf:bc.backdropFilter||bc.webkitBackdropFilter||'none'}:null;if(window.FLUJO_MD)md=window.FLUJO_MD(sc,md);{const h0=r?CUADR(md):CUAD();sc.insertAdjacentHTML('beforeend',window.FLUJO_CU?window.FLUJO_CU(h0,!!r,sc):h0)}sc.classList.add('cuOn','cuMorf');
@@ -457,12 +465,13 @@ document.addEventListener('click',e=>{const sc=e.target.closest('.s');if(!sc)ret
  if(e.target.closest('.cuVelo')){cuCierra(sc);return}
  const so=e.target.closest('.cuSon');if(so){const off=so.classList.toggle('off');so.setAttribute('aria-checked',!off);return}
  const ajs=e.target.closest('.cuAjs');if(ajs){const g=ajs.querySelector('svg');g&&g.animate([{rotate:'0deg'},{rotate:'90deg'}],{duration:460,easing:'cubic-bezier(.3,1.35,.5,1)'});setTimeout(()=>{cuCierra(sc);setTimeout(()=>sc.querySelector('.ayu,.ico2')?.click(),330)},380);return}
+ const mas=e.target.closest('.cuMas');if(mas){const L=mas.parentElement.querySelector('.cuL');L.scrollBy({top:L.clientHeight*.7,behavior:'smooth'});return}
  const pk=e.target.closest('.cuPk');if(pk){cuPistas(pk);return}
  const aj=e.target.closest('.cuAj');if(aj){cuCierra(sc);setTimeout(()=>sc.querySelector('.ayu,.ico2')?.click(),330);return}
  const pc=e.target.closest('.pstC');if(pc&&!pc.dataset.ok){if(window.FLUJO_PISTA){window.FLUJO_PISTA(pc);return}pc.dataset.ok=1;cuDesbloquea(pc);return}
  const b=e.target.closest('.cuNo,.cuVer,.cuVol,.cuX2,.cuRin');if(b){const c=b.closest('.cuB');if(b.classList.contains('cuRin')){if(window.FLUJO_TOALLA){window.FLUJO_TOALLA();return}cuCierra(sc);setTimeout(()=>{const t=P.find(x=>x.id=='toalla');if(t){vi=1;show('toalla')}},420);return}if(b.classList.contains('cuTo'))cuModo(c,'toalla');else if(b.classList.contains('cuVolC'))cuModo(c,'como');else if(b.classList.contains('cuNo'))cuModo(c,'aviso');else if(b.classList.contains('cuVer'))cuModo(c,'como');else if(b.classList.contains('cuVol'))cuModo(c,'r');else cuCierra(sc);return}
  if(e.target.classList&&e.target.classList.contains('apunta')){sc.querySelector('.apOk')?.click()}},true);
-let swY=null;document.addEventListener('pointerdown',e=>{if(e.target.closest('.cuB,.barra,.cuVelo'))swY={y:e.clientY,sc:e.target.closest('.s')}});
+let swY=null;document.addEventListener('pointerdown',e=>{if(e.target.closest('.cuB,.barra,.cuVelo')&&!e.target.closest('.cuL.desliza'))swY={y:e.clientY,sc:e.target.closest('.s')}});
 document.addEventListener('pointerup',e=>{if(!swY)return;const dy=e.clientY-swY.y,sc=swY.sc;swY=null;if(dy<-40)cuCierra(sc);else if(dy>40)cuAbre(sc)});
 setInterval(()=>document.querySelectorAll('[data-cuauto]:not([data-ok])').forEach(x=>{x.dataset.ok=1;setTimeout(()=>cuAbre(x.closest('.s'),x.dataset.cuauto),600)}),150);
 }
@@ -504,8 +513,10 @@ document.addEventListener('click',e=>{const h=e.target.closest('.s .hs:not(.ya)'
 
 /* pistas clave: se despliegan por altura medida, con la curva orgánica del cuaderno */
 function cuPistas(pk){const B=pk.closest('.cuB'),L=pk.parentElement.querySelector('.cuL')||B.querySelector('.cuL');if(!L)return;const abre=!B.classList.contains('lista');
- L.getAnimations().forEach(a=>a.cancel());const h0=L.getBoundingClientRect().height;B.classList.toggle('lista',abre);L.style.height='auto';const k=L.offsetHeight/(L.getBoundingClientRect().height||1);const h1=abre?L.scrollHeight:0;
- L.style.height=h1+'px';const an=L.animate([{height:h0*(isFinite(k)?k:1)+'px'},{height:h1+'px'}],{duration:abre?460:340,easing:abre?'cubic-bezier(.25,1,.4,1)':'cubic-bezier(.55,0,.25,1)'});an.onfinish=()=>{L.style.height=abre?'auto':'0px'};
+ L.getAnimations().forEach(a=>a.cancel());const h0=L.getBoundingClientRect().height;B.classList.toggle('lista',abre);L.style.height='auto';const k=L.offsetHeight/(L.getBoundingClientRect().height||1);L.scrollTop=0;const sc=B.closest('.s'),libre=sc.offsetHeight-B.offsetTop-(B.offsetHeight-L.offsetHeight)-24,tope=Math.max(96,Math.min(libre,sc.offsetHeight*.34)),h1=abre?Math.min(L.scrollHeight,tope):0,sigue=abre&&L.scrollHeight>tope+2;
+ if(!L.parentElement.querySelector('.cuMas'))L.insertAdjacentHTML('afterend',`<button class="cuMas" aria-label="Ver más pistas">${window.DUA.sv('<path d="M6 9l6 6 6-6"/>')}</button>`);
+ L.classList.toggle('desliza',sigue);L.classList.remove('fondo');L.onscroll=()=>L.classList.toggle('fondo',L.scrollTop+L.clientHeight>L.scrollHeight-6);
+ L.style.height=h1+'px';const an=L.animate([{height:h0*(isFinite(k)?k:1)+'px'},{height:h1+'px'}],{duration:abre?460:340,easing:abre?'cubic-bezier(.25,1,.4,1)':'cubic-bezier(.55,0,.25,1)'});an.onfinish=()=>{L.style.height=abre?sigue?h1+'px':'auto':'0px'};
  const lis=[...L.querySelectorAll('li')];lis.forEach((li,i)=>li.animate(abre?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:abre?300:160,delay:abre?80+i*60:0,easing:'ease-out',fill:'both'}))}
 
 /* Puntos y chispas: no son botones, pero responden al tocarlos (la cifra da un saltito) */

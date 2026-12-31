@@ -17,3 +17,7 @@
 .visor .mini.mini,.dcar.dcar{gap:32%!important}.visor .mini.mini i,.dcar.dcar i{width:10.4%!important;height:35.8%!important}
 .cara .arcos{gap:24em!important}.cara .arcos i{width:41em;height:22em}.cara .arcos svg{width:41em!important;height:24em!important}
 @media(prefers-reduced-motion:reduce){.ojos i,.oj i{animation:none!important}}
+/* Norma de todo el juego (Alberto, 31-12: «esto absolutamente nunca puede pasar»): ni los textos ni las imágenes se seleccionan, se arrastran o abren el menú del móvil al dejar el dedo. Los campos donde se escribe o se pega siguen normales */
+*,*:before,*:after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]:not([contenteditable=false]),[contenteditable]:not([contenteditable=false]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,a{-webkit-user-drag:none}

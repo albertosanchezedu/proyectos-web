@@ -1,0 +1,145 @@
+/* CRISTAL · el material de toda la interfaz (elegido por Alberto el 31-12: suave y con el borde marcado). Va el último: manda sobre lo anterior.
+   Reglas en docs/motor/CRISTAL.md. Tres materiales y nada más:
+   1. cristal: todo lo que se toca o flota sobre la escena (barra, cuaderno, diálogo, botones, pestañas, avisos).
+   2. papel y cartón: lo que se lee o se manipula en un reto (etiquetas, documentos, cajas). Clases .m-papel y .m-carton para piezas nuevas.
+   3. luz: la banda de acierto o fallo, las ondas del tutorial y los puntos que se encuentran.
+   Las sombras usan --u, que vive en .s (caso) o en la raíz (portada): las variables se declaran ahí y no en html. */
+.s,.pag{
+ --gl:linear-gradient(165deg,#ffffffe0,#fbf8f2bf);--gl2:linear-gradient(180deg,#fffffff7,#ffffffd9);--gd:linear-gradient(180deg,#383547f2,#15131ceb);--gn:linear-gradient(165deg,#46507ae0,#2b3557d6);
+ --bl:blur(22px) saturate(1.7) brightness(1.18);--bln:blur(20px) saturate(1.5);
+ --canto:inset 0 0 0 calc(2*var(--u)) #fff,inset 0 0 0 calc(3*var(--u)) #1d4e892e,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #fff,inset 0 calc(-10*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #1d4e8940,0 0 0 calc(1*var(--u)) #15131c42,0 calc(20*var(--u)) calc(38*var(--u)) calc(-18*var(--u)) #15131ca6;
+ --cantoP:inset 0 0 0 calc(1.75*var(--u)) #fff,inset 0 0 0 calc(2.5*var(--u)) #1d4e8924,inset 0 calc(-6*var(--u)) calc(9*var(--u)) calc(-7*var(--u)) #1d4e8940,0 0 0 calc(1*var(--u)) #15131c2e,0 calc(6*var(--u)) calc(12*var(--u)) calc(-7*var(--u)) #15131c73;
+ --cantoN:inset 0 0 0 calc(1.75*var(--u)) #ffffff85,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-2*var(--u)) #ffffff80,inset 0 calc(-12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #7fb4ff4d,0 0 0 calc(1*var(--u)) #15131c66,0 calc(12*var(--u)) calc(22*var(--u)) calc(-12*var(--u)) #15131ca6;
+ --cantoO:inset 0 0 0 calc(1.75*var(--u)) #ffffff7a,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #ffffff4d,inset 0 calc(-10*var(--u)) calc(18*var(--u)) calc(-10*var(--u)) #7fb4ff40,0 calc(20*var(--u)) calc(38*var(--u)) calc(-18*var(--u)) #000c;
+ --cantoI:inset 0 calc(-2*var(--u)) 0 #fff,inset 0 calc(-3*var(--u)) 0 #1d4e892e,0 calc(1*var(--u)) 0 #15131c42,0 calc(16*var(--u)) calc(28*var(--u)) calc(-18*var(--u)) #15131ca6;
+ --cantoIO:inset 0 calc(-2*var(--u)) 0 #ffffff8c,0 calc(16*var(--u)) calc(28*var(--u)) calc(-16*var(--u)) #000c;
+ --hueco:inset 0 calc(2*var(--u)) calc(5*var(--u)) #15131c33,inset 0 0 0 calc(1*var(--u)) #15131c1f,0 calc(1.5*var(--u)) 0 #ffffffe6;
+ --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.34'/%3E%3C/svg%3E");
+ --fibra:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .34' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .9 -.34'/%3E%3C/filter%3E%3Crect width='240' height='160' filter='url(%23f)' opacity='.6'/%3E%3C/svg%3E")}
+
+/* ---------- materiales de los retos: sin imágenes, valen para cualquier pieza nueva ---------- */
+.m-papel,.duo .s.s .lab.lab,.duo .s.s .fPapel{background:linear-gradient(174deg,#fffefb 0,#fdf9ef 60%,#f4ecdb 100%)!important;background-image:var(--grano),linear-gradient(174deg,#fffefb 0,#fdf9ef 60%,#f4ecdb 100%)!important;border-radius:calc(7*var(--u))!important;
+ box-shadow:inset 0 calc(1.5*var(--u)) 0 #fff,inset 0 0 0 calc(1*var(--u)) #b99a6240,inset 0 calc(-2*var(--u)) calc(3*var(--u)) #a8874f2e,0 calc(1*var(--u)) calc(1.5*var(--u)) #3f2a0f4d,0 calc(7*var(--u)) calc(10*var(--u)) calc(-6*var(--u)) #3f2a0f80!important}
+.m-carton,.duo .s.s .cj.cj{background:var(--fibra),repeating-linear-gradient(90deg,#8a5c2c14 0 calc(1*var(--u)),transparent calc(1*var(--u)) calc(6*var(--u))),linear-gradient(172deg,#dcb586,#c99a66)!important;border:0!important;border-radius:calc(10*var(--u))!important;
+ box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,inset 0 calc(-2.5*var(--u)) 0 #9a6c3b8c,inset 0 0 0 calc(1*var(--u)) #8f653766,0 calc(2*var(--u)) calc(3*var(--u)) #3f2a0f4d,0 calc(12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #3f2a0f99!important}
+.duo .s.s .cj.fOp:not(.elg):hover{box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,inset 0 0 0 calc(1*var(--u)) #8f653766,0 0 0 calc(3*var(--u)) #1d4e8973,0 calc(16*var(--u)) calc(20*var(--u)) calc(-10*var(--u)) #3f2a0fa6!important}
+.duo .s.s .cj.fOp.elg{box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,0 0 0 calc(2*var(--u)) #fff,0 0 0 calc(6*var(--u)) #ef7d22,0 calc(16*var(--u)) calc(22*var(--u)) calc(-8*var(--u)) #3f2a0fb3!important}
+/* la letra va dentro de su caja, en la cabecera de la etiqueta: nunca pisa a la de al lado */
+.duo .s.s .cj.cj>i{position:absolute!important;z-index:2;left:calc(24*var(--u))!important;top:calc(17*var(--u))!important;right:auto!important;width:calc(24*var(--u))!important;height:calc(24*var(--u))!important;font-size:calc(13*var(--u))!important;display:grid;place-items:center;background:var(--gd)!important;color:#fff!important;border-radius:50%;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff8c,0 0 0 calc(1*var(--u)) #15131c66!important}
+.duo .s.s .cj.cj:has(>i) .cab2{padding-left:calc(31*var(--u))!important;min-height:calc(20*var(--u));align-items:center}
+.duo .mv .s.s .fLarga .cj.cj>i{left:calc(8*var(--u))!important;top:calc(7*var(--u))!important;width:calc(19*var(--u))!important;height:calc(19*var(--u))!important;font-size:calc(11*var(--u))!important}
+.duo .mv .s.s .fLarga .cj.cj .cab2{padding-left:calc(20*var(--u))!important;min-height:0}
+.duo .s.s .cj.elg.cj>i{background:#ef7d22!important;color:#1c0d02!important}
+
+/* ---------- barra superior ---------- */
+.duo .s.s .barra.barra{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl)!important;backdrop-filter:var(--bl)!important;box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .barra.barra.reto{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln)!important;backdrop-filter:var(--bln)!important;box-shadow:var(--cantoO)!important}
+.duo .s.s .barra:not(.reto) .obj small{color:#803602!important}
+/* móvil: sigue hasta arriba del todo. Sin esquinas ni borde arriba y a los lados; el canto, solo abajo */
+.duo .mv .s.s .barra.barra{border-radius:0 0 calc(24*var(--u)) calc(24*var(--u))!important;box-shadow:var(--cantoI)!important}
+.duo .mv .s.s .barra.barra.reto{box-shadow:var(--cantoIO)!important}
+.duo .mv .s.s .cuB.cuB{border-top-left-radius:0!important;border-top-right-radius:0!important}
+.duo .s.s.cuMorf .barra.barra{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.duo .mv .s.s .fBri{border-radius:0 0 calc(24*var(--u)) calc(24*var(--u));box-shadow:inset 0 calc(-3*var(--u)) 0 #ffb070,0 calc(8*var(--u)) calc(26*var(--u)) #ef7d22cc}
+.duo .pc .s.s .fBri{inset:calc(-2*var(--u));box-shadow:0 0 0 calc(3*var(--u)) #ffb070,0 0 calc(28*var(--u)) calc(5*var(--u)) #ef7d22b3}
+/* la flecha que invita a desplegar: una gota de cristal */
+.duo .s.s .barra .chev{background:var(--gl2);color:#15131c;box-shadow:var(--cantoP)}.duo .s.s .barra.reto .chev{background:#ffffff2e;color:#fff;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff80,0 calc(4*var(--u)) calc(8*var(--u)) calc(-4*var(--u)) #0009}
+.duo .s.s .barra .chev svg{stroke-width:3}
+
+/* pantalla completa en móvil: la foto llega arriba, pero lo que se lee y se toca empieza debajo de la cámara. Algunos Android no dicen cuánto mide: entonces, 38 px */
+html.grande .fJuego .mv .s,.fJuego.grande .mv .s{--st:max(env(safe-area-inset-top,0px),38px)}
+.fJuego .pc .s.s .barra{margin-left:env(safe-area-inset-left,0px)}
+
+/* ---------- cuaderno ---------- */
+.duo .s.s .cuB:not(.cuR){background:var(--gl)!important;-webkit-backdrop-filter:var(--bl)!important;backdrop-filter:var(--bl)!important;box-shadow:var(--canto)!important}
+.duo .s.s .cuB.cuR{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln)!important;backdrop-filter:var(--bln)!important;box-shadow:var(--cantoO)!important}
+.duo .mv .s.s .cuB:not(.cuR){box-shadow:var(--cantoI)!important}.duo .mv .s.s .cuB.cuR{box-shadow:var(--cantoIO)!important}
+.duo .s.s .cuB:not(.cuR) :is(.cuN,.cuPkB,.cuIc){background:#ffffff80!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffffd9,0 0 0 calc(1*var(--u)) #15131c14!important}
+.duo .s.s .cuB.cuR :is(.cuN,.cuPkB,.pstC){background:#ffffff21!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff40!important;border:0!important}
+.duo .s.s .cuB :is(.cuNo,.cuVol){background:#ffffff1c!important;border:0!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59!important}
+.duo .s.s .cuB .pstA{background:var(--gl2)!important;border:0!important;box-shadow:var(--cantoP)!important}
+/* números y chispas: cuentas de cristal de color */
+.duo .s.s .cuB :is(.cuPk em,.pstA .nm,.pstC em),.duo .s.s .hoja.r .stp2 button:before{border:0!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff80,inset 0 calc(3*var(--u)) calc(4*var(--u)) calc(-2*var(--u)) #ffffffb3,0 calc(2*var(--u)) calc(4*var(--u)) calc(-1*var(--u)) #15131c59!important}
+.duo .s.s .cuB:not(.cuR) .cuPk em{background:linear-gradient(180deg,#2f6db3,#1d4e89)!important}.duo .s.s .cuB .pstA .nm{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;color:#1c0d02!important}.duo .s.s .cuB .pstC em{background:linear-gradient(180deg,#ffd0a1,#ffb070)!important}
+.duo .s.s .pstB .pstSi{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff8c,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #ffffffb3,0 calc(6*var(--u)) calc(10*var(--u)) calc(-6*var(--u)) #7a3602b3}.duo .s.s .pstB .pstNo{background:#15131c0d!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #15131c26}
+/* interruptor: el carril, hundido; el mando, una lente */
+.duo .s.s .cuSon .sw{width:calc(56*var(--u));height:calc(30*var(--u));background:linear-gradient(180deg,#1d4e89,#3f86c9);box-shadow:var(--hueco)}
+.duo .s.s .cuSon .sw i{top:calc(2.5*var(--u));left:calc(20*var(--u));width:calc(33.5*var(--u));height:calc(25*var(--u));border-radius:99px;background:linear-gradient(180deg,#fff,#ffffffd1);box-shadow:inset 0 0 0 calc(1.25*var(--u)) #fff,inset 0 calc(-4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #1d4e8959,0 calc(2*var(--u)) calc(5*var(--u)) #15131c59}
+.duo .s.s .cuSon.off .sw{background:#15131c29}.duo .s.s .cuSon.off .sw i{left:calc(2.5*var(--u))}.duo .s.s .cuSon.pulsa .sw i{width:calc(37*var(--u))}.duo .s.s .cuSon.pulsa:not(.off) .sw i{left:calc(16.5*var(--u))}
+/* pistas: siempre con aire entre una y otra, estén abiertas, cerradas o preguntando */.duo .s.s .cuS2>.pstA,.duo .s.s .cuS2>.pstC,.duo .s.s .pstG>*{margin-top:0!important}.duo .s.s .cuS2>:is(.pstA,.pstC)~:is(.pstA,.pstC),.duo .s.s .pstG>*+*{margin-top:calc(10*var(--u))!important}.duo .s.s .pstG .pstA{border:0!important}
+.duo .s.s .cuGra svg{width:calc(24*var(--u));height:calc(24*var(--u));stroke-width:2.4;flex:none;color:#1d4e89}
+/* pistas clave: hasta una altura; si hay más, se desliza por dentro y se ve que sigue */
+.duo .s.s .cuPkB{position:relative}.duo .s.s .cuB .cuL.desliza{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.duo .s.s .cuB .cuL.desliza:not(.fondo){-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 54*var(--u)),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 54*var(--u)),transparent)}
+.cuMas{all:unset;box-sizing:border-box;position:absolute;left:50%;bottom:calc(7*var(--u));margin-left:calc(-17*var(--u));width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--gl2);color:#1d4e89;box-shadow:var(--cantoP);opacity:0;pointer-events:none;transition:opacity .25s}
+.cuMas svg{width:calc(18*var(--u));height:calc(18*var(--u));stroke-width:3;animation:cuMas 1.1s cubic-bezier(.45,0,.4,1) infinite alternate}@keyframes cuMas{from{translate:0 -8%}to{translate:0 14%}}
+.lista .cuL.desliza:not(.fondo)~.cuMas{opacity:1;pointer-events:auto}
+
+/* ---------- diálogo ---------- */
+.duo .s.s .panel.fPan:not(.fNarr){background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .panel.fPan.fNarr{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln);backdrop-filter:var(--bln);box-shadow:var(--cantoO)!important;border:0!important}
+.duo .pc .s.s .panel.fPan{left:calc(20*var(--u))!important;right:calc(20*var(--u))!important;width:auto!important;bottom:calc(20*var(--u))!important;height:calc(176*var(--u))!important;border-radius:calc(34*var(--u))!important}
+.duo .mv .s.s .panel.fPan{border-radius:calc(30*var(--u)) calc(30*var(--u)) 0 0!important;margin:0!important;box-shadow:inset 0 calc(2*var(--u)) 0 #fff,inset 0 calc(3*var(--u)) 0 #1d4e892e,0 calc(-1*var(--u)) 0 #15131c38,0 calc(-16*var(--u)) calc(30*var(--u)) calc(-20*var(--u)) #15131c99!important}
+.duo .s.s .fPan:not(.fNarr) .quien{filter:brightness(.74)}
+
+/* ---------- botones ---------- */
+.duo .s.s .b.p:not(.dis,[disabled]),.pag .b.p:not([disabled]){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important;border:0}
+.duo .s.s :is(.fPts,.cent,.cmp,.fGra,.fCine,.fSol~.pie) .b.p:not(.dis),.duo .s.s .b.at:not(.dis),.pag .b.s:not([disabled]){background:var(--gl2)!important;color:#15131c!important;box-shadow:var(--cantoP)!important;border:0!important}
+.duo .s.f-portada .cent .b.p:not(.dis){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+.duo .s.s .b.dis,.pag .b[disabled]{background:#e4e0d9b8!important;color:#55515f!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffffb3,0 0 0 calc(1*var(--u)) #15131c33!important;border:0!important}
+.duo .s.s .b.pst,.duo .s.s .fSec{background:#ffffff1c;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59}
+.duo .s.s .fSalta{background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+@media(hover:hover) and (pointer:fine){.duo .s.s :is(.b.p,.b.at):not(.dis,[disabled]):hover,.pag .b:not([disabled]):hover{translate:0 calc(-2*var(--u));filter:brightness(1.08)}.duo .s.s .barra.barra:not(.reto):hover .chev,.duo .s.s .barra.barra.reto:hover .chev{background:linear-gradient(180deg,#ff9a4a,#ef7d22);color:#1c0d02}}
+
+/* ---------- retos ---------- */
+.duo .s.s .hoja.fHoja{background:linear-gradient(175deg,#fffffff5,#f9f6f0ed)!important}
+.duo .pc .s.s .hoja.fHoja{box-shadow:0 0 0 calc(8*var(--u)) #ffffff40,0 0 0 calc(10*var(--u)) #ffffffd9,0 0 0 calc(11*var(--u)) #15131c59,inset 0 calc(1.5*var(--u)) 0 #fff,0 calc(34*var(--u)) calc(60*var(--u)) calc(-18*var(--u)) #000c!important}
+.duo .mv .s.s .hoja.fHoja{box-shadow:inset 0 calc(2*var(--u)) 0 #fff,0 calc(-6*var(--u)) 0 #ffffff40,0 calc(-7.5*var(--u)) 0 #ffffffb3,0 calc(-20*var(--u)) calc(36*var(--u)) calc(-18*var(--u)) #000a!important}
+/* parte 1 y parte 2: un carril hundido y la parte en la que estás, levantada */
+.duo .s.s .hoja.r .stp2.fTabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(4*var(--u))!important;height:auto!important;margin:calc(14*var(--u)) calc(18*var(--u)) 0!important;width:auto!important;padding:calc(5*var(--u))!important;border:0!important;border-radius:99px!important;background:#15131c12!important;box-shadow:var(--hueco)!important;box-sizing:border-box}
+.duo .s.s .hoja.r .stp2.fTabs button{min-height:calc(46*var(--u))!important;height:auto!important;padding:0 calc(14*var(--u))!important;border:0!important;border-radius:99px!important;background:transparent!important;box-shadow:none!important}
+.duo .s.s .hoja.r .stp2.fTabs button.act{background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+.duo .s.s .hoja.r .stp2 .act:before{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;color:#1c0d02!important}.duo .s.s .hoja.r .stp2 .ok:before{background:linear-gradient(180deg,#2f6db3,#1d4e89)!important}
+.duo .s.s .hoja.r .stp2 .pend{color:#8f3f05!important}
+/* opciones escritas y casillas */
+.duo .s.s .fDec .fOp.fOp{background:var(--gl2)!important;border:0!important;box-shadow:var(--cantoP)!important}.duo .s.s .fDec .fOp.fOp.elg{background:linear-gradient(180deg,#fff6ec,#ffe3c6)!important;box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 calc(10*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #15131c80!important}
+.duo .s.s .fIn{background:#ffffffd9;box-shadow:inset 0 calc(3*var(--u)) calc(7*var(--u)) #15131c33,inset 0 0 0 calc(1.5*var(--u)) #1d4e8959,0 calc(2*var(--u)) 0 #fff}.duo .s.s .fIn:focus{box-shadow:inset 0 calc(3*var(--u)) calc(7*var(--u)) #15131c26,inset 0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(5*var(--u)) #ef7d2226}
+/* puntos, solución y pista clave */
+.duo .s.s .fPts .filas,.duo .s.s .solc,.duo .s.s .apC.fCl{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .fPts .filas .bar{background:#15131c1f;box-shadow:var(--hueco)}
+
+/* ---------- acierto y fallo: la misma banda de lado a lado, ahora de cristal con luz dentro ---------- */
+.duo .s.s .cmp .franja.franja{overflow:visible;isolation:isolate;color:#fff!important;border:0!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 calc(2*var(--u)) calc(10*var(--u)) #06122699}
+.duo .s.s .cmp .franja:before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);background:linear-gradient(180deg,#ffffff38,transparent 34%),linear-gradient(180deg,#2773b8e6,#134a80eb);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+.duo .s.s .cmp.ko .franja:before{background:linear-gradient(180deg,#ffffff38,transparent 34%),linear-gradient(180deg,#b8560ee6,#8a3a04eb)}
+.duo .s.s .cmp .franja:after{content:"";position:absolute;inset:0;z-index:-1;border:solid #fff;border-width:calc(2*var(--u)) 0;box-shadow:0 calc(-1*var(--u)) 0 #15131c42,0 calc(1*var(--u)) 0 #15131c42,0 0 calc(34*var(--u)) #7cc4ff66;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26% 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}
+.duo .s.s .cmp.ko .franja:after{box-shadow:0 calc(-1*var(--u)) 0 #15131c42,0 calc(1*var(--u)) 0 #15131c42,0 0 calc(34*var(--u)) #ffb07066}
+.duo .s.s .cmp .franja small{color:#fff!important}
+
+/* ---------- investigar y tutorial ---------- */
+.duo .s.s .foco .fb.fb,.duo .s.s .inv .toast.toast,.duo .s.s .fAqui{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .rad2{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .inv .hs.ya{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;box-shadow:inset 0 0 0 calc(2*var(--u)) #ffffffd9,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #fff,0 0 0 calc(1*var(--u)) #15131c42,0 calc(6*var(--u)) calc(12*var(--u)) calc(-5*var(--u)) #000a!important}
+/* ondas y gestos: aros de cristal, con canto blanco, filo oscuro para que se vean sobre cualquier foto y luz naranja solo dentro */
+.duo .s.s :is(.fPta i,.aroP,.aroG){border:0!important;background:radial-gradient(circle,transparent 52%,#ffffff3d 100%);box-shadow:inset 0 0 0 calc(3*var(--u)) #fff,inset 0 0 0 calc(4.5*var(--u)) #ef7d2299,inset 0 0 calc(16*var(--u)) #ffb07080,0 0 0 calc(1*var(--u)) #15131c59!important}
+.duo .s.s .tutG{box-shadow:0 0 0 calc(3px*var(--hz,1)) #fff,0 0 0 calc(4px*var(--hz,1)) #15131c59,inset 0 0 0 calc(2px*var(--hz,1)) #ef7d2299,inset 0 0 calc(34px*var(--hz,1)) #ffd27a66,0 0 calc(26px*var(--hz,1)) calc(4px*var(--hz,1)) #ffb34799}
+.duo .s.s .foco .dedo{background:radial-gradient(circle at 50% 30%,#fff,#ffffffd9)!important;box-shadow:inset 0 0 0 calc(2*var(--u)) #fff,0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(4*var(--u)) #15131c4d,0 0 0 calc(10*var(--u)) #ffffff59,0 calc(8*var(--u)) calc(16*var(--u)) calc(-4*var(--u)) #000a!important}
+.duo .s.s .foco :is(.raton,.tpad){background:linear-gradient(180deg,#fffffff2,#ffffffb8)!important;box-shadow:var(--cantoP)!important}
+.duo .s.s .fCreC{background:var(--gl2);box-shadow:var(--canto)}.duo .s.s :is(.fCrX,.ayu.ab){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}.duo .s.s .ayu:not(.ab){background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+
+/* ---------- portada y capítulos ---------- */
+.pag .campo:not(.fl){background:var(--gl2);box-shadow:var(--canto)}.pag .cent .txt{background:#ffffff8c;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffffd9}
+.pag .at{background:#ffffff24;-webkit-backdrop-filter:var(--bln);backdrop-filter:var(--bln);box-shadow:var(--cantoO)}
+.pag .fl.ab:not(.ya),.pag .fl.campo{background:var(--gl2);box-shadow:var(--cantoP)}
+.pag .fl.ya{background:linear-gradient(180deg,#ffa257,#ef7d22);box-shadow:inset 0 0 0 calc(2*var(--u)) #ffffffa6,inset 0 calc(6*var(--u)) calc(8*var(--u)) calc(-4*var(--u)) #ffffffb3,0 0 0 calc(1*var(--u)) #15131c42,0 calc(12*var(--u)) calc(22*var(--u)) calc(-12*var(--u)) #000c}
+.pag .fl:is(.cerr,.no){background:linear-gradient(180deg,#ffffff24,#ffffff12);box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff40}.pag .fl.cerr{box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff73,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #ffffff40}
+.pag .cn:not(.hecho){background:linear-gradient(180deg,#ffffff33,#ffffff1f);box-shadow:var(--cantoO)}
+.pag .fl:not([disabled]),.pag .cn{transition:translate .25s cubic-bezier(.3,1.35,.5,1),scale .35s cubic-bezier(.3,1.9,.5,1),filter .2s}
+@media(hover:hover) and (pointer:fine){.pag :is(.fl:not([disabled],.campo),.cn,.at):hover{translate:0 calc(-2*var(--u));filter:brightness(1.05)}}
+
+/* sin transparencia (ajuste del aparato o navegador antiguo): la misma forma, en liso */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.s,.pag{--gl:#fbf9f5;--gl2:#fff;--gd:#15131c;--gn:#343d5e}}
+@media(prefers-reduced-transparency:reduce){.s,.pag{--gl:#fbf9f5;--gl2:#fff;--gd:#15131c;--gn:#343d5e;--bl:none;--bln:none}}
+@media(prefers-reduced-motion:reduce){.cuMas svg{animation:none}}
+/* nada se marca al tocar, ni en azul ni con el menú del móvil */
+.s,.s *,.pag,.pag *{-webkit-tap-highlight-color:transparent}.s :is(img,svg,.hs,.chp,.cur,.lz),.pag :is(img,svg){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-user-drag:none}.s :is(.foto,.ic img,.fImg img,.lab img,.lab svg,.barra svg,.b svg){pointer-events:none}

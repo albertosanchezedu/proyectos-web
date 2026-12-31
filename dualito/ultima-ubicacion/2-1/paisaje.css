@@ -10,11 +10,11 @@
 .pTira img{width:auto;max-width:none;display:block;flex:none;margin:0 calc(18*var(--u)) 0 0}
 .pFar{position:relative;display:block;flex:none;margin:0 calc(170*var(--u)) 0 0}.pTira .pFar.pFar img{margin:0}.pFar i{display:none}
 .pTira.acera{bottom:calc(var(--b) + 43*var(--u))}.pTira.acera img{margin-right:calc(170*var(--u))}
-/* profundidad (Alberto, 31-12: «todos los elementos tienen el mismo peso visual»). Tres planos, como el decorado de un teatro: los edificios se funden con el cielo (--lej) y pierden color; farolas y árboles, a medio camino; los vehículos y los personajes, enteros. Las cosas de la acera no se transparentan: se verían los edificios por dentro */
-.pMov{--lej:.42;--med:saturate(.45) contrast(.5) brightness(1.36)}
+/* profundidad (Alberto, 31-12: «todos los elementos tienen el mismo peso visual»). Tres planos, como el decorado de un teatro: los edificios se funden con el cielo (--lej) y pierden color; farolas, árboles y quiosco, casi enteros; los vehículos, los personajes y la carretera, enteros (Alberto: «va en progresivo»). Las cosas de la acera no se transparentan: se verían los edificios por dentro */
+.pMov{--lej:.42;--med:saturate(.84) contrast(.86) brightness(1.08)}
 .pTira.calle{opacity:var(--lej)}.pTira.calle img{filter:saturate(.62)}.pTira.acera img{filter:var(--med)}
 @keyframes pPasa{to{transform:translateX(-50%)}}
-.pSuelo{position:absolute;inset:auto 0 0;height:calc(var(--b) + 52*var(--u));background:#54586c}.pSuelo i{opacity:.8}
+.pSuelo{position:absolute;inset:auto 0 0;height:calc(var(--b) + 52*var(--u));background:#54586c}
 .pSuelo i{position:absolute;left:0;right:calc(var(--an)*-1*var(--u));top:0;height:calc(52*var(--u));background:0 0/calc(var(--an)*var(--u)) 100% repeat-x;animation:pSuelo var(--t) linear infinite;will-change:transform}@keyframes pSuelo{to{transform:translateX(calc(var(--an)*-1*var(--u)))}}
 /* vehículos: el coche acelera y se queda atrás, y los dos botan con el firme, cada uno a su ritmo */
 .pCoche{position:absolute;left:var(--x);translate:-50% 0;bottom:calc(var(--b) + 12*var(--u));width:calc(var(--an)*var(--u));animation:pVai calc(7s + var(--n)*2.6s) ease-in-out calc(var(--n)*-3s) infinite alternate}

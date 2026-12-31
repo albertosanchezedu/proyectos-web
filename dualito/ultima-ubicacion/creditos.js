@@ -9,3 +9,5 @@
     html: ({ titulo = '', extra = '' } = {}) => `<div class="fCrT">${titulo}</div><div class="fCrA"><span>Creado por</span><a href="${WEB}" target="_blank" rel="noopener" aria-label="${AUTOR}. ${CARGO}. Su web (se abre en otra pestaña)"><b>${AUTOR}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4.200 3H9v4.800"/></svg></b><span>${CARGO}</span></a></div>${extra}<small class="fCrD">${DERECHOS}</small>`,
   };
 }
+/* nada se selecciona, se arrastra ni abre el menú del móvil, tampoco con doble toque o dejando el dedo. Solo los campos donde se escribe (motor/progreso/visor.css lleva la misma norma en CSS) */
+for(const ev of ['dragstart','selectstart','contextmenu'])addEventListener(ev,(e)=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t?.closest('input,textarea,[contenteditable]'))e.preventDefault()});

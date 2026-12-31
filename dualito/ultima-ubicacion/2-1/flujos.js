@@ -47,10 +47,15 @@ const fotoFin=st=>`<div class="fFin"><div class="fFo">${st.foto?`<picture><sourc
 /* CALLE: si el juego tiene paisaje en su portada, el cierre y el final pasan en esa misma calle, ya parada: la persecución ha terminado */
 const MOM={'mañana':'man',tarde:'tar',noche:'noc'};
 /* los tres en miniatura (de Alberto, 31-12). Cada uno anda a su ritmo: se mueve la imagen entera, nunca partes, ni se estira */
-/* emblema de cada sitio (Alberto, 31-12): una miniatura reconocible encima del nombre. Se busca sola por el nombre del lugar: «Distrito Cero» → recursos/img/lugares/distrito-cero.webp. Si no hay foto, no sale nada */
-const claveL=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
- emblema=n=>(window.JUEGO?.lugares||[]).includes(claveL(n))?`<span class="fEmb"><img src="img/lugares/${claveL(n)}.webp" alt=""></span>`:'';
-const MINIS=`<div class="fMini">${[['ait','Aitana'],['dua','Dualito'],['alb','Alberto']].map(([k,n])=>`<span class="m-${k}"><i><img src="img/mini_${k}.webp" alt="${n}"></i></span>`).join('')}</div>`;
+/* luz del cambio de lugar (Alberto, 31-12): la misma foto en tres capas, sin retocarla. Debajo, la foto a la luz de la hora; en medio, el color del cielo recortado con su silueta (.vel); encima, la foto con luz cálida (.luz), que solo asoma por el lado de la farola cuando pasa cerca */
+const conLuz=(src,alt='')=>`<span class="cLuz"><img src="${src}" alt="${alt}"><u class="vel" style="--im:url('${src}')"></u><img class="luz" src="${src}" alt=""></span>`;
+/* cuánto y desde dónde le da la farola más cercana a cada uno. Se mira 20 veces por segundo y solo mientras se ve el cambio de lugar */
+function alumbra(sc){const M=[...sc.querySelectorAll('.fMini span[class^=m-]')],L=[...sc.querySelectorAll('.pFar i')];if(!sc.querySelector('.lgf:is(.tar,.noc)')||!M.length||!L.length)return;let t0=0,fin=0;
+ const paso=t=>{fin||=t+3000;if(!sc.isConnected||!M[0].isConnected)return;if(!M[0].offsetParent){if(t<fin)requestAnimationFrame(paso);return}if(t-t0>48){t0=t;const luces=L.map(l=>{const r=l.getBoundingClientRect();return r.right>-200&&r.left<innerWidth+200?[r.left+r.width/2,+getComputedStyle(l).opacity]:0}).filter(Boolean);
+  M.forEach(m=>{const r=m.getBoundingClientRect(),x=r.left+r.width/2,al=r.height*2.1;let k=0,lx=x;luces.forEach(([p,o])=>{const v=Math.max(0,1-Math.abs(p-x)/al)*o;if(v>k){k=v;lx=p}});
+   m.style.setProperty('--l',(k*k*(3-2*k)).toFixed(3));m.style.setProperty('--lx',Math.max(-60,Math.min(160,(lx-r.left)/r.width*100)).toFixed(0)+'%')})}
+  requestAnimationFrame(paso)};requestAnimationFrame(paso)}
+const MINIS=`<div class="fMini">${[['ait','Aitana'],['dua','Dualito'],['alb','Alberto']].map(([k,n])=>`<span class="m-${k}"><i>${conLuz(`img/mini_${k}.webp`,n)}</i></span>`).join('')}</div>`;
 const CALLE=window.JUEGO?.paisaje||null,calle=sin=>PAISAJE.html(CALLE,{base:'../img/',parado:true,sinCoches:!!sin}).replace('pMov ','pMov va ');
 /* JUEGO: el juego al que pertenece el caso (lo escribe construir-juego.mjs si el juego tiene portada propia). NAV: se juega dentro de la partida, así que se entra y se sale por el mapa de capítulos (motor/portada) */
 const JUEGO=window.JUEGO||null,NAV=!!JUEGO&&!PANEL&&PARTIDA.hayMemoria()&&!location.hash;
@@ -116,7 +121,7 @@ const resumen=(k,n)=>{const p=CASO.retos[k].partes[n],s=G.R[k];return p.tipo=='e
 function hoja(k){const r=CASO.retos[k],s=G.R[k],n=s.parte,p=r.partes[n],dos=r.partes.length>1;
  const falta=r.partes.findIndex((_,i)=>!hecha(k,i));
  const b=dos&&n<r.partes.length-1?['Siguiente',!hecha(k,n),'sig']:falta>=0&&falta!=n?['Ir a la parte '+(falta+1),false,'falta']:['Comprobar',falta>=0,'comp'];
- return `${dos?`<div class="stp2 fTabs">${r.partes.map((x,i)=>`<button data-p="${i}" class="${i==n?'act':hecha(k,i)?'ok':'pend'}"><b>${hecha(k,i)&&i!=n?esc(resumen(k,i)):esc(x.tab||'Parte '+(i+1))}</b></button>`).join('')}</div>`:''}<div class="fCu"><h4>${esc(p.q)}</h4>${cuerpo(k,n)}</div><div class="pieh"><span class="der"><button class="b p fComp${b[1]?' dis':''}" data-a="${b[2]}" ${b[1]?'aria-disabled="true"':''}>${b[0]}${D.sv('<path d="M9.5 6l6 6-6 6"/>')}</button></span></div>`}
+ return `${dos?`<div class="stp2 fTabs">${r.partes.map((x,i)=>`<button data-p="${i}" class="${i==n?'act':hecha(k,i)?'ok':'pend'}"><b>${hecha(k,i)&&i!=n?esc(resumen(k,i)):esc(x.tab||'Parte '+(i+1))}</b></button>`).join('')}</div>`:''}<div class="fCu"><h4>${esc(p.q)}</h4>${cuerpo(k,n)}</div><div class="pieh"><span class="der"><button class="b p fComp${b[1]?' dis':''}" data-a="${b[2]}" ${b[1]?'aria-disabled="true"':''}>${b[2]=='falta'&&falta<n?D.sv('<path d="M14.5 6l-6 6 6 6"/>')+b[0]:b[0]+D.sv('<path d="M9.5 6l6 6-6 6"/>')}</button></span></div>`}
 
 /* película antigua: motas que suben despacio, algún pelo y una raya que tiembla. Va detrás del texto y pesa poco (solo transform y opacity) */
 const PELI=(()=>{let s=9,r=()=>(s=(s*16807)%2147483647)/2147483647,h='';for(let i=0;i<26;i++)h+=`<i class="mo" style="--x:${(r()*100).toFixed(1)}%;--y:${(r()*100).toFixed(1)}%;--z:${(2+r()*5).toFixed(1)};--t:${(5+r()*7).toFixed(1)}s;--d:${(-r()*12).toFixed(1)}s;--q:${(r()*40-20).toFixed(0)}px"></i>`;for(let i=0;i<4;i++)h+=`<i class="pe" style="--x:${(8+r()*84).toFixed(0)}%;--y:${(18+r()*60).toFixed(0)}%;--g:${(r()*180).toFixed(0)}deg;--d:${(-r()*7).toFixed(1)}s"></i>`;return `<div class="fPeli" aria-hidden="true">${h}<i class="ra"></i><i class="ra b"></i></div>`})();
@@ -124,7 +129,7 @@ const PELI=(()=>{let s=9,r=()=>(s=(s*16807)%2147483647)/2147483647,h='';for(let 
 const PINTA={
  portada:(st,m)=>`<div class="halo"></div><i class="rayo r1"></i><i class="rayo r2"></i><i class="rayo r3"></i><div class="cent">${D.D}${D.marca(...CASO.titulo)}${guardada()?`<button class="b p xl fGo" data-sigue="1">Continuar</button><button class="fCero">Empezar de cero</button>`:'<button class="b p xl fGo">Empezar</button>'}</div>${D.firma}`,
  /* cambio de lugar (Alberto, 31-12): sin hora escrita, sin visor y sin marco. Manda el cielo, que dice si es mañana, tarde o noche (st.momento), y la calle de la portada, sin coches, pasa detrás de los tres en miniatura. Un juego sin paisaje conserva los tejados de antes */
- lugar:(st,m)=>`<div class="lgf ${MOM[st.momento]||'man'}">${CALLE?'':D.SKY}</div>${CALLE?PAISAJE.html(CALLE,{base:'../img/',sinCoches:true,ritmo:.42,farolas:true,delante:MINIS}):''}<div class="lg fLug${CALLE?' conC':''}"><div class="info">${emblema(st.nombre)}<small class="tipo">${esc(st.tipo)}</small><b>${esc(st.nombre)}</b></div></div>`,
+ lugar:(st,m)=>`<div class="lgf ${MOM[st.momento]||'man'}">${CALLE?'':D.SKY}</div>${CALLE?PAISAJE.html(CALLE,{base:'../img/',sinCoches:true,ritmo:.42,farolas:true,delante:MINIS}):''}<div class="lg fLug${CALLE?' conC':''}"><div class="info"><small class="tipo">${esc(st.tipo)}</small><b>${esc(st.nombre)}</b></div></div>`,
  charla:(st,m)=>`${foto(st,m)}<div class="cv fcv" data-boca="mueve"></div>${barraN(st.objetivo)}<div class="panel fPan"><div class="tx"><span class="quien"></span><p class="dice"></p></div><div class="bots">${D.ATRAS.replace('class="b at"','class="b at fAt"')}${D.SIG('Siguiente','fSig')}</div></div>`,
  investigar:(st,m)=>invHtml(st,m),
  imagen:(st,m)=>`<div class="fImg"><img src="img/${st.foto}" alt="La etiqueta del palé, de cerca"></div><span class="insT fOn">Toca para seguir</span>`,
@@ -290,7 +295,7 @@ function prep(st){if(st.k=='portada'&&FL.hist.length&&S[FL.cur]&&S[FL.cur].k=='f
  if(st.k=='comp'&&!FL.res)FL.res={ok:1,t:['¡Correcto!','Sabía que lo verías']}}
 const activo=(st,f)=>(...a)=>{if(S[FL.cur]===st)f(...a)};
 function inicia(st,modo){
- if(st.k=='lugar'&&CALLE)SS().forEach(sc=>{const i=document.createElement('i');i.style.cssText='position:absolute;width:calc(100*var(--u))';sc.append(i);const u=i.offsetWidth/100;i.remove();PAISAJE.arranca(sc,u||1)});
+ if(st.k=='lugar'&&CALLE)SS().forEach(sc=>{const i=document.createElement('i');i.style.cssText='position:absolute;width:calc(100*var(--u))';sc.append(i);const u=i.offsetWidth/100;i.remove();PAISAJE.arranca(sc,u||1);alumbra(sc)});
  if(st.k=='lugar')setTimeout(activo(st,()=>pasa(st.next)),4700);
  if(st.k=='charla')charla(st,modo);
  if(st.k=='investigar'){SS().forEach(sc=>invPon(sc,st));if(G.found[st.id].size>=st.pistas.length&&!st.P.some(porHacer))setTimeout(activo(st,()=>cuando(()=>pasa(st.next))),1600)}
@@ -470,7 +475,12 @@ function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
 const empieza=()=>{olvida();nueva();FL.vistoFoco=0;pasa(S.portada.next,FL.entrada)};
 /* «¿Lo vemos en grande?»: solo donde el navegador deja ocupar toda la pantalla (en iPhone no se puede; en iPad, deslizar hacia abajo la cierra y su aspa tapa la píldora). Diga sí o no, después va la entrada por los ojos */
 const enGrande=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const puedeGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!enGrande()&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!APPLE};
+const admiteGrande=()=>{const d=document.documentElement,on=document.fullscreenEnabled||document.webkitFullscreenEnabled;return !PANEL&&!!on&&!!(d.requestFullscreen||d.webkitRequestFullscreen)&&!APPLE};
+const puedeGrande=()=>!enGrande()&&admiteGrande();
+/* en grande, en un móvil, lo de arriba se aparta de la cámara (motor/estilos/cristal.css) */
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>document.documentElement.classList.toggle('grande',!!enGrande()&&TACTIL())));
+/* cuaderno: ampliar o reducir. Se cierra antes, porque la pantalla cambia de medida */
+document.addEventListener('click',e=>{if(!e.target.closest('.cuGra'))return;const d=document.documentElement,g=enGrande();SS().forEach(s=>D.cuCierra(s));try{sessionStorage.setItem('dualito:grande',g?'0':'1')}catch(x){}try{const r=g?(document.exitFullscreen||document.webkitExitFullscreen).call(document):d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(x){}});
 const quiereto=()=>new Promise(f=>{let u=0,t=0;const L=()=>innerWidth+'x'+innerHeight;let a=L();(function v(){const b=L();b==a?u++:(u=0,a=b);u>5||++t>60?f():setTimeout(v,40)})()});
 function grande(f){const sc=SS()[0];if(!puedeGrande()||sc.querySelector('.fGra')){if(!sc.querySelector('.fGra'))f();return}
  sc.insertAdjacentHTML('beforeend',`<div class="fGra" role="dialog" aria-modal="true" aria-label="¿Lo vemos en grande?"><div><b>¿Lo vemos en grande?</b><button class="b p" data-g="1">${D.sv('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>')}Pantalla completa</button><button class="fGno" data-g="0">Seguir así</button></div></div>`);const g=sc.lastElementChild;
@@ -507,7 +517,7 @@ window.FLUJO_SHOW=()=>false;
 window.FLUJO_TOALLA=()=>{const k=deSc();if(!k)return;const s=G.R[k];s.toalla=1;s.ok=0;s.vale=0;G.pts[k]=0;SS().forEach(x=>D.cuCierra(x));setTimeout(()=>cuando(()=>pasa(k+'t')),440)};
 const deSc=()=>{const st=S[FL.cur];return st&&st.reto};
 window.FLUJO_MD=(sc,md)=>{const k=deSc();return md||(k&&G.R[k].como?'como':'r')};
-window.FLUJO_CU=(h,esR,sc)=>{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('.cuAjs,.cuAj').forEach(x=>x.remove());if(!FL.sonido)t.querySelectorAll('.cuSon').forEach(x=>{x.classList.add('off');x.setAttribute('aria-checked','false')});const li=G.claves.length?G.claves.map(c=>`<li>${esc(c[1])}</li>`).join(''):'<li class="vac">Aún no tienes ninguna.</li>';t.querySelectorAll('.cuL ul').forEach(u=>u.innerHTML=li);t.querySelectorAll('.cuPk em').forEach(x=>x.textContent=G.claves.length);
+window.FLUJO_CU=(h,esR,sc)=>{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('.cuAjs,.cuAj').forEach(x=>{if(x.matches('.cuAjs')&&admiteGrande()){const g=!!enGrande();x.outerHTML=`<button class="cuIc cuGra" aria-label="${g?'Salir de la pantalla completa':'Pantalla completa'}"><span>${g?'Reducir':'Ampliar'}</span>${D.sv(g?'<path d="M9 4v3.500A1.500 1.500 0 0 1 7.500 9H4M15 4v3.500A1.500 1.500 0 0 0 16.500 9H20M20 15h-3.500a1.500 1.500 0 0 0-1.500 1.500V20M4 15h3.500A1.500 1.500 0 0 1 9 16.500V20"/>':'<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/>')}</button>`}else x.remove()});if(!FL.sonido)t.querySelectorAll('.cuSon').forEach(x=>{x.classList.add('off');x.setAttribute('aria-checked','false')});const li=G.claves.length?G.claves.map(c=>`<li>${esc(c[1])}</li>`).join(''):'<li class="vac">Aún no tienes ninguna.</li>';t.querySelectorAll('.cuL ul').forEach(u=>u.innerHTML=li);t.querySelectorAll('.cuPk em').forEach(x=>x.textContent=G.claves.length);
  const b=t.querySelectorAll('.cuN b');
  if(!esR){b[0].textContent=total();b[1].textContent=G.chispas;return t.innerHTML}
  t.querySelector('.mR .cuPkB')?.remove();const k=deSc(),r=CASO.retos[k],s=G.R[k],mx=Math.round(r.puntos*.2);t.querySelector('.pj b').textContent=s.vale;t.querySelector('.pj5 b').textContent=Math.min(mx,s.vale);t.querySelector('.cuN>div:nth-child(2) b').textContent=G.chispas;
