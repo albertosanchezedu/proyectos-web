@@ -11,3 +11,6 @@
 }
 /* nada se selecciona, se arrastra ni abre el menú del móvil, tampoco con doble toque o dejando el dedo. Solo los campos donde se escribe (motor/progreso/visor.css lleva la misma norma en CSS) */
 for(const ev of ['dragstart','selectstart','contextmenu'])addEventListener(ev,(e)=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t?.closest('input,textarea,[contenteditable]'))e.preventDefault()});
+/* con teclado se ve el aro de foco; con ratón o dedo, no (html.tec, motor/estilos/cristal.css) */
+addEventListener('keydown',(e)=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.classList.add('tec')},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('tec'),true);

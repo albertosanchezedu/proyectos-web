@@ -29,12 +29,16 @@ const ACC = {
   equipos: () => `<div class="par eqs">${P.equipos(J.id).map((n) => `<button class="b s" data-eq="${esc(n)}"><span>${nom(n)}</span></button>`).join('')}</div><div class="par"><button class="b s" data-a="equipo">${JUGAR}Equipo nuevo</button><button class="b s" data-a="pega">${METE}Pegar nota</button></div><button class="txt" data-a="${hay() && !ajeno ? 'extras' : 'inicio'}">Volver</button>`,
   /* lo primero al empezar o continuar, antes del nombre (Alberto, 31-12). Quien dice que no, no la vuelve a ver en esa pestaña */
   grande: () => `<p class="preg gra">¿Lo vemos en grande?</p><button class="b p" data-g="1">${GRANDE_IC}Pantalla completa</button><button class="b s" data-g="0">Seguir así</button>`,
-  borrar: () => { const e = hay()?.equipo; return `<p class="preg">${e ? `¿Borrar la partida de ${nom(e)}?` : '¿Borrar la partida?'}</p><div class="par"><button class="b s" data-a="borra">Sí, borrar</button><button class="b s" data-a="extras">No</button></div>`; },
+  borrar: () => { const e = hay()?.equipo; return `<p class="preg">${e ? `¿Borrar la partida de<br>${nom(e)}?` : '¿Borrar la partida?'}</p><div class="par"><button class="b s bor" data-a="borra">${CUBO}Sí, borrar</button><button class="b s" data-a="extras">No</button></div>`; },
 };
 let trasGrande = null;
 const pregunta = () => GRANDE.admite() && !GRANDE.si() && !GRANDE.dijoNo();
 const PARRA = [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }];
-function pinta(p) { paso = p; const a = $('.acc'); a.innerHTML = ACC[p](); if (!REDUCE) [...a.children].forEach((e, i) => e.animate(PARRA, { duration: 320, delay: i * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })); a.querySelector('input,.b')?.focus({ preventScroll: true }); }
+/* lo que se va se funde encima mientras entra lo nuevo: el hueco nunca se queda vacío */
+function sombra(a) { const s = a.cloneNode(true), r = a.getBoundingClientRect(), q = app.getBoundingClientRect(); s.inert = true; s.style.cssText = `position:absolute;inset:auto;box-sizing:border-box;left:${r.left - q.left}px;top:${r.top - q.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:4;pointer-events:none`; return () => { app.append(s); s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove(); }; }
+function pinta(p) { paso = p; const a = $('.acc');
+  if (!REDUCE && a.children.length) sombra(a)();
+  a.innerHTML = ACC[p](); if (!REDUCE) [...a.children].forEach((e, i) => e.animate(PARRA, { duration: 300, delay: 100 + i * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })); a.querySelector('input,.b')?.focus({ preventScroll: true }); }
 function portada() {
   app.className = `pag ${movil ? 'mv' : 'pc'}`;
   app.innerHTML = `<div class="halo ${J.paisaje ? 'cielo' : ''}"></div>${J.paisaje ? '' : '<i class="rayo r1"></i><i class="rayo r2"></i><i class="rayo r3"></i>'}${PAISAJE.html(J.paisaje)}<div class="cent">${CARA}${marca()}<div class="acc">${ACC[paso]()}</div></div><span class="pie">${CREDITOS.pie}</span>`;
@@ -70,9 +74,10 @@ function filas(p) {
 const POLVO = `<span class="polvo" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37 + 9) % 100}%;--y:${(i * 61 + 17) % 100}%;--t:${3 + i % 4};--d:${16 + i * 7 % 13}s;--r:-${i * 5 % 23}s"></i>`).join('')}</span>`;
 function mapa(anima) {
   const p = hay(); if (!p) { enMapa = false; portada(); return; } enMapa = true;
-  const c = sel === null ? null : capDe(sel); app.className = `pag mapa ${movil ? 'mv' : 'pc'}`;
+  const c = sel === null ? null : capDe(sel), sale = anima && !REDUCE && $('.lista') && sombra($('.lista')); app.className = `pag mapa ${movil ? 'mv' : 'pc'}`;
   app.innerHTML = `${POLVO}<button class="at" data-a="${c ? 'capitulos' : 'portada'}" aria-label="${c ? 'Ver los capítulos' : 'Volver a la portada'}">${ATR}</button><span class="eq">${nom(p.equipo)}</span><div class="lista">${c?.objeto ? `<img class="obj" src="img/${esc(c.objeto)}" alt="">` : CARA}<h1>${c ? `<small>${nomCap(c)}</small>${esc(c.titulo)}` : 'Elige un capítulo'}</h1><p class="dice" role="status">${llave !== null ? `Pide a tu docente la contraseña de «${esc(c.casos.find((k) => `${c.n}.${k.n}` === llave).titulo)}»` : c ? 'Elige un caso' : ''}</p><ol>${filas(p)}</ol></div>`;
-  if (anima && !REDUCE) app.querySelectorAll('.lista h1,.lista li').forEach((e, i) => e.animate(PARRA, { duration: 340, delay: i * 35, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  if (anima && !REDUCE) app.querySelectorAll('.lista>*:not(ol),.lista li').forEach((e, i) => e.animate(PARRA, { duration: 340, delay: 90 + i * 35, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  if (sale) sale();
   if (llave !== null && !TACTIL) $('.campo input').focus({ preventScroll: true });
 }
 
@@ -120,7 +125,7 @@ app.addEventListener('click', async (e) => {
   if (a === 'copia') { const ok = await alPorta(P.texto(J.id, J.enlace, hay().casos[hay().ult] != null ? hay().ult : Object.keys(hay().casos).pop())); if (!b.isConnected || b._t) return; b.style.width = b.offsetWidth + 'px'; b.innerHTML = ok ? `${OK}Copiada` : 'No se ha copiado'; b._t = setTimeout(() => { b._t = 0; if (b.isConnected) { b.innerHTML = COPIA + 'Copiar nota'; b.style.width = ''; } }, 1900); return; }
   pinta(a);
 });
-const NO_VALE = 'Esa nota no vale. Cópiala otra vez.', mal = (f, t) => { f.classList.remove('mal'); void f.offsetWidth; f.classList.add('mal'); const d = app.querySelector('.dice'); if (d) { d.textContent = t; d.classList.add('mal'); } f.elements.x.select(); };
+const NO_VALE = 'Esa nota no vale. Cópiala otra vez.', mal = (f, t) => { f.classList.remove('mal'); void f.offsetWidth; f.classList.add('mal'); const d = app.querySelector('.dice'); if (d) { d.textContent = t; d.classList.add('mal'); } const x = f.elements.x; x.setSelectionRange(0, x.value.length, 'backward'); x.scrollLeft = 0; };
 app.addEventListener('submit', (e) => {
   e.preventDefault(); const f = e.target, x = f.elements.x.value;
   if (f.dataset.f === 'equipo') { const eq = P.limpiaEquipo(x).trimEnd(); if (!eq) return mal(f, ''); if (hay()?.equipo === eq || P.equipos(J.id).includes(eq)) return mal(f, 'Ya hay un equipo con ese nombre'); P.aparta(J.id, J.cajas); P.nueva(J.id, eq); f.elements.x.blur(); return entra(); }

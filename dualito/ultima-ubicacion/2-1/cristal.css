@@ -134,8 +134,105 @@ html.grande,html.grande .fJuego .mv .s{--st:max(env(safe-area-inset-top,0px),var
 .pag .fl.ya{background:linear-gradient(180deg,#ffa257,#ef7d22);box-shadow:inset 0 0 0 calc(2*var(--u)) #ffffffa6,inset 0 calc(6*var(--u)) calc(8*var(--u)) calc(-4*var(--u)) #ffffffb3,0 0 0 calc(1*var(--u)) #15131c42,0 calc(12*var(--u)) calc(22*var(--u)) calc(-12*var(--u)) #000c}
 .pag .fl:is(.cerr,.no){background:linear-gradient(180deg,#ffffff24,#ffffff12);box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff40}.pag .fl.cerr{box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff73,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #ffffff40}
 .pag .cn:not(.hecho){background:linear-gradient(180deg,#ffffff33,#ffffff1f);box-shadow:var(--cantoO)}
+.mv .fl.ab:not(.campo,:has(>i>img)){padding:0 calc(14*var(--u));grid-template-columns:calc(28*var(--u)) 1fr auto}.mv .fl.ab:not(.campo) em{font-size:calc(14*var(--u));white-space:nowrap}.mv .dos .fl{font-size:calc(16*var(--u))}
 .pag .fl:not([disabled]),.pag .cn{transition:translate .25s cubic-bezier(.3,1.35,.5,1),scale .35s cubic-bezier(.3,1.9,.5,1),filter .2s}
 @media(hover:hover) and (pointer:fine){.pag :is(.fl:not([disabled],.campo),.cn,.at):hover{translate:0 calc(-2*var(--u));filter:brightness(1.05)}}
+
+/* ---------- repaso del 31-12: lo que aún llevaba el diseño anterior ---------- */
+/* el aro naranja de foco es para quien se mueve con el teclado: con ratón o dedo no sale nunca */
+html:not(.tec) :is(button,a,[tabindex],.b,.barra):focus-visible{outline:none!important}
+/* cuaderno: el botón de volver, igual que «No sé hacerlo». La barra de dentro no dibuja su propio borde */
+.duo .s.s .cuB.cuB .cuM .cuVol{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:100%;min-height:calc(48*var(--u));margin:calc(10*var(--u)) 0 0;border-radius:99px;font:600 calc(17*var(--u))/1 Int!important;color:#fff!important;text-align:center;transition:background-color .2s,scale .18s;background:#ffffff1c!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59!important}
+.duo .pc .s.s .cuB.cuB .cuM .cuVol{min-height:calc(50*var(--u));font-size:calc(18*var(--u))!important}
+.duo .s.s .cuB.cuB .cuVol:hover{background:#ffffff33!important;text-decoration:none}
+.duo .s.s.s.cuMorf .barra.barra.barra{box-shadow:none!important}
+.duo .s.s .cuB .pstG{background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;padding:0!important}
+.duo .s.s .cuB .avC2{background:var(--gl2)!important;box-shadow:var(--cantoP)!important;border:0!important}
+/* pasos de «Cómo se resuelve»: tres fichas sueltas con la misma esquina que las pistas. Los dos botones de una pareja miden lo mismo */
+.duo .s.s .cuB .pstG .pstA{border-radius:calc(20*var(--u))!important}.duo .pc .s.s .cuB.cuB .cuM :is(.b.p,.cuNo){min-height:calc(50*var(--u))!important;font-size:calc(18*var(--u))!important}
+/* ficha de una pista encontrada */
+@keyframes entraFi{from{opacity:0;transform:translateY(calc(26*var(--u))) scale(.94)}}.duo .s.s .pg{rotate:none;animation:entraFi .46s cubic-bezier(.22,1,.36,1) both!important;background:linear-gradient(165deg,#fffffff2,#fbf8f2d9)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border-radius:calc(30*var(--u))}
+.duo .s.s .pg .im{border-radius:calc(19*var(--u));box-shadow:inset 0 calc(2*var(--u)) calc(6*var(--u)) #15131c40,inset 0 0 0 calc(1*var(--u)) #15131c26}
+.duo .s.s .pg small{color:#8f3f05;font-size:calc(15*var(--u))}.duo .s.s .pg span{color:#3b3844}
+.duo .pc .s.s .pg{width:calc(700*var(--u))}.duo .pc .s.s .pg .tx2{align-items:center;gap:calc(24*var(--u))}
+.duo .pc .s.s .pg small{font-size:calc(20*var(--u))}.duo .pc .s.s .pg b{font-size:calc(32*var(--u))}.duo .pc .s.s .pg span{font-size:calc(21*var(--u))}
+.duo .pc .s.s .pg .b.p{flex:none;min-height:calc(62*var(--u));font-size:calc(21*var(--u))}
+.duo .mv .s.s .pg span{font-size:calc(17*var(--u))}.duo .mv .s.s .pg .b.p{font-size:calc(18*var(--u));justify-content:center}
+/* «Toca para seguir» sobre una foto */
+.duo .s.s .insT{background:var(--gl)!important;color:#15131c!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--cantoP)!important}
+.duo .mv .s.s .insT{font-size:calc(17*var(--u));padding:calc(13*var(--u)) calc(20*var(--u))}
+/* pista clave, solución y puntos: letra que se lee desde lejos y aire dentro de los botones */
+.duo .s.s .apC.fCl .fGuar.fGuar{padding:0 calc(22*var(--u))!important;min-height:calc(58*var(--u));font-size:calc(17*var(--u))}.duo .mv .s.s .apC.fCl{width:100%}
+.duo .pc .s.s .apC.fCl{width:calc(520*var(--u));padding:calc(26*var(--u))!important}.duo .pc .s.s .apC.fCl p{font-size:calc(22*var(--u))!important}.duo .pc .s.s .apC.fCl .fGuar.fGuar{font-size:calc(21*var(--u));min-height:calc(64*var(--u))}
+.duo .pc .s.s .apC.fCl .fClH b{font-size:calc(28*var(--u))}.duo .pc .s.s .apC.fCl .fClH small{font-size:calc(19*var(--u))}
+.duo .s.s .solc .solv{font-weight:500;color:#2a2833}.duo .pc .s.s .solc .solv{font-size:calc(20*var(--u));line-height:1.4}.duo .mv .s.s .solc .solv{font-size:calc(15.5*var(--u));line-height:1.4}
+.duo .pc .s.s .solc{width:calc(720*var(--u))}.duo .pc .s.s .solc .solh small{font-size:calc(19*var(--u))}
+.duo .pc .s.s .fPts .filas small{font-size:calc(20*var(--u))}.duo .s.s .fPts .filas small{color:#3b3844}
+/* apagado: se ve que hay un botón y que aún no toca */
+.duo .s.s .b.dis,.pag .b[disabled]{background:#e4e0d9d9!important;color:#55515f!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffffd9,0 0 0 calc(1.25*var(--u)) #15131c59!important}
+/* «¿Lo vemos en grande?» al entrar directo en un caso: el mismo cielo que la portada y el rótulo del lugar */
+.duo .s.s .fGra{background:linear-gradient(180deg,#bfe2fb,#e4f1f8 40%,#fdf6ea 70%,#ffd9b3);-webkit-backdrop-filter:none;backdrop-filter:none}
+.duo .s.s .fGra b{color:#15131c}.duo .s.s .fGra .b.p.b:not(.dis){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+.duo .s.s .fGra .fGno{background:var(--gl2)!important;color:#15131c!important;box-shadow:var(--cantoP)!important;border-radius:99px;min-height:calc(50*var(--u));padding:0 calc(26*var(--u));display:grid;place-items:center;font:650 calc(17*var(--u))/1 Int}.duo .pc .s.s .fGra .fGno{font-size:calc(21*var(--u));min-height:calc(58*var(--u))}
+/* final: tres botones de cristal; en ordenador, en una fila para no pisar la calle */
+.fSalT{display:grid;gap:calc(12*var(--u));width:100%}.pc .fSalT{width:calc(780*var(--u));grid-template-columns:1fr 2fr;gap:calc(14*var(--u))}.duo .pc .s.s .fSalT :is(.fCopN,.fSal){width:100%;min-height:calc(60*var(--u))}.duo .pc .s.s .fSalT .fCopN,.duo .pc .s.s .fSal button{font-size:calc(19*var(--u))!important}.duo .mv .s.s .finP.conSal{justify-content:flex-start;padding-top:calc(var(--st) + 112*var(--u))!important}
+.duo .s.s .fSal button{background:var(--gl2);box-shadow:var(--cantoP)}.duo .s.s .fSal button[disabled]{background:#e4e0d9e6;color:#55515f;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffffd9,0 0 0 calc(1.25*var(--u)) #15131c40}
+.duo .pc .s.s .finP.conSal{gap:calc(15*var(--u));padding-top:calc(104*var(--u))!important}
+
+/* ---------- avisos de los jueces, ronda 1 (31-12) ---------- */
+/* A, B y C con el cartón estrecho (Android pequeño y tableta) */
+.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj>i{left:calc(13*var(--u))!important;top:calc(7.5*var(--u))!important;width:calc(19*var(--u))!important;height:calc(19*var(--u))!important;font-size:calc(11*var(--u))!important}.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj .cab2{padding-left:calc(23*var(--u))!important;min-height:calc(15*var(--u))}
+.fJuego:not(.fBajo) .mv .s.s .hoja .cajas3:not(.fLarga) .cj.cj{padding:calc(9*var(--u))!important}.fJuego:not(.fBajo) .mv .s.s .hoja .cajas3:not(.fLarga) .cj.cj>i{left:calc(21*var(--u))!important;top:calc(14*var(--u))!important}
+/* las que no se han elegido se siguen leyendo: se puede cambiar */.duo .s.s .noelg{opacity:.92}
+/* barra de ordenador: la misma letra en todas las pantallas */
+.duo .pc .s.s .barra.barra .obj b{font-size:calc(17*var(--u))!important}.duo .pc .s.s .barra.barra .obj small{font-size:calc(13.5*var(--u))!important;font-weight:600!important}
+/* el aro que señala el cuaderno se apaga al abrirlo */
+.duo .s.s.cuMorf .fBri{animation:none!important;opacity:0;transition:opacity .18s}
+/* letra de color sobre cristal claro: 4,5:1 o más */
+.duo .s.s .cuB:not(.cuR) .cuN small,.duo .s.s .inv .toast b,.duo .s.s .fClH small{color:#8f3f05}.duo .s.s .solc .solh small{color:#2c6239}.duo .s.s .cuL li.vac{color:#5c5866}.duo .s.s .cuL:has(li.vac) ul{padding-left:0!important}.duo .s.s .fLug .info .tipo{color:#1d4e89;opacity:1!important}
+.duo .s.s .fIn::placeholder{color:#7a7683}.pag .campo input::placeholder{color:#67636f}
+.duo .s.s .barra .mas1p{color:#1c0d02;background:linear-gradient(180deg,#ff9a4a,#ef7d22);box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff8c}.duo .mv .s.s .inv .toast{top:calc(var(--st) + 116*var(--u))}
+/* −1 chispa: en la línea de «Chispas», a su derecha */.duo .s.s .cuN>div{position:relative}.duo .s.s .cuN .menos2{right:calc(12*var(--u));top:calc(8*var(--u));margin:0;font-size:calc(18*var(--u))}
+/* códigos que hay que comparar: tan grandes como quepan */.duo .pc .s.s .hoja .cajas3 .lab.lab .hr{font-size:calc(14.5*var(--u))!important}
+/* número y texto de cada parte, siempre juntos */.duo .mv .s.s .hoja.r .stp2.fTabs button{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u))}.duo .mv .s.s .hoja.r .stp2.fTabs button b{text-align:left;flex:0 1 auto}
+/* final: lo que toca hacer es copiar la nota */
+.duo .s.s .fPts .fCopN.b.p:not(.dis,.hecho){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}.duo .s.s .fPts .fCopN.b.p.hecho:not(.dis){background:linear-gradient(180deg,#2f6db3,#1d4e89)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+.duo .pc .s.s .fSalT{margin-top:calc(6*var(--u));grid-template-columns:repeat(3,1fr)}.duo .pc .s.s .fSalT .fSal{display:contents}.duo .pc .s.s .fSalT .fSal button{min-height:calc(60*var(--u))}
+/* «?» arriba a la derecha, claro, como en el banner: abajo pisaba la furgoneta */
+.duo :is(.pc,.mv) .s.s.s :is(.ayu.ab,.ayu.ab:hover):is(.f-final *){top:calc(var(--st,0px) + 18*var(--u))!important;bottom:auto!important;background:var(--gl2)!important;color:#1d4e89!important;box-shadow:var(--cantoP)!important}.duo .s.s.f-final .fCreC{bottom:auto;top:calc(var(--st,0px) + 78*var(--u));transform-origin:100% 0}.duo .s.s.f-final .fCrX{bottom:auto;top:calc(var(--st,0px) + 18*var(--u))}
+/* portada: «Volver» es un botón como los demás; las motas van detrás de todo lo que se lee */
+.pag .cent .txt{background:var(--gl2);box-shadow:var(--cantoP)}.pag .eqs:empty{display:none}.pag .bor{color:#a82a18!important}
+.pag.mapa .polvo{z-index:0;-webkit-mask-image:linear-gradient(180deg,transparent 90px,#000 150px);mask-image:linear-gradient(180deg,transparent 90px,#000 150px)}.pag.mapa .lista{z-index:1}.pag .fl:is(.cerr,.no){background:linear-gradient(180deg,#ffffff24,#ffffff12),#161c30}
+
+/* ---------- avisos de los jueces, ronda 2 (31-12) ---------- */
+.duo .s.s .cmp .chis{display:none}
+/* mapa en pantallas bajas: la cabecera empieza debajo de «Atrás» y del equipo */
+.pag .eq{max-width:calc(100% - 110*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:700px),(min-aspect-ratio:52/100) and (orientation:portrait){.mv.mapa .lista{padding-top:calc(var(--st) + 62*var(--u));padding-bottom:calc(14*var(--u))}.mv.mapa .lista .cara{--w:calc(66*var(--u))}.mv.mapa .lista h1{margin-top:calc(14*var(--u))}.mv.mapa .lista .dice{margin:calc(6*var(--u)) 0 calc(10*var(--u))}}
+.duo .s.s .fCreC :is(.fCrA,.fCrA span,.fCrD),.pag .fCreC :is(.fCrA,.fCrA span,.fCrD){color:#5c5866}
+/* número de la parte pendiente, del color de su texto */.duo .s.s .hoja.r .stp2 .pend:before{color:#8f3f05!important}
+.duo .s.s .cuB .avP s{color:#66636f}
+/* cartón estrecho: la letra y su cabecera, por encima de la raya */
+.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj>i{left:calc(13*var(--u))!important;top:calc(9*var(--u))!important;width:calc(17*var(--u))!important;height:calc(17*var(--u))!important;font-size:calc(10.5*var(--u))!important}.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj .cab2{min-height:calc(17*var(--u));padding-left:calc(22*var(--u))!important}
+.fJuego.fBajo .mv .s.s.f-resp>.fSol{bottom:calc(var(--sb) + 182*var(--u))}.fJuego.fBajo .mv .s.s .solc:has(.lab+.lab) .lab svg{height:calc(20*var(--u))}.fJuego.fBajo .mv .s.s .solc{padding:calc(11*var(--u)) calc(16*var(--u));gap:calc(7*var(--u))}
+/* entregas que hay que comparar: el número del palé, solo en su línea y más grande, en todas igual que en la etiqueta de arriba */
+.duo .mv .s.s .hoja .fLarga .lab .hr .ai:first-child{display:block;font-size:1.18em}
+/* reto en ordenador: el carril mide lo mismo que la pregunta y las etiquetas; las dos columnas, iguales */
+.duo .pc .s.s .hoja.r .stp2.fTabs{margin:calc(2*var(--u)) 0 calc(12*var(--u))!important}.duo .pc .s.s .fHoja .dos{grid-template-columns:1fr 1fr}
+/* portada: el aviso va con su campo, y «Volver», aparte */
+.pag .acc .dice{margin-top:calc(-7*var(--u))}.pag .acc .dice~.txt{margin-top:calc(-7*var(--u))!important}
+.duo .pc .s.s .foco .fSalta.fSalta{right:0;bottom:calc(100% + 14*var(--u))}
+.duo .s.s.cuMorf .barra .obj b{text-overflow:clip}
+.duo .s.f-clave .ic-cuaderno.chOk.chOk img:first-child{animation-duration:.72s}.duo .s.f-clave .ic-cuaderno.chOk img+img{animation-duration:.72s}
+
+/* ---------- avisos de los jueces, ronda 3 (31-12) ---------- */
+/* cuaderno del reto: los números van en un hueco más oscuro, no más claro, para que se lea lo pequeño (4,5:1) */
+.duo .s.s .cuB.cuR .cuN{background:#0b102e52!important}.duo .s.s .cuB.cuR .cuN small,.duo .s.s .cuB.cuR .cuS2>small{color:#ffc791!important}.duo .s.s .cuB.cuR .cuN>div>span,.duo .s.s .cuB.cuR .cuN span{color:#eceef5!important}.duo .s.s .cuB .cuTo{color:#fff!important}
+.duo .s.s .foco :is(.fbN,.quien){color:#1d4e89!important}.pag .acc .dice.mal{color:#a32514}
+.duo .mv .s.s .apPc .apC.fCl{width:100%;max-width:none;box-sizing:border-box}
+.duo .s.s .foco :is(.raton,.tpad){box-shadow:var(--cantoP),0 0 0 calc(1.25*var(--u)) #15131c59,0 calc(4*var(--u)) calc(12*var(--u)) #15131c59!important}
+.duo .s.s .fPts .fN2>b{font:inherit;color:inherit}.duo .s.s .fPts .fN2>i{margin-left:calc(6*var(--u));font:600 .55em/1 Int;font-style:normal;color:#5c5866}
+.duo .mv .s.s.f-resp>.fSol{translate:0 calc(-8*var(--u))}.duo .pc .fLarga .lab svg{shape-rendering:geometricPrecision}
 
 /* sin transparencia (ajuste del aparato o navegador antiguo): la misma forma, en liso */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.s,.pag{--gl:#fbf9f5;--gl2:#fff;--gd:#15131c;--gn:#343d5e}}

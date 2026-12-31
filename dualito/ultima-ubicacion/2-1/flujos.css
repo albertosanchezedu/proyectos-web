@@ -251,7 +251,7 @@
 .pc .pstB button{font-size:calc(17*var(--u))!important}
 .cuB,.cuB *{scrollbar-width:none}.cuB::-webkit-scrollbar,.cuB *::-webkit-scrollbar{display:none}
 /* solución: icono centrado que se dibuja */
-.fChk{display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}.fChk .c1{fill:#3f7d4e2e}.fChk .c2{fill:#3f7d4e}.fChk path{stroke:#fff;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:0;animation:fChk .55s cubic-bezier(.6,0,.2,1) .45s backwards!important}
+.fChk{display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}.fChk .c1{fill:#3f7d4e2e}.fChk .c2{fill:#3f7d4e}.fChk path{stroke:#fff;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:0;animation:fChk .55s cubic-bezier(.6,0,.2,1) .2s backwards!important}
 @keyframes fChk{from{stroke-dashoffset:1}}
 .solc .fChk{width:calc(64*var(--u));height:calc(64*var(--u));margin:0 auto calc(8*var(--u))}
 /* cierre: los tres celebrando */
