@@ -20,8 +20,10 @@ body{background:none}
 .cap{position:absolute;z-index:4;left:var(--px);top:0;bottom:var(--s);display:grid;align-content:center;justify-items:start;gap:20px}
 .cap h1{margin:0;font:750 var(--h)/.96 Bri;letter-spacing:-.04em;white-space:nowrap;color:var(--navy)}
 .cap h1 span{display:block;margin-bottom:.1em;font:700 clamp(19px,2.6vw,23px)/1 Bri;letter-spacing:-.02em;color:inherit}
-.cap a{display:flex;align-items:center;justify-content:center;gap:9px;width:clamp(190px,40vw,380px);height:54px;border-radius:99px;background:var(--ink);color:#fff;font:650 18px/1 Int;text-decoration:none;white-space:nowrap;transition:background-color .2s,scale .18s}
-.cap a svg{width:1.15em;height:1.15em;flex:none}
+.cap a{display:flex;align-items:center;justify-content:center;gap:9px;width:clamp(190px,40vw,380px);height:54px;border-radius:99px;background:var(--ink);color:#fff;font:650 18px/1 Int;text-decoration:none;white-space:nowrap;--mu:cubic-bezier(.3,1.35,.5,1);transition:scale .28s var(--mu),translate .28s var(--mu),filter .18s,box-shadow .28s;box-shadow:0 12px 24px -12px #0000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cap a svg{width:1.15em;height:1.15em;flex:none;transition:translate .28s var(--mu)}
+/* responde como el botón principal del juego (docs/motor/MOTOR.md, «Movimiento: sistema común»; .b.p y .pulsa en motor/juego): con el ratón sube, coge el baño cálido y la flecha avanza; al pulsar se hunde y vuelve con muelle */
+.cap a.pulsa{scale:.95;translate:none;filter:brightness(.9);transition-duration:.09s}
 .cap a small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mv .cap{right:var(--px);justify-items:stretch;bottom:calc(var(--s) + var(--H)*1.08);gap:22px}.mv .cap a{width:auto;height:58px}
 /* la acera pasa por debajo: --l es lo que mide una vuelta de la foto */
@@ -84,8 +86,9 @@ body{background:none}
 :is(.mv,.solo) .cre>div{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:center;gap:calc(14px*var(--k));padding:14px 24px}:is(.mv,.solo) .cre>div>*{grid-area:auto;justify-self:center}:is(.mv,.solo) .fCrA{justify-items:center}
 .mv .cre .fCrT{--tt:calc(min(19vw,76px)*var(--k))}.solo .cre .fCrT{--tt:calc(46px*var(--k))}.mv .cre{--no:min(6vw,23px)}.mv .cre .fCrA{margin-top:20px}
 @media(prefers-reduced-motion:reduce){.cap,.fig,.ace,#app .pMov,.cre>div>*,.abre .cre>div>*,.que b{translate:none!important;transition:opacity .2s}.cre,.abre .cre{clip-path:none;opacity:0;transition:opacity .2s,visibility 0s .2s}.abre .cre{opacity:1;transition:opacity .2s}}
-@media(hover:hover) and (pointer:fine){.cap a:hover{background:#2b2738}.que:hover{background:#fff}.que[aria-expanded=true]:hover{background:#163d6c}.cre a:hover b{color:#bf5508}.cre a:hover span{color:#15131cc7}.cre a:hover svg{translate:2px -2px}}
-.cap a:active{scale:.97}.que:active{scale:.92}
+@media(hover:hover) and (pointer:fine){.cap a:hover{translate:0 -2px;box-shadow:0 12px 24px -12px #000a;background-image:linear-gradient(#b08a6c30,#b08a6c30)}.cap a:hover svg{translate:3px 0}.cap a.pulsa:hover{translate:none}.que:hover{background:#fff}.que[aria-expanded=true]:hover{background:#163d6c}.cre a:hover b{color:#bf5508}.cre a:hover span{color:#15131cc7}.cre a:hover svg{translate:2px -2px}}
+.que.pulsa{scale:.92;transition-duration:.09s}
+@media(prefers-reduced-motion:reduce){.cap a,.cap a svg,.que{scale:none!important;translate:none!important}}
 :is(.cap a,.que,.cre a):focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 </style>
 </head>
@@ -105,6 +108,9 @@ body{background:none}
   const nombre = [w.slice(0, corte), w.slice(corte)].filter((x) => x.length).map((x) => esc(x.join(' '))).join(' <br>');
   const fig = (k, src) => `<span class="m-${k}"><i><img src="../img/${esc(src)}" alt=""></i></span>`, foto = J.paisaje?.carretera?.img;
   app.innerHTML = `<div class="halo cielo"></div>${PAISAJE.html(J.paisaje, { base: '../img/', sinCoches: true })}${foto ? `<div class="ace"><i style="background-image:url('../img/${esc(foto)}')"></i></div>` : ''}<div class="fig" aria-hidden="true">${['ait', 'dua', 'alb'].map((k) => fig(k, `mini_${k}.webp`)).join('')}${c.objeto ? fig('obj', c.objeto) : ''}</div><div class="cap"><h1><span>Capítulo ${c.n}</span>${nombre}</h1><a href="../#capitulo=${c.n}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg>Jugar capítulo<small> (se abre en otra pestaña)</small></a></div><div class="cre"><div role="dialog" aria-label="Créditos">${CREDITOS.html({ titulo: PAISAJE.logo(J.titulo, CARA) })}</div></div><button class="que" aria-label="Créditos y licencia" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.9 7.200a3.100 3.100 0 1 1 4.700 2.650c-1 .6-1.600 1.150-1.600 2.250"/><path d="M10 15.700v.01" stroke-width="2.900"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.200 5.200l9.600 9.600M14.800 5.200l-9.600 9.600"/></svg></button>`;
+  /* al pulsar, igual que en el juego: se hunde un mínimo de 90 ms para que se vea hasta en un toque rápido */
+  addEventListener('pointerdown', (e) => { const t = e.target.closest?.('.cap a,.que'); if (!t) return; t.classList.add('pulsa'); t._p = performance.now(); if (t.matches('a')) try { navigator.vibrate?.(8); } catch { /* sin vibración */ } }, true);
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => app.querySelectorAll('.pulsa').forEach((t) => setTimeout(() => t.classList.remove('pulsa'), Math.max(0, 90 - (performance.now() - t._p)))));
   for (const ev of ['selectstart', 'dragstart']) document.addEventListener(ev, (e) => e.preventDefault());
   const cre = app.querySelector('.cre'), que = app.querySelector('.que'), abierta = () => app.classList.contains('abre'), abre = (si) => { if (si) cabe(); app.classList.toggle('abre', si); que.setAttribute('aria-expanded', si); que.setAttribute('aria-label', si ? 'Cerrar' : 'Créditos y licencia'); app.querySelector('.cap').inert = si; };
   /* la tarjeta de «?» se ajusta al hueco que haya: si no cabe, la letra baja lo justo */
