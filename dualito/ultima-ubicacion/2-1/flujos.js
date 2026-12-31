@@ -169,8 +169,8 @@ const tarda=r=>r.querySelectorAll('img').forEach(i=>{if(i.complete||i._tarda)ret
 const SIN_FOTO=['intro','reto','fallo','puntos','resp','clave'];
 /* solo las posturas que salen en este caso, y solo por el lado en el que sale cada persona */
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
- for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{const k=D.LADO(m,l);if(D.PZ2[k])U.add(k)});return [...U]};
-FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1']:['base']).forEach(n=>carga(`img/${D.CARP(k)}/${k}_${n}.webp`)));D.DNS.forEach(k=>carga(`img/${k}.webp`));if(D.CARAS)D.DNH.forEach(k=>carga(`img/${k}_h.webp`));
+ for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{for(const h of [0,1]){const k=D.LADO(D.NUEVA(m,h),l);if(D.PZ2[k])U.add(k)}});return [...U]};
+FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${D.CARP(k)}/${k}_${n}.webp`)));D.DNS.forEach(k=>carga(`img/${k}.webp`));if(D.CARAS)D.DNH.forEach(k=>carga(`img/${k}_h.webp`));
 Object.values(FONDO).forEach(f=>Object.values(f).forEach(x=>carga('img/'+x)));
 
 /* ---------- cambio de pantalla ---------- */
@@ -316,13 +316,15 @@ const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v
 /* mira y señala siempre hacia dentro: las posturas giradas (08-11) miran a la derecha y solo sirven a la izquierda; a la derecha se usa su equivalente de frente */
 const DUAIZQ={dn_06:'dn_11',dn_02:'dn_11'},DUADER={dn_02:'dn_06',dn_08:'dn_01',dn_09:'dn_03',dn_10:'dn_04',dn_11:'dn_06'};
 const DUAPOSE=(p,l)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return (l=='izq'?DUAIZQ:DUADER)[k]||k};
-const REPOSO={alb:'ALB_D01_der',ait:'AIT_D01',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
+const REPOSO={alb:'ALB_D10_der',ait:'AIT_D10',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
 const GEN=CASO.gente||{};for(const k in GEN)if(GEN[k].reposo)REPOSO[k]=GEN[k].reposo;
 /* las posturas fuertes no se quedan congeladas: quien lleva dos frases callado vuelve a una de escucha */
 const RELAJA={ALB_D02_der:'ALB_D01_der',ALB_D04_der:'ALB_D01_der',AIT_D05:'AIT_D01',AIT_D07:'AIT_D01',AIT_D04:'AIT_D03',AIT_D06:'AIT_D01',AIT_D08:'AIT_D03',REP_D02_der:'REP_D05_der',REP_D03_der:'REP_D05_der',REP_D04_der:'REP_D05_der',REP_D06_der:'REP_D05_der',REP_D07_der:'REP_D05_der',SER_D02_der:'SER_D01_der',SER_D04_der:'SER_D01_der',dn_03:'dn_01',dn_04:'dn_01',dn_05:'dn_01',dn_07:'dn_01',dn_09:'dn_01'};
 /* nadie habla a la vez: con un brazo levantado para hablar solo puede estar quien tiene la palabra. Los demás bajan el brazo en ese mismo instante, lo pida o no el guion */
 const HABLA=/^(ALB_D0[24]|AIT_D04|REP_D02|SER_D0[24])/;for(const k in GEN)for(const K in GEN[k].poses||{})if(K!=GEN[k].reposo&&!RELAJA[K])RELAJA[K]=GEN[k].reposo;const habla=K=>HABLA.test(K)||Object.values(GEN).some(g=>(g.habla||[]).includes(K));
-function estado(L,i,b){let e=b?b.e:{};const pose=b?{...b.pose}:{...REPOSO},t=b?{...b.t}:{};for(let j=0;j<=i;j++){const l=L[j];if(l[3]&&l[3].esc)e=l[3].esc;if(l[3]&&l[3].pos)Object.assign(pose,l[3].pos);if(l[0]=='nar')continue;if(l[1])pose[l[0]]=l[1];t[l[0]]=0;for(const q in pose)if(q!=l[0]&&(t[q]=(t[q]||0)+1)>=2){const k=q=='dua'?D.DN(pose[q]):pose[q];if(RELAJA[k])pose[q]=RELAJA[k]}for(const q in pose)if(q!=l[0]&&habla(pose[q]))pose[q]=RELAJA[pose[q]]||REPOSO[q]}return {e,pose,t}}
+/* Alberto y Aitana: la misma emoción tiene imagen de escuchar y de hablar; habla solo quien tiene la palabra en esta frase */
+function estado(L,i,b){const r=estado0(L,i,b);for(const q of ['alb','ait'])r.pose[q]=D.NUEVA(r.pose[q],L[i][0]==q);return r}
+function estado0(L,i,b){let e=b?b.e:{};const pose=b?{...b.pose}:{...REPOSO},t=b?{...b.t}:{};for(let j=0;j<=i;j++){const l=L[j];if(l[3]&&l[3].esc)e=l[3].esc;if(l[3]&&l[3].pos)Object.assign(pose,l[3].pos);if(l[0]=='nar')continue;if(l[1])pose[l[0]]=l[1];t[l[0]]=0;for(const q in pose)if(q!=l[0]&&(t[q]=(t[q]||0)+1)>=2){const k=q=='dua'?D.DN(pose[q]):pose[q];if(q=='alb'||q=='ait')pose[q]=REPOSO[q];else if(RELAJA[k])pose[q]=RELAJA[k]}for(const q in pose)if(q!='alb'&&q!='ait'&&q!=l[0]&&habla(pose[q]))pose[q]=RELAJA[pose[q]]||REPOSO[q]}return {e,pose,t}}
 /* una charla sin colocación propia hereda la de la charla anterior del mismo sitio */
 const base=st=>{if((st.L[0][3]||{}).esc)return null;for(let i=ORDEN.indexOf(st.id)-1;i>=0;i--){const a=S[ORDEN[i]];if(a.k=='lugar')return null;if(a.k=='charla'&&a.fondo==st.fondo)return estado(a.L,a.L.length-1,base(a))}return null};
 function charla(st,modo){const c=FL.c={st,i:-1,b:base(st)};if((st.L[0][3]||{}).espera=='puerta')puerta(c);else linea(c,0,modo)}
