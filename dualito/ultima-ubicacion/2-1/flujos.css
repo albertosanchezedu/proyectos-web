@@ -380,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pc .fCreC{width:calc(400*var(--u));padding:calc(30*var(--u)) calc(28*var(--u)) calc(22*var(--u));bottom:calc(86*var(--u));right:calc(20*var(--u))}
 .fCrT{--tt:calc(56*var(--u))}.pc .fCrT{--tt:calc(68*var(--u))}
 .fCre .cara,.fCre .cara *{animation:none!important}.fCre .cara .arcos{display:none!important}
-.fCrA a svg{width:.55em;height:.55em;margin:0 -.8em 0 .25em;vertical-align:.32em;fill:none;stroke:#bf5508;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fCrA{display:grid;justify-items:center;gap:calc(1*var(--u));margin-top:calc(8*var(--u));font:500 calc(13*var(--u))/1.3 Int;color:#15131c8c}.fCrA a{font:700 calc(19*var(--u))/1.2 Bri;letter-spacing:-.015em;color:#15131c;text-decoration:none;white-space:nowrap}.fCrD{font:500 calc(12*var(--u))/1.3 Int;color:#15131c8c}.pc .fCrA{font-size:calc(15*var(--u))}.pc .fCrA a{font-size:calc(22*var(--u))}
+.fCrA a svg{width:.55em;height:.55em;margin:0 -.8em 0 .25em;vertical-align:.32em;fill:none;stroke:#bf5508;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fCrA{display:grid;justify-items:center;gap:calc(1*var(--u));margin-top:calc(8*var(--u));font:500 calc(13*var(--u))/1.3 Int;color:#15131c8c}.fCrA a{display:grid;justify-items:inherit;gap:inherit;color:inherit;text-decoration:none}.fCrA a b{font:700 calc(19*var(--u))/1.2 Bri;letter-spacing:-.015em;color:#15131c;white-space:nowrap;transition:color .2s}.fCrD{font:500 calc(12*var(--u))/1.3 Int;color:#15131c8c}.pc .fCrA{font-size:calc(15*var(--u))}.pc .fCrA a b{font-size:calc(22*var(--u))}
 .duo .s .fCreC .fRei{display:inline-flex;align-items:center;justify-content:center;gap:calc(10*var(--u));width:100%;box-sizing:border-box;min-height:calc(50*var(--u));margin:calc(12*var(--u)) 0 calc(4*var(--u));font-size:calc(17*var(--u));padding:0 calc(18*var(--u))!important}.fRei svg{width:1.2em;height:1.2em;stroke-width:3}
 .fCrX{all:unset;box-sizing:border-box;position:absolute;right:calc(16*var(--u));bottom:calc(var(--sb,0px) + 14*var(--u));width:calc(46*var(--u));height:calc(46*var(--u));display:grid;place-items:center;cursor:pointer;border-radius:50%;background:#15131c;color:#fff;transition:scale .18s,background-color .18s}.fCrX svg{width:50%;height:50%;stroke-width:3}
 .pc .fCrX{right:calc(20*var(--u));bottom:calc(20*var(--u))}
@@ -429,8 +429,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* arreglos de los jueces (29-12): pestañas del reto, enlace de los créditos y puerta */
 .duo .s .fTabs .act{cursor:default}.duo .s .fTabs button.pulsa{scale:1}.duo .s .fTabs button:not(.act).pulsa b{scale:.95}
-.fCreC a{position:relative;transition:color .2s}.fCreC a:before{content:"";position:absolute;inset:-.6em 0}.fCreC a:active{color:#bf5508}
-@media(hover:hover) and (pointer:fine){.duo .s .fTabs button:not(.act):hover{background:#1d4e8914!important}.fCreC a:hover{color:#bf5508}.fPta:hover i{box-shadow:0 0 0 calc(4*var(--u)) #ef7d22,0 0 calc(24*var(--u)) #fff}}
+.fCreC a{position:relative;transition:color .2s}.fCreC a:before{content:"";position:absolute;inset:-.6em 0}.fCreC a:active b{color:#bf5508}
+@media(hover:hover) and (pointer:fine){.duo .s .fTabs button:not(.act):hover{background:#1d4e8914!important}.fCreC a:hover b{color:#bf5508}.fPta:hover i{box-shadow:0 0 0 calc(4*var(--u)) #ef7d22,0 0 calc(24*var(--u)) #fff}}
 /* el texto de la píldora cambia mientras se pulsa: el toque lo recibe la caja, que no se va nunca (si no, en ordenador el clic se perdía) */
 .barra .obj *{pointer-events:none}
 /* pantallas bajas: el título del final respira */
