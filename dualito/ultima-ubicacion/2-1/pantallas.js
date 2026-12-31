@@ -474,7 +474,7 @@ function insVuelve(el){el.classList.add('negro');setTimeout(()=>{el.classList.re
 document.addEventListener('click',e=>{const el=e.target.closest('.insS.ver:not(.zs)');if(!el)return;if(el.classList.contains('solo')?!e.target.closest('.barra'):e.target.closest('.panel .b.p'))insVuelve(el)});
 
 /* ===== Movimiento: respuesta al pulsar y viaje entre pantallas ===== */
-const TOCA='.b,.cuNo,.cuIc,.cuPk,.pstC,.cuVol,.rad2,.ajB,.chp,.hs,.cvf,.barra,.cuN>div,.fOp,.fTabs button,.ayu.ab,.fCero,.fSec,.fCrX,.fGno,.pstB button';/* de la barra se hunden la cara y la flecha, no la caja: al soltar se convierte en el cuaderno */
+const TOCA='.b,.cuNo,.cuIc,.cuPk,.pstC,.cuVol,.rad2,.ajB,.chp,.hs,.cvf,.barra,.cuN>div,.fOp,.fTabs button,.ayu.ab,.fCero,.fSec,.fCrX,.fGno,.pstB button,.logo';/* de la barra se hunden la cara y la flecha, no la caja: al soltar se convierte en el cuaderno */
 document.addEventListener('pointerdown',e=>{const t=e.target.closest(TOCA);if(!t||!t.closest('.s'))return;t.classList.add('pulsa');t._pd=performance.now();if(t.matches('.b.p')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},true);
 const suelta=()=>document.querySelectorAll('.pulsa').forEach(t=>{const w=Math.max(0,90-(performance.now()-(t._pd||0)));setTimeout(()=>t.classList.remove('pulsa'),w)});
 ['pointerup','pointercancel','dragstart'].forEach(ev=>document.addEventListener(ev,suelta,true));

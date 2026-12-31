@@ -481,7 +481,7 @@ const reinicia=()=>{olvida();nueva();FL.hist=[];FL.vistoFoco=0;pasa(NAV?S.portad
 /* «?»: créditos y reiniciar */
 document.addEventListener('click',e=>{const sc=e.target.closest('.s');if(!sc)return;const c=sc.querySelector('.fCre');
  if(e.target.closest('.fGra'))return;
- if(c){if(e.target.closest('.fRei')){c.remove();cuando(reinicia)}else if(!e.target.closest('.fCreC')||e.target.closest('.fCrX')){c.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>c.remove()}return}
+ if(c){if(e.target.closest('.fRei')){c.remove();cuando(reinicia)}else if(e.target.closest('.fCrX')){/* solo la cruz (Alberto, 31-12) */c.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>c.remove()}return}
  if(!e.target.closest('.ayu')||!['portada','final'].includes((S[FL.cur]||{}).k))return;const hay=S[FL.cur].k=='final'||guardada();
  sc.insertAdjacentHTML('beforeend',`<div class="fCre"><div class="fCreC" role="dialog" aria-modal="true" aria-label="Créditos">${CREDITOS.html({titulo:PAISAJE.logo((JUEGO||CASO).titulo,D.D),extra:hay?`<button class="b p fRei">${D.sv('<path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4.500 4v4h4"/>')}Reiniciar caso</button>`:''})}</div><button class="fCrX" aria-label="Cerrar">${D.sv('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`);PAISAJE.encaja(sc.lastElementChild.querySelector('.logo'));an(sc.lastElementChild,[{opacity:0},{opacity:1}],{duration:220});an(sc.lastElementChild.firstElementChild,[{transform:'scale(.6) translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:360})});
 /* copiar la nota: el botón responde con «Copiada» y vuelve */
