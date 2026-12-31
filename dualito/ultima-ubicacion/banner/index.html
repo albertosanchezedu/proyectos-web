@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../portada.css">
 <link rel="stylesheet" href="../paisaje.css">
 <link rel="stylesheet" href="../visor.css">
+<link rel="stylesheet" href="../cristal.css">
 <style>
 body{background:none}
 /* nada se selecciona ni se arrastra, nunca (Alberto, 31-12) */
@@ -20,9 +21,9 @@ body{background:none}
 .cap{position:absolute;z-index:4;left:var(--px);top:0;bottom:var(--s);display:grid;align-content:center;justify-items:start;gap:20px}
 .cap h1{margin:0;font:750 var(--h)/.96 Bri;letter-spacing:-.04em;white-space:nowrap;color:var(--navy)}
 .cap h1 span{display:block;margin-bottom:.1em;font:700 clamp(19px,2.6vw,23px)/1 Bri;letter-spacing:-.02em;color:inherit}
-.cap a{display:flex;align-items:center;justify-content:center;gap:9px;width:clamp(190px,40vw,380px);height:54px;border-radius:99px;background:var(--ink);color:#fff;font:650 18px/1 Int;text-decoration:none;white-space:nowrap;--mu:cubic-bezier(.3,1.35,.5,1);transition:scale .28s var(--mu),translate .28s var(--mu),filter .18s,box-shadow .28s;box-shadow:0 12px 24px -12px #0000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cap a{display:flex;align-items:center;justify-content:center;gap:9px;width:clamp(190px,40vw,380px);height:54px;border-radius:99px;background:var(--gd);color:#fff;font:650 18px/1 Int;text-decoration:none;white-space:nowrap;--mu:cubic-bezier(.3,1.35,.5,1);transition:scale .28s var(--mu),translate .28s var(--mu),filter .18s,box-shadow .28s;box-shadow:var(--cantoN);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cap a svg{width:1.15em;height:1.15em;flex:none;transition:translate .28s var(--mu)}
-/* responde como el botón principal del juego (docs/motor/MOTOR.md, «Movimiento: sistema común»; .b.p y .pulsa en motor/juego): con el ratón sube, coge el baño cálido y la flecha avanza; al pulsar se hunde y vuelve con muelle */
+/* responde como el botón principal del juego (docs/motor/MOTOR.md, «Movimiento: sistema común»; .b.p y .pulsa en motor/juego): el material es el cristal oscuro de cristal.css (docs/motor/CRISTAL.md); con el ratón sube y la flecha avanza; al pulsar se hunde y vuelve con muelle */
 .cap a.pulsa{scale:.95;translate:none;filter:brightness(.9);transition-duration:.09s}
 .cap a small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mv .cap{right:var(--px);justify-items:stretch;bottom:calc(var(--s) + var(--H)*1.08);gap:22px}.mv .cap a{width:auto;height:58px}
@@ -60,11 +61,11 @@ body{background:none}
 @keyframes bHuye{0%,100%{transform:rotate(3deg)}50%{transform:translateY(-4%) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.fig *,.ace i{animation:none}.m-obj i{transform:translateY(-7%) rotate(9deg)}}
 /* «?»: lo que pone está en motor/juego/creditos.js, igual para toda la saga */
-.que{all:unset;box-sizing:border-box;position:absolute;z-index:9;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:#ffffffb8;box-shadow:inset 0 0 0 1px #fff,0 4px 14px #1d4e8924;color:var(--navy);cursor:pointer;transition:background-color .25s,color .25s,scale .28s cubic-bezier(.3,1.35,.5,1)}
+.que{all:unset;box-sizing:border-box;position:absolute;z-index:9;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--gl2);box-shadow:var(--cantoP);color:var(--navy);cursor:pointer;transition:color .25s,box-shadow .25s,filter .18s,translate .28s,scale .28s cubic-bezier(.3,1.35,.5,1)}
 .que:before{content:"";position:absolute;inset:-6px}
 /* los signos van dibujados, no escritos: así quedan centrados con cualquier letra */
 .que svg{position:absolute;inset:8px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,rotate .42s var(--cur),scale .42s var(--cur)}.que svg+svg{opacity:0;rotate:-90deg;scale:.4}
-.que[aria-expanded=true]{background:var(--navy);color:#fff}.que[aria-expanded=true] svg{opacity:0;rotate:90deg;scale:.4}.que[aria-expanded=true] svg+svg{opacity:1;rotate:none;scale:1}
+.que[aria-expanded=true]{background:var(--gd);box-shadow:var(--cantoN);color:#fff}.que[aria-expanded=true] svg{opacity:0;rotate:90deg;scale:.4}.que[aria-expanded=true] svg+svg{opacity:1;rotate:none;scale:1}
 /* la tarjeta crece desde el propio botón hasta llenar el banner, y lo de detrás se aparta; al cerrar, lo mismo del revés. Siempre cabe: --k lo ajusta cabe() */
 #app{--cur:cubic-bezier(.22,.9,.3,1)}
 .cap,.fig,.ace,#app .pMov{transition:translate .5s var(--cur),opacity .32s}
@@ -86,7 +87,7 @@ body{background:none}
 :is(.mv,.solo) .cre>div{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:center;gap:calc(14px*var(--k));padding:14px 24px}:is(.mv,.solo) .cre>div>*{grid-area:auto;justify-self:center}:is(.mv,.solo) .fCrA{justify-items:center}
 .mv .cre .fCrT{--tt:calc(min(19vw,76px)*var(--k))}.solo .cre .fCrT{--tt:calc(46px*var(--k))}.mv .cre{--no:min(6vw,23px)}.mv .cre .fCrA{margin-top:20px}
 @media(prefers-reduced-motion:reduce){.cap,.fig,.ace,#app .pMov,.cre>div>*,.abre .cre>div>*,.que b{translate:none!important;transition:opacity .2s}.cre,.abre .cre{clip-path:none;opacity:0;transition:opacity .2s,visibility 0s .2s}.abre .cre{opacity:1;transition:opacity .2s}}
-@media(hover:hover) and (pointer:fine){.cap a:hover{translate:0 -2px;box-shadow:0 12px 24px -12px #000a;background-image:linear-gradient(#b08a6c30,#b08a6c30)}.cap a:hover svg{translate:3px 0}.cap a.pulsa:hover{translate:none}.que:hover{background:#fff}.que[aria-expanded=true]:hover{background:#163d6c}.cre a:hover b{color:#bf5508}.cre a:hover span{color:#15131cc7}.cre a:hover svg{translate:2px -2px}}
+@media(hover:hover) and (pointer:fine){.cap a:hover{translate:0 -2px;filter:brightness(1.08)}.cap a:hover svg{translate:3px 0}.cap a.pulsa:hover{translate:none;filter:brightness(.9)}.que:hover{translate:0 -1px;filter:brightness(1.08)}.cre a:hover b{color:#bf5508}.cre a:hover span{color:#15131cc7}.cre a:hover svg{translate:2px -2px}}
 .que.pulsa{scale:.92;transition-duration:.09s}
 @media(prefers-reduced-motion:reduce){.cap a,.cap a svg,.que{scale:none!important;translate:none!important}}
 :is(.cap a,.que,.cre a):focus-visible{outline:3px solid var(--navy);outline-offset:3px}
