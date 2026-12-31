@@ -6,6 +6,6 @@
   const DERECHOS = '© Todos los derechos reservados';
   globalThis.CREDITOS = {
     autor: AUTOR, pie: `© ${AUTOR}`,
-    html: ({ titulo = '', extra = '' } = {}) => `<div class="fCrT">${titulo}</div><div class="fCrA"><span>Creado por</span><a href="${WEB}" target="_blank" rel="noopener">${AUTOR}</a><span>${CARGO}</span></div>${extra}<small class="fCrD">${DERECHOS}</small>`,
+    html: ({ titulo = '', extra = '' } = {}) => `<div class="fCrT">${titulo}</div><div class="fCrA"><span>Creado por</span><a href="${WEB}" target="_blank" rel="noopener" aria-label="${AUTOR}, su web (se abre en otra pestaña)">${AUTOR}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4.200 3H9v4.800"/></svg></a><span>${CARGO}</span></div>${extra}<small class="fCrD">${DERECHOS}</small>`,
   };
 }
