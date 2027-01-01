@@ -153,7 +153,7 @@ window.CASO = {
       ['ser','SER_D04_der','Si algún día quieres encargar estampados, mi taller está en el 21.'],
       ['dua','dua_03','¡Apuntado! Un posible proveedor de estampación para Aitana.'],
       ['rep','REP_D02_der','Bueno, y ahora lo tuyo de verdad: tus dos cajas.', {esc:{izq:'rep', dua:'conDer', der:'ait'}}],
-      ['ait','AIT_D08','¡Por fin! Esta vez lo reviso antes de firmar.']
+      ['ait','AIT_D03','¡Por fin! Esta vez lo reviso antes de firmar.']
     ]},
     { k:'reto', reto:'R4' },
 

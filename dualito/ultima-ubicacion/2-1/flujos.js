@@ -22,6 +22,7 @@ const ESTRECHO=PANEL&&innerWidth<=760;let IDS=!PANEL?[equipo()]:ESTRECHO?[ANDROI
 const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''});ajusta()};soloUna();
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(ITF|GS1|EAN)-(?=\d)/g,'$1\u2011').replace(/: (?=(ITF|GS1|EAN)\u2011)/g,':\u00a0');/* los códigos no se parten entre dos líneas */
 const NOM={ait:'Aitana',alb:'Alberto',dua:'Dualito'};Object.entries(CASO.gente||{}).forEach(([k,g])=>{NOM[k]=g.nombre;if(!D.C[k])D.C[k]=g.color||'#5b4a9e'});const CMP={ait:0,alb:1,dua:2};
+/* los finales de cada personaje se turnan: tres de acierto y dos de fallo (Dualito, dos y dos) */const TURNO={},turna=(q,ok)=>{const n=ok&&q!='dua'?3:2,k=q+ok;return TURNO[k]=TURNO[k]==null?Math.random()*n|0:(TURNO[k]+1)%n};
 const SALE='cubic-bezier(.22,1,.36,1)',ENTRA='cubic-bezier(.4,0,.2,1)';
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
@@ -136,7 +137,7 @@ const PINTA={
  imagen:(st,m)=>`<div class="fImg"><img src="img/${st.foto}" alt="La etiqueta del palé, de cerca"></div><span class="insT fOn">Toca para seguir</span>`,
  intro:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>Reto ${r.n}</small>${esc(r.nombre)}</h3><span class="fNum"><b>${G.R[st.reto].vale}</b> puntos</span>${D.SIG('Empezar','fGo')}</div>`},
  reto:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="hoja ancha r fHoja">${hoja(st.reto)}</div>`},
- comp:(st,m)=>{const r=CASO.retos[st.reto],c=FL.res||(FL.res={ok:1}),P=D.P.find(x=>x.id=='resultado'),v=CMP[r.quien],O=c.toalla?2:c.ok?(c.euf?1:0):2;
+ comp:(st,m)=>{const r=CASO.retos[st.reto],c=FL.res||(FL.res={ok:1}),P=D.P.find(x=>x.id=='resultado'),v=CMP[r.quien],O=(c.ok?0:3)+(c.b||0);
   const h=P.r(m,v,O),i=h.indexOf('<div class="cmp');return fondoReto(st,m)+h.slice(i).replace(/<div class="franja">.*?<\/div>/,`<div class="franja">${c.t[0]}<small>${c.t[1]}</small></div>`).replace(/<span class="sigue3">.*?<\/span>/,`<span class="sigue3">${D.SIG(c.toalla?'Continuar':c.ok?'Ver los puntos':'Intentarlo otra vez','fGo')}</span>`)},
  fallo:(st,m)=>{const r=CASO.retos[st.reto],s=G.R[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>Reto ${r.n}</small>Ahora vale</h3><span class="fNum" data-de="${s.antes||r.puntos}" data-a="${s.vale}"><b>${s.antes||r.puntos}</b> de ${r.puntos}</span>${D.SIG('Volver al reto','fGo')}<button class="fSec fCuad">${D.BOMB}Ver pistas en el cuaderno</button></div>`},
  puntos:(st,m)=>{const r=CASO.retos[st.reto],p=G.pts[st.reto]||0,t=total(),no=G.R[st.reto].toalla;return `${fondoReto(st,m)}<div class="pts os fPts">${D.DM}<h3><small>${no?'Otra vez será':'¡Bien hecho!'}</small>Reto ${r.n} ${no?'no superado':'superado'}</h3><div class="filas vidrio"><div class="fila"><small>Sumas</small><span class="fN2" data-de="0" data-a="${p}" data-pre="${no?'':'+'}">${no?'':'+'}0</span></div><div class="fila col"><div class="fx"><small>Total del caso</small><span class="fN2" data-de="${t-p}" data-a="${t}"><b>${t-p}</b><i>de 100</i></span></div><div class="bar"><i class="fBar" style="width:${t-p}%" data-a="${t}"></i></div></div></div>${D.SIG(no?'Continuar':'Ver la respuesta','fGo')}</div>`},
@@ -172,7 +173,7 @@ const SIN_FOTO=['intro','reto','fallo','puntos','resp','clave'];
 /* solo las posturas que salen en este caso, y solo por el lado en el que sale cada persona */
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
  for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{for(const h of [0,1]){const k=D.LADO(D.NUEVA(m,h),l);if(D.PZ2[k])U.add(k)}});return [...U]};
-FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${D.CARP(k)}/${k}_${n}.webp`)));D.DUAQ.forEach(k=>carga(`img/${k}.webp`));D.DUAO.forEach(k=>carga(`img/${k}_o.webp`));
+FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${n=='base'?D.CARP(k):'pz2'}/${k}_${n}.webp`)));D.DUAQ.forEach(k=>carga(`img/${k}.webp`));D.DUAO.forEach(k=>carga(`img/${k}_o.webp`));
 Object.values(FONDO).forEach(f=>Object.values(f).forEach(x=>carga('img/'+x)));
 
 /* ---------- cambio de pantalla ---------- */
@@ -309,7 +310,7 @@ function inicia(st,modo){
 function cuenta(){SS().forEach(sc=>{sc.querySelectorAll('.fNum[data-de],.fN2').forEach(e=>{const a=+e.dataset.de,b=+e.dataset.a,b0=e.querySelector('b')||e,t0=performance.now(),d=900;const f=t=>{if(!e.isConnected)return;const x=Math.min(1,(t-t0)/d),n=Math.round(a+(b-a)*(1-Math.pow(1-x,3)));b0.textContent=(e.dataset.pre||'')+n+(e.dataset.pos||'');if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
  sc.querySelectorAll('.fBar').forEach(e=>{e.style.width=e.dataset.a+'%'})})}
 /* texto a máquina */
-function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d._full=t;d._fin=fin;d.innerHTML=D.tw(t,0);let n=0;d._t=1;d._w=setTimeout(()=>{d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);return}d.innerHTML=D.tw(t,++n);if(n>=t.length)acaba(d)},28);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
+function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d._full=t;d._n=0;d._fin=fin;d.innerHTML=D.tw(t,0);let n=0;d._t=1;d._w=setTimeout(()=>{d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);return}d.innerHTML=D.tw(t,++n);d._n=n;if(n>=t.length)acaba(d)},28);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
 function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._t);d._t=null;d.textContent=d._full;const cv=d.closest('.s')?.querySelector('.fcv');if(cv)delete cv.dataset.hab;if(d._fin)d._fin();return true}
 
 /* ---------- conversación ---------- */
@@ -317,12 +318,12 @@ function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._
 const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v2:25,v3:26},der:{v1:70,v2:75,v3:74}};
 /* mira y señala siempre hacia dentro: las posturas giradas (08-11) miran a la derecha y solo sirven a la izquierda; a la derecha se usa su equivalente de frente */
 const DUAPOSE=(p,l,hab,centro)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return D.DUA2(k,l=='izq',hab,centro)};
-const REPOSO={alb:D.SERIE?'ALB_D10_der':'ALB_D01_der',ait:D.SERIE?'AIT_D10':'AIT_D01',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
+const REPOSO={alb:D.SERIE?'ALB_D10_der':'ALB_D01_der',ait:D.SERIE?'AIT_D10':'AIT_D02',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
 const GEN=CASO.gente||{};for(const k in GEN)if(GEN[k].reposo)REPOSO[k]=GEN[k].reposo;
 /* las posturas fuertes no se quedan congeladas: quien lleva dos frases callado vuelve a una de escucha */
-const RELAJA={ALB_D02_der:'ALB_D01_der',ALB_D04_der:'ALB_D01_der',AIT_D05:'AIT_D01',AIT_D07:'AIT_D01',AIT_D04:'AIT_D03',AIT_D06:'AIT_D01',AIT_D08:'AIT_D03',REP_D02_der:'REP_D05_der',REP_D03_der:'REP_D05_der',REP_D04_der:'REP_D05_der',REP_D06_der:'REP_D05_der',REP_D07_der:'REP_D05_der',SER_D02_der:'SER_D01_der',SER_D04_der:'SER_D01_der',dn_03:'dn_01',dn_04:'dn_01',dn_05:'dn_01',dn_07:'dn_01',dn_09:'dn_01'};
+const RELAJA={AIT_D05_der:'AIT_D01_der',AIT_D07_der:'AIT_D01_der',AIT_D04_der:'AIT_D02_der',AIT_D06_der:'AIT_D02_der',AIT_D08_der:'AIT_D02_der',AIT_D03_der:'AIT_D02_der',AIT_D09_der:'AIT_D02_der',ALB_D02:'ALB_D01',ALB_D04:'ALB_D01',ALB_D05:'ALB_D01',ALB_D06:'ALB_D01',ALB_D07:'ALB_D01',ALB_D02_der:'ALB_D01_der',ALB_D04_der:'ALB_D01_der',ALB_D05_der:'ALB_D01_der',ALB_D06_der:'ALB_D01_der',ALB_D07_der:'ALB_D01_der',AIT_D05:'AIT_D01',AIT_D07:'AIT_D01',AIT_D04:'AIT_D02',AIT_D06:'AIT_D02',AIT_D08:'AIT_D02',AIT_D03:'AIT_D02',AIT_D09:'AIT_D02',REP_D02_der:'REP_D05_der',REP_D03_der:'REP_D05_der',REP_D04_der:'REP_D05_der',REP_D06_der:'REP_D05_der',REP_D07_der:'REP_D05_der',SER_D02_der:'SER_D01_der',SER_D04_der:'SER_D01_der',dn_03:'dn_01',dn_04:'dn_01',dn_05:'dn_01',dn_07:'dn_01',dn_09:'dn_01'};
 /* nadie habla a la vez: con un brazo levantado para hablar solo puede estar quien tiene la palabra. Los demás bajan el brazo en ese mismo instante, lo pida o no el guion */
-const HABLA=/^(ALB_D0[24]|AIT_D04|REP_D02|SER_D0[24])/;for(const k in GEN)for(const K in GEN[k].poses||{})if(K!=GEN[k].reposo&&!RELAJA[K])RELAJA[K]=GEN[k].reposo;const habla=K=>HABLA.test(K)||Object.values(GEN).some(g=>(g.habla||[]).includes(K));
+const HABLA=/^(ALB_D0[245]|AIT_D04|REP_D02|SER_D0[24])/;for(const k in GEN)for(const K in GEN[k].poses||{})if(K!=GEN[k].reposo&&!RELAJA[K])RELAJA[K]=GEN[k].reposo;const habla=K=>HABLA.test(K)||Object.values(GEN).some(g=>(g.habla||[]).includes(K));
 /* Alberto y Aitana: la misma emoción tiene imagen de escuchar y de hablar; habla solo quien tiene la palabra en esta frase */
 function estado(L,i,b){const r=estado0(L,i,b);for(const q of ['alb','ait'])if(r.pose[q])r.pose[q]=D.NUEVA(r.pose[q],L[i][0]==q);return r}
 function estado0(L,i,b){let e=b?b.e:{};const pose=b?{...b.pose}:{...REPOSO},t=b?{...b.t}:{};for(let j=0;j<=i;j++){const l=L[j];if(l[3]&&l[3].esc)e=l[3].esc;if(l[3]&&l[3].pos)Object.assign(pose,l[3].pos);if(l[0]=='nar')continue;if(l[1])pose[l[0]]=l[1];t[l[0]]=0;for(const q in pose)if(q!=l[0]&&(t[q]=(t[q]||0)+1)>=2){const k=q=='dua'?D.DN(pose[q]):pose[q];if(D.SERIE&&(q=='alb'||q=='ait'))pose[q]=REPOSO[q];else if(RELAJA[k])pose[q]=RELAJA[k]}for(const q in pose)if((!D.SERIE||q!='alb'&&q!='ait')&&q!=l[0]&&habla(pose[q]))pose[q]=RELAJA[pose[q]]||REPOSO[q]}return {e,pose,t}}
@@ -471,8 +472,8 @@ const COLA={si:['Sabía que lo verías','Todo encaja, como debe ser','Un ojo dig
 const FR=q=>{const f=azar(COLA[q].filter(x=>!ULT[q].includes(x)));ULT[q].push(f);if(ULT[q].length>5)ULT[q].shift();return f};
 const bien=k=>CASO.retos[k].partes.every((p,i)=>p.tipo=='escribir'?p.campos.every((w,j)=>w.ok==G.R[k].sel[i][j]):p.ok==G.R[k].sel[i]);
 function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
- if(ok){s.ok=1;s.toalla=0;G.pts[k]=s.vale;G.aciertos++;FL.res={ok:1,euf:r.n>1&&Math.random()<.35};FL.res.t=['¡Correcto!',FR('si')]}
- else{s.fallos++;G.fallos++;s.antes=s.vale;s.vale=Math.max(s.como?Math.round(r.puntos*.2):Math.round(r.puntos*.4),s.vale-Math.round(r.puntos*.2));if(s.como)s.vale=Math.min(s.vale,Math.round(r.puntos*.2));FL.res={ok:0,t:['Incorrecto',FR('no')]};s.parte=0}
+ if(ok){s.ok=1;s.toalla=0;G.pts[k]=s.vale;G.aciertos++;FL.res={ok:1,b:turna(r.quien,1)};FL.res.t=['¡Correcto!',FR('si')]}
+ else{s.fallos++;G.fallos++;s.antes=s.vale;s.vale=Math.max(s.como?Math.round(r.puntos*.2):Math.round(r.puntos*.4),s.vale-Math.round(r.puntos*.2));if(s.como)s.vale=Math.min(s.vale,Math.round(r.puntos*.2));FL.res={ok:0,b:turna(r.quien,0),t:['Incorrecto',FR('no')]};s.parte=0}
  S[k+'c'].next=ok?k+'p':k+'f';pasa(k+'c')}
 
 /* empezar de verdad: partida limpia */
