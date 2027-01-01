@@ -1692,18 +1692,20 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 
 
 /* comprobación en tres planos, como en Layton (Alberto, 1-1): lejos y de cuerpo entero · más cerca, ya sin pies · el resultado, el más grande. Todas las imágenes de un personaje comparten lienzo y altura de pelo: al cambiar de plano solo se acerca, no salta. --pa alto de la imagen, --pt altura del borde de arriba */
-.cmp .pl{position:absolute;left:50%;top:var(--pt);height:var(--pa);width:auto;max-width:none;translate:-50% 0;opacity:0;transform-origin:50% 30%;will-change:transform,filter,opacity}
-.cmp .p1{--pa:50%;--pt:26%;animation:pl1 3s linear both}
-.cmp .p2{--pa:104%;--pt:17%;animation:pl2 3s linear both}
-.cmp .p3{--pa:140%;--pt:5%;animation:pl3 3s linear both}
+/* los tres planos se cuelgan de los ojos: misma altura (--OJ) y misma vertical, y solo crece la cabeza (--H). Por imagen: --ox y --oy, los ojos; --ca, el alto de la cabeza, en partes del lienzo */
+.cmp .pl{--OJ:31%;--A:calc(var(--H)/var(--ca));position:absolute;left:50%;top:calc(var(--OJ) - var(--A)*var(--oy));height:var(--A);width:auto;max-width:none;translate:calc(var(--ox)*-100%) 0;opacity:0;transform-origin:calc(var(--ox)*100%) calc(var(--oy)*100%);will-change:transform,filter,opacity}
+.cmp .pl[src*="/lc1"]{--ox:.500;--oy:.166;--ca:.229}.cmp .pl[src*="/lc4"]{--ox:.485;--oy:.165;--ca:.243}.cmp .pl[src*="/lc2"]{--ox:.503;--oy:.166;--ca:.249}.cmp .pl[src*="/lc7"]{--ox:.585;--oy:.206;--ca:.265}.cmp .pl[src*="/lc3"]{--ox:.500;--oy:.163;--ca:.238}.cmp .pl[src*="/lc6"]{--ox:.500;--oy:.176;--ca:.249}.cmp .pl[src*="/ac1"]{--ox:.495;--oy:.229;--ca:.269}.cmp .pl[src*="/ac4"]{--ox:.500;--oy:.192;--ca:.244}.cmp .pl[src*="/ac2"]{--ox:.536;--oy:.202;--ca:.256}.cmp .pl[src*="/ac7"]{--ox:.497;--oy:.210;--ca:.256}.cmp .pl[src*="/ac3"]{--ox:.500;--oy:.206;--ca:.250}.cmp .pl[src*="/ac6"]{--ox:.486;--oy:.206;--ca:.250}.cmp .pl[src*="/dc"]{--ox:.5;--oy:.238;--ca:1}
+.cmp .p1{--H:12%;animation:pl1 3s linear both}
+.cmp .p2{--H:19%;animation:pl2 3s linear both}
+.cmp .p3{--H:27.5%;animation:pl3 3s linear both}
 .cmp.ko .p3{animation-name:pl3k}
-.cmp .p3:is([src*="/ac7"],[src*="/lc7"]){--pa:112%;--pt:1%}.cmp .p3[src*="/lc2"]{--pa:112%;--pt:5%}
-.mv .cmp .p1{--pa:38%;--pt:33%}
-.mv .cmp .p2{--pa:96%;--pt:22%}
-.mv .cmp .p3{--pa:124%;--pt:calc(var(--st) + 7%)}
-.mv .cmp .p3[src*="/ac7"]{--pa:100%;--pt:calc(var(--st) + 5%)}.mv .cmp .p3[src*="/lc2"]{--pa:100%;--pt:calc(var(--st) + 9%)}.mv .cmp .p3[src*="/lc7"]{--pa:82%;--pt:calc(var(--st) + 9%)}
-.cmp .p1[src*="/dc"]{--pa:34%;--pt:36%}.cmp .p2[src*="/dc"]{--pa:58%;--pt:25%}.cmp .p3[src*="/dc"]{--pa:84%;--pt:8%}
-.mv .cmp .p1[src*="/dc"]{--pa:24%;--pt:38%}.mv .cmp .p2[src*="/dc"]{--pa:38%;--pt:33%}.mv .cmp .p3[src*="/dc"]{--pa:52%;--pt:24%}
+.mv .cmp .pl{--OJ:35%}
+.mv .cmp .p1{--H:9%}
+.mv .cmp .p2{--H:14.5%}
+.mv .cmp .p3{--H:min(21.5%,calc(172*var(--u)))}
+.mv .cmp .p3[src*="/lc7"]{--H:min(21.5%,calc(150*var(--u)));--ox:.502}
+.cmp .pl[src*="/dc"]{--OJ:40%}.cmp .p1[src*="/dc"]{--H:30%}.cmp .p2[src*="/dc"]{--H:50%}.cmp .p3[src*="/dc"]{--H:76%}
+.mv .cmp .pl[src*="/dc"]{--OJ:43%}.mv .cmp .p1[src*="/dc"]{--H:24%}.mv .cmp .p2[src*="/dc"]{--H:34%}.mv .cmp .p3[src*="/dc"]{--H:min(48%,calc(420*var(--u)))}
 /* cada plano entra oscuro y borroso, a media luz, y se aclara; el acierto entra en blanco, el fallo a oscuras */
 @keyframes pl1{0%{opacity:.5;filter:blur(14px) brightness(.3)}3.5%{opacity:.85;filter:blur(7px) brightness(.55)}7%{opacity:1;filter:blur(1px) brightness(.9)}9%{filter:none}34%{opacity:1}34.4%,100%{opacity:0}}
 @keyframes pl2{0%,34%{opacity:0}34.4%{opacity:.6;transform:scale(1.05);filter:blur(16px) brightness(.3)}38%{opacity:.9;transform:scale(1.02);filter:blur(8px) brightness(.55)}41.5%{opacity:1;transform:none;filter:blur(1px) brightness(.9)}43.5%{filter:none}72.6%{opacity:1}73%,100%{opacity:0}}
