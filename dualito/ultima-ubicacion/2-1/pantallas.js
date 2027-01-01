@@ -112,9 +112,9 @@ const LADO=(k,side)=>{k=NUEVA(k,/_D1[13579]/.test(k));const f=b=>{const a=(side=
 /* ajuste fino (px del lienzo de 900): las poses de una persona pisan siempre en el mismo sitio */
 /* TALLE: [escala, desplazamiento a un lado, desplazamiento vertical] de cada postura respecto a la D02 de esa persona, medido sobre el dibujo. Con esto cabeza, hombros y pies caen en el mismo sitio en todas. */
 const TALLE={AIT_D01:[0.996,7,-10],AIT_D02:[0.987,-2,-24],AIT_D01_der:[0.996,-7,-10],AIT_D03:[0.998,4,1],AIT_D03_der:[0.998,-4,1],AIT_D04:[1,-1,1],AIT_D04_der:[1,1,1],AIT_D05:[0.955,10,-17],AIT_D06:[0.981,6,-23],AIT_D07:[1,6,2],AIT_D08:[1,3,1],AIT_D09:[0.968,9,-44],ALB_D01:[1,39],ALB_D01_der:[1,-39],ALB_D04_der:[1,-39],ALB_D05:[1,39],ALB_D05_der:[1,-39],ALB_D06_der:[1,-39],ALB_D07_der:[1,-39],ALB_D08_der:[0.985,-20],REP_D01:[1.018,14],REP_D01_der:[1.018,-14],REP_D03:[1,30],REP_D03_der:[1,-30],REP_D04:[1.018,6],REP_D04_der:[1.018,-6],REP_D05:[1.022,-14],REP_D05_der:[1.022,14],REP_D06:[0.996,-8],REP_D06_der:[0.996,8],REP_D07:[1,9],REP_D07_der:[1,-9],ALB_D04:[1,39],ALB_D06:[1,39],ALB_D07:[1,39],AIT_D02_der:[0.987,2,-24],AIT_D05_der:[0.955,-10,-17],AIT_D06_der:[0.981,-6,-23],AIT_D07_der:[1,-6,2],AIT_D08_der:[1,-3,1],AIT_D09_der:[0.968,-9,-44]};
-/* TAM: estatura de cada persona (Alberto, 1-1-2027: Aitana, algo más bajita que Alberto) */
-const TAM={AIT:.97};
-const TL=K=>{const t=TALLE[K]||[1,0],e=TAM[K.slice(0,3)]||1;return [t[0]*e,t[1],(t[2]||0)*e]};
+/* TAM: tamaño de cada persona (Alberto, 1-1-2027: Aitana, algo más bajita que Alberto; y la cabeza de él, más parecida a la de ella). Se encoge desde los pies; ALZA la sube después (px del lienzo de 900) para que los ojos no bajen de más */
+const TAM={AIT:.97,ALB:.93},ALZA={ALB:52};
+const TL=K=>{const t=TALLE[K]||[1,0],q=K.slice(0,3),e=TAM[q]||1;return [t[0]*e,t[1],(t[2]||0)*e-(ALZA[q]||0)]};
 /* AUX: los personajes auxiliares son realistas, con la cabeza pequeña; se agrandan desde la cara (los ojos no cambian de altura) para que la cabeza se parezca a la de Alberto y Aitana */
 const AUX=window.__AUX||{REP:1.29,SER:1.29};
 /* poses de Dualito que ya tienen imagen */
