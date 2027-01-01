@@ -307,7 +307,6 @@ html.grande,html.grande .fJuego .mv .s{--st:max(env(safe-area-inset-top,0px),var
 /* ---- pista encontrada: vuelve su giro, como una ficha que alguien deja en la mesa ---- */
 @keyframes entraPi{from{opacity:0;transform:translateY(calc(46*var(--u))) rotate(5deg) scale(.9)}60%{opacity:1}}
 .duo .s.s .inv .pg{rotate:-2.2deg;animation:entraPi .62s cubic-bezier(.22,1.15,.36,1) both!important}
-.duo .s.s .fAp .apC.fCl{rotate:-1.4deg}
 
 /* ---- chispa: una pieza de ámbar con luz dentro ---- */
 .chV.chV{animation:chV 1.5s cubic-bezier(.5,0,.25,1) both}.chV .chI{position:absolute;width:calc(74*var(--u));height:calc(74*var(--u));left:calc(-37*var(--u));top:calc(-37*var(--u));object-fit:contain;animation:chGi 1.5s cubic-bezier(.3,.7,.3,1) both;filter:drop-shadow(0 calc(6*var(--u)) calc(8*var(--u)) #0006)}
