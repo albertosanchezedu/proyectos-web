@@ -22,7 +22,6 @@ const ESTRECHO=PANEL&&innerWidth<=760;let IDS=!PANEL?[equipo()]:ESTRECHO?[ANDROI
 const soloUna=()=>{document.body.classList.toggle('fUna',ESTRECHO);document.body.classList.toggle('fJuego',!PANEL);TODAS.forEach(i=>{const w=$(i).parentElement.parentElement;w.hidden=!IDS.includes(i);if(w.hidden)$(i).innerHTML=''});ajusta()};soloUna();
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(ITF|GS1|EAN)-(?=\d)/g,'$1\u2011').replace(/: (?=(ITF|GS1|EAN)\u2011)/g,':\u00a0');/* los códigos no se parten entre dos líneas */
 const NOM={ait:'Aitana',alb:'Alberto',dua:'Dualito'};Object.entries(CASO.gente||{}).forEach(([k,g])=>{NOM[k]=g.nombre;if(!D.C[k])D.C[k]=g.color||'#5b4a9e'});const CMP={ait:0,alb:1,dua:2};
-/* cada personaje tiene dos finales de acierto y dos de fallo: se turnan */const TURNO={},turna=(q,ok)=>TURNO[q+ok]=TURNO[q+ok]==null?Math.random()<.5:!TURNO[q+ok];
 const SALE='cubic-bezier(.22,1,.36,1)',ENTRA='cubic-bezier(.4,0,.2,1)';
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
@@ -137,7 +136,7 @@ const PINTA={
  imagen:(st,m)=>`<div class="fImg"><img src="img/${st.foto}" alt="La etiqueta del palé, de cerca"></div><span class="insT fOn">Toca para seguir</span>`,
  intro:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>Reto ${r.n}</small>${esc(r.nombre)}</h3><span class="fNum"><b>${G.R[st.reto].vale}</b> puntos</span>${D.SIG('Empezar','fGo')}</div>`},
  reto:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="hoja ancha r fHoja">${hoja(st.reto)}</div>`},
- comp:(st,m)=>{const r=CASO.retos[st.reto],c=FL.res||(FL.res={ok:1}),P=D.P.find(x=>x.id=='resultado'),v=CMP[r.quien],O=(c.ok?0:2)+(c.b?1:0);
+ comp:(st,m)=>{const r=CASO.retos[st.reto],c=FL.res||(FL.res={ok:1}),P=D.P.find(x=>x.id=='resultado'),v=CMP[r.quien],O=c.toalla?2:c.ok?(c.euf?1:0):2;
   const h=P.r(m,v,O),i=h.indexOf('<div class="cmp');return fondoReto(st,m)+h.slice(i).replace(/<div class="franja">.*?<\/div>/,`<div class="franja">${c.t[0]}<small>${c.t[1]}</small></div>`).replace(/<span class="sigue3">.*?<\/span>/,`<span class="sigue3">${D.SIG(c.toalla?'Continuar':c.ok?'Ver los puntos':'Intentarlo otra vez','fGo')}</span>`)},
  fallo:(st,m)=>{const r=CASO.retos[st.reto],s=G.R[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>Reto ${r.n}</small>Ahora vale</h3><span class="fNum" data-de="${s.antes||r.puntos}" data-a="${s.vale}"><b>${s.antes||r.puntos}</b> de ${r.puntos}</span>${D.SIG('Volver al reto','fGo')}<button class="fSec fCuad">${D.BOMB}Ver pistas en el cuaderno</button></div>`},
  puntos:(st,m)=>{const r=CASO.retos[st.reto],p=G.pts[st.reto]||0,t=total(),no=G.R[st.reto].toalla;return `${fondoReto(st,m)}<div class="pts os fPts">${D.DM}<h3><small>${no?'Otra vez será':'¡Bien hecho!'}</small>Reto ${r.n} ${no?'no superado':'superado'}</h3><div class="filas vidrio"><div class="fila"><small>Sumas</small><span class="fN2" data-de="0" data-a="${p}" data-pre="${no?'':'+'}">${no?'':'+'}0</span></div><div class="fila col"><div class="fx"><small>Total del caso</small><span class="fN2" data-de="${t-p}" data-a="${t}"><b>${t-p}</b><i>de 100</i></span></div><div class="bar"><i class="fBar" style="width:${t-p}%" data-a="${t}"></i></div></div></div>${D.SIG(no?'Continuar':'Ver la respuesta','fGo')}</div>`},
@@ -317,7 +316,9 @@ function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._
 /* Dualito: junto a alguien, en su sitio de «Colocar a Dualito»; solo, en el sitio del personaje de ese lado. Siempre el mismo tamaño y nunca en el centro */
 const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v2:25,v3:26},der:{v1:70,v2:75,v3:74}};
 /* mira y señala siempre hacia dentro: las posturas giradas (08-11) miran a la derecha y solo sirven a la izquierda; a la derecha se usa su equivalente de frente */
-const DUAPOSE=(p,l,hab,centro)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return D.DUA2(k,l=='izq',hab,centro)};
+const DUAPOSE=(p,l,hab)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return D.DUA2(k,l=='izq',hab)};
+/* entre dos personas, Dualito atiende: mira a quien habla y, si habla él, a quien acaba de hablar. Devuelve el lado en el que está esa persona */
+const ATIENDE=(L,i,e)=>{if(!e.izq||!e.der)return null;for(let j=i;j>=0;j--){const q=L[j][0];if(e.izq==q)return 'izq';if(e.der==q)return 'der'}return null};
 const REPOSO={alb:D.SERIE?'ALB_D10_der':'ALB_D01_der',ait:D.SERIE?'AIT_D10':'AIT_D02',dua:'dua',rep:'REP_D05_der',ser:'SER_D01_der'};
 const GEN=CASO.gente||{};for(const k in GEN)if(GEN[k].reposo)REPOSO[k]=GEN[k].reposo;
 /* las posturas fuertes no se quedan congeladas: quien lleva dos frases callado vuelve a una de escucha */
@@ -343,7 +344,7 @@ const apaga=(b,si)=>{if(!b)return;b.classList.toggle('dis',!!si);si?b.setAttribu
 /* hasta dónde se puede volver: el tutorial del cuaderno no se repite hacia atrás */
 const tope=(L,i)=>{const A=L.findIndex(z=>(z[3]||{}).espera=='abrirCuaderno'),Z=L.findIndex(z=>(z[3]||{}).espera=='cerrarCuaderno');return A<0||i<A?0:i<=Z?i:Z+1};
 function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pri=c.i<0;c.i=i;const x={...(l[3]||{})};suena('linea',{quien:l[0],texto:l[2],voz:x.voz});if(x.espera=='puerta')delete x.espera;
- SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua');
+ SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua',ATIENDE(L,i,e));
   cv.querySelectorAll('.cvf').forEach(f=>{const on=f.classList.contains('q-'+l[0]);f.classList.toggle('on',on);f.classList.toggle('off',!on)});delete cv.dataset.hab;
   if(l[0]=='nar'){narra(sc,l);return}
   const p=sc.querySelector('.fPan:not(.fNarr)');sc.querySelector('.fNarr')?.remove();const q=p.querySelector('.quien'),d=p.querySelector('.dice');const cambia=q.textContent!=NOM[l[0]];q.textContent=NOM[l[0]];q.style.setProperty('--qc',D.C[l[0]]);if(cambia&&!pri)an(q,[{opacity:0},{opacity:1}],{duration:180});
@@ -395,12 +396,12 @@ function humanos(cv,e,pose,pri,modo){let salen=0;cv.querySelectorAll('.fAc:not(.
   /* misma persona: la pose nueva se funde encima mientras el cuerpo asiente */
   nu._a=el._a;nu._b=el._b;pz.style.opacity=0;pz._espera=1;w.appendChild(pz);/* puesta ya en su sitio, invisible, para poder medirla */const o=donde(el),n=donde(nu),T=el.offsetHeight*.018;/* tope: si solo gira la cabeza, el cuerpo no se arrastra con ella */funde(w,w,pz,{q:'q-'+q,dx:Math.max(-T,Math.min(T,n.x-o.x)),dy:n.y-o.y,alto:o.suelo-o.y,suelo:o.suelo})})}
 const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.DUAO.includes(k)?`<img class="bo" style="opacity:0" src="img/${k}_o.webp" alt="">`:''}`;return d};
-function dualito(cv,vid,e,pose,pri,modo,hab){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab,e.izq&&e.der);
+function dualito(cv,vid,e,pose,pri,modo,hab,mira){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=mira?(mira=='der'?'izq':'der'):l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab);
  if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));tarda(w);w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
  const el=w.firstElementChild;if(el.dataset.l!=l){const x0=parseFloat(el.style.left);el.dataset.l=l;el.style.left=x+'%';w.dataset.l=lado;w.style.setProperty('--ox',x+'%');el.animate([{left:x0+'%'},{left:x+'%'}],{duration:640,easing:SALE});w.animate([{transform:'none'},{transform:`rotate(${x>x0?3:-3}deg)`,offset:.35},{transform:'none'}],{duration:640,easing:'ease-in-out',composite:'add'})}
  const act=[...el.querySelectorAll('.fPz')].pop();if(act.dataset.d!=src){const o=D.VISOR[act.dataset.d],n=D.VISOR[src],H=el.offsetHeight;funde(w,el,posDua(src),{dx:(n[0]-o[0])*H,dy:(n[1]-o[1])*H,alto:(.965-o[1])*H,suelo:.965*H})}}
 /* balanceo al hablar: suave en las personas, más vivo en Dualito, que además se inclina hacia quien tiene al lado */
-let _mt=0;(function mece(t){const dt=Math.min(50,t-_mt||16);_mt=t;const k=1-Math.exp(-dt/230),kl=1-Math.exp(-dt/300);document.querySelectorAll('.fAc').forEach(w=>{const hab=w.parentElement.dataset.hab,h=hab=='q-'+w.dataset.q?1:!hab&&w.querySelector('.cvf.on')?.3:0;w._h=(w._h||0)+(h-(w._h||0))*k;const T=REDUCE?0:t/1000,d=w.dataset.q=='dua';let g;if(d){const l=w.firstElementChild?.dataset.l,s=l=='conIzq'||l=='der'?-1:1;w._l=(w._l||0)+(s*1.6*w._h-(w._l||0))*kl;g=Math.sin(T*2.6)*1.1*w._h+w._l+Math.sin(T*.9)*.4}else g=Math.sin(T*1.9)*.55*w._h;if(!d)w.style.translate='0 '+(REDUCE?0:-(.5-.5*Math.cos(T*6.2))*.45*w._h).toFixed(3)+'%';w.style.rotate=(REDUCE?0:g).toFixed(3)+'deg'});requestAnimationFrame(mece)})(0);
+let _mt=0;(function mece(t){const dt=Math.min(50,t-_mt||16);_mt=t;const k=1-Math.exp(-dt/230),kl=1-Math.exp(-dt/300);document.querySelectorAll('.fAc').forEach(w=>{const hab=w.parentElement.dataset.hab,h=hab=='q-'+w.dataset.q?1:!hab&&w.querySelector('.cvf.on')?.3:0;w._h=(w._h||0)+(h-(w._h||0))*k;const T=REDUCE?0:t/1000,d=w.dataset.q=='dua';let g;if(d){const s=/_der$/.test([...w.querySelectorAll('.fPz')].pop()?.dataset.d||'')?1:-1;w._l=(w._l||0)+(s*1.6*w._h-(w._l||0))*kl;g=Math.sin(T*2.6)*1.1*w._h+w._l+Math.sin(T*.9)*.4}else g=Math.sin(T*1.9)*.55*w._h;if(!d)w.style.translate='0 '+(REDUCE?0:-(.5-.5*Math.cos(T*6.2))*.45*w._h).toFixed(3)+'%';w.style.rotate=(REDUCE?0:g).toFixed(3)+'deg'});requestAnimationFrame(mece)})(0);
 /* narración: un cuadro naranja sube por encima del blanco; los personajes se quedan */
 function narra(sc,l){if(sc.querySelector('.fNarr'))return;const p=sc.querySelector('.fPan'),n=p.cloneNode(true);n.classList.add('fNarr');n.querySelector('.quien')?.remove();const bt=n.querySelector('.bots');bt.innerHTML=D.SIG((l[3]&&l[3].boton)||'Seguir','fSig');p.after(n);n.style.height=p.offsetHeight+'px';
  n.animate([{translate:'0 102%'},{translate:'0 0'}],{duration:520,easing:SALE});setTimeout(()=>p.querySelector('.dice')&&(p.style.visibility='hidden'),520);escribe(n.querySelector('.dice'),l[2],420)}
@@ -472,8 +473,8 @@ const COLA={si:['Sabía que lo verías','Todo encaja, como debe ser','Un ojo dig
 const FR=q=>{const f=azar(COLA[q].filter(x=>!ULT[q].includes(x)));ULT[q].push(f);if(ULT[q].length>5)ULT[q].shift();return f};
 const bien=k=>CASO.retos[k].partes.every((p,i)=>p.tipo=='escribir'?p.campos.every((w,j)=>w.ok==G.R[k].sel[i][j]):p.ok==G.R[k].sel[i]);
 function comprueba(k){const r=CASO.retos[k],s=G.R[k],ok=bien(k);
- if(ok){s.ok=1;s.toalla=0;G.pts[k]=s.vale;G.aciertos++;FL.res={ok:1,b:turna(r.quien,1)};FL.res.t=['¡Correcto!',FR('si')]}
- else{s.fallos++;G.fallos++;s.antes=s.vale;s.vale=Math.max(s.como?Math.round(r.puntos*.2):Math.round(r.puntos*.4),s.vale-Math.round(r.puntos*.2));if(s.como)s.vale=Math.min(s.vale,Math.round(r.puntos*.2));FL.res={ok:0,b:turna(r.quien,0),t:['Incorrecto',FR('no')]};s.parte=0}
+ if(ok){s.ok=1;s.toalla=0;G.pts[k]=s.vale;G.aciertos++;FL.res={ok:1,euf:r.n>1&&Math.random()<.35};FL.res.t=['¡Correcto!',FR('si')]}
+ else{s.fallos++;G.fallos++;s.antes=s.vale;s.vale=Math.max(s.como?Math.round(r.puntos*.2):Math.round(r.puntos*.4),s.vale-Math.round(r.puntos*.2));if(s.como)s.vale=Math.min(s.vale,Math.round(r.puntos*.2));FL.res={ok:0,t:['Incorrecto',FR('no')]};s.parte=0}
  S[k+'c'].next=ok?k+'p':k+'f';pasa(k+'c')}
 
 /* empezar de verdad: partida limpia */

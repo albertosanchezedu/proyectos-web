@@ -874,8 +874,8 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .mv .cmp .franja small{font-size:calc(14*var(--u))}
 .mv .cmp .sigue3{left:calc(18*var(--u));right:calc(18*var(--u));width:auto;translate:none;bottom:calc(var(--sb) + 16*var(--u))}
 /* animación 1: cortes (usa .st) */
-
-
+.cmp .st.s1{height:40%;bottom:30%}.cmp .st.s2{height:60%;bottom:16%}.cmp .st.s3{height:84%;bottom:-4%}.cmp .st.s4{height:112%;bottom:-40%}
+.mv .cmp .st.s1{height:30%;bottom:36%}.mv .cmp .st.s2{height:46%;bottom:26%}.mv .cmp .st.s3{height:64%;bottom:12%}.mv .cmp .st.s4{height:84%;bottom:-18%}
 /* animación 2: giro */
 .giro2{position:absolute;inset:0;transform-origin:50% 80%;animation:llegaG 1.4s cubic-bezier(.25,.8,.25,1) both}
 @keyframes llegaG{0%{transform:scale(.12) rotateY(0);opacity:0;filter:blur(6px)}15%{opacity:1}100%{transform:scale(1) rotateY(1080deg);filter:none}}
@@ -1089,10 +1089,10 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .pal1 .cmp:before{background:radial-gradient(circle,#ffffffaa,#0000 62%)}
 .mv .cmp:before{width:calc(520*var(--u))}
 .perf{position:absolute;inset:0;filter:drop-shadow(0 0 calc(2*var(--u)) #fff) drop-shadow(0 0 calc(2*var(--u)) #fff) drop-shadow(0 calc(16*var(--u)) calc(30*var(--u)) #0006)}
-
-
-
-
+.pc .cmp .st.s1{height:44%;bottom:30%}
+.pc .cmp .st.s2{height:64%;bottom:18%}
+.pc .cmp .st.s3{height:88%;bottom:2%}
+.pc .cmp .st.s4{height:110%;bottom:-30%}
 .pc .cmp .franja{bottom:calc(120*var(--u));padding:calc(12*var(--u)) 0 calc(14*var(--u));font-size:calc(64*var(--u))}
 .pc .cmp .sigue3{bottom:calc(30*var(--u))}
 /* la respuesta (sustituye a la memoria) */
@@ -1305,10 +1305,10 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 /* cortes: vuelve la animación de antes */
 .perf{filter:none!important}
 .cmp .glows{display:none!important}
-
-
-
-
+.pc .cmp .st.s1{height:40%;bottom:30%}
+.pc .cmp .st.s2{height:60%;bottom:16%}
+.pc .cmp .st.s3{height:84%;bottom:-4%}
+.pc .cmp .st.s4{height:112%;bottom:-40%}
 /* presentación: propuestas sin foto */
 .pr{position:absolute;inset:0;z-index:3;overflow:hidden;background:#15131c}
 .pr.pp{background:#f6f5f1}
@@ -1355,14 +1355,14 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .mv .vsr .prc h4{font-size:calc(36*var(--u))}
 .mv .g25 b{font-size:calc(88*var(--u))}
 /* comprobación con poses de cuerpo entero */
-
-
-
-
-
-
-
-
+.cmp .st.s1{height:46%!important;bottom:24%!important}
+.cmp .st.s2{height:68%!important;bottom:8%!important}
+.cmp .st.s3{height:96%!important;bottom:-16%!important}
+.cmp .st.s4{height:160%!important;bottom:-92%!important}
+.mv .cmp .st.s1{height:36%!important;bottom:32%!important}
+.mv .cmp .st.s2{height:52%!important;bottom:22%!important}
+.mv .cmp .st.s3{height:74%!important;bottom:6%!important}
+.mv .cmp .st.s4{height:122%!important;bottom:-56%!important}
 /* final: lo importante es el resultado */
 .jer{gap:calc(10*var(--u))!important}
 .jer .cara{--w:calc(96*var(--u))!important}
@@ -1408,15 +1408,16 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .palM .presL h4,.palT .presL h4{color:var(--navy)}
 .palT .presL h4{color:#3d1804}
 /* comprobación: cuatro cortes desde el centro, sin explosión */
-
-
-
-
-
-
-
-
-
+.cmp .st{bottom:auto!important;translate:-50% 0}
+.cmp .st.s1{height:44%!important;top:28%}
+.cmp .st.s2{height:64%!important;top:18%}
+.cmp .st.s3{height:125%!important;top:10%}
+.cmp .st.s4{height:200%!important;top:5%}
+.mv .cmp .st.s1{height:34%!important;top:32%}
+.mv .cmp .st.s2{height:50%!important;top:24%}
+.mv .cmp .st.s3{height:92%!important;top:15%}
+.mv .cmp .st.s4{height:140%!important;top:11%}
+@keyframes e4b{0%,73%{opacity:0;filter:blur(12px);transform:scale(1.05)}75%{opacity:.7;filter:blur(8px)}84%,100%{opacity:1;filter:blur(0);transform:none}}
 .cmp .chispa,.cmp .destello{display:none}
 .cmp .sig3{top:22%}
 .cmp .sig3.q{right:auto;left:58%}
@@ -1427,7 +1428,7 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 /* final: el título igual que en la portada, en pequeño */
 .jer .marca{--t:calc(46*var(--u));opacity:.85;margin-bottom:calc(24*var(--u))}
 .mv .jer .marca{--t:calc(34*var(--u));margin-bottom:calc(14*var(--u))}
-
+.cmp .st{translate:calc(-50% + var(--dx,0%)) 0!important}
 .cmp .sig3.e{right:68%!important;top:16%}
 .mv .cmp .sig3.e{right:76%!important}
 /* presentación: cuatro formas */
@@ -1462,13 +1463,15 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .mv .lyD .ln{flex-direction:column;align-items:stretch;gap:calc(16*var(--u))}
 .mv .lyB .b.p{align-self:stretch}
 /* corte final más eufórico y con aire; en ordenador, todo un poco más arriba */
-
-
-
-
-
-
-
+.pc .cmp .st.s1{top:22%}
+.pc .cmp .st.s2{top:12%}
+.pc .cmp .st.s3{height:112%!important;top:5%}
+.pc .cmp .st.s4{height:124%!important;top:8%}
+.mv .cmp .st.s4{height:100%!important;top:calc(var(--st) + 9%)}
+.cmp .st.s4{animation:e4c 3s linear both!important}
+@keyframes e4c{0%,73%{opacity:0;transform:scale(1.35) rotate(-4deg);filter:blur(16px)}76%{opacity:1;transform:scale(.94) rotate(2deg);filter:blur(4px)}79%{transform:scale(1.05) rotate(-1.5deg);filter:blur(0)}79%,85%{opacity:1}82%{transform:scale(.98) rotate(.8deg)}85%{transform:scale(1.02) rotate(-.4deg)}88%,100%{opacity:1;transform:none;filter:none}}
+.cmp.ko .st.s4{animation-name:e4k!important}
+@keyframes e4k{0%,73%{opacity:0;transform:scale(1.2);filter:blur(14px)}76%{opacity:1;transform:translateX(-3%) scale(.97);filter:blur(3px)}79%{transform:translateX(2.5%);filter:blur(0)}79%,85%{opacity:1}82%{transform:translateX(-1.5%)}85%{transform:translateX(.8%)}88%,100%{opacity:1;transform:none;filter:none}}
 /* visor con más animación */
 .pal5 .velo.reto:before{animation-duration:6s!important}
 .pal5 .velo.reto:after{content:"";position:absolute;inset:-20%;background:radial-gradient(18% 22% at 60% 30%,#8fd0ff40,transparent 70%),radial-gradient(16% 20% at 35% 70%,#ffa45738,transparent 70%);animation:orbita 14s linear infinite}
@@ -1508,21 +1511,22 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 @keyframes acerca{0%{transform:scale(1)}25%{transform:scale(1.06)}48%{transform:scale(1.12)}75%{transform:scale(1.22)}100%{transform:scale(1.25)}}
 .cmp .perf{animation:flota 4s ease-in-out 3s infinite}
 @keyframes flota{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -1.2%;rotate:.6deg}}
-
+.cmp .st.s4{animation-name:e4s!important}
+@keyframes e4s{0%,73%{opacity:0;transform:scale(1.25);filter:blur(18px)}78%{opacity:1;transform:scale(.97);filter:blur(5px)}83%{transform:scale(1.02);filter:blur(1px)}90%,100%{opacity:1;transform:none;filter:none}}
 /* pies siempre a la vista en los cuatro cortes */
-
-
-
-
+.pc .cmp .st.s3{height:82%!important;top:7%}
+.pc .cmp .st.s4{height:90%!important;top:4%}
+.mv .cmp .st.s3{height:74%!important;top:calc(var(--st) + 8%)}
+.mv .cmp .st.s4{height:80%!important;top:calc(var(--st) + 5%)}
 /* como la referencia: cortes 1 y 2 de cuerpo entero; 3 y 4 más cerca, cortados por las espinillas */
-
-
-
-
-
-
-
-
+.pc .cmp .st.s1{height:46%!important;top:30%}
+.pc .cmp .st.s2{height:62%!important;top:22%}
+.pc .cmp .st.s3{height:100%!important;top:11%}
+.pc .cmp .st.s4{height:110%!important;top:9%}
+.mv .cmp .st.s1{height:36%!important;top:34%}
+.mv .cmp .st.s2{height:48%!important;top:27%}
+.mv .cmp .st.s3{height:84%!important;top:calc(var(--st) + 16%)}
+.mv .cmp .st.s4{height:94%!important;top:calc(var(--st) + 12%)}
 /* luces más contenidas, en las esquinas */
 .pc .bok b{width:40%}.mv .bok b{width:95%}
 .bok .k1{left:-12%;top:-22%}.bok .k2{right:-12%;bottom:-26%}.bok .k3{left:38%;top:30%;opacity:.12!important}.bok .k4{right:12%;top:-20%}
@@ -1589,21 +1593,21 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .lyE .pie p{color:#fff!important;opacity:.8}
 .mv .lyE h4{font-size:calc(42*var(--u));max-width:100%}
 /* Dualito en la comprobación: más bajito que las personas */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+.cmp .st[src*="/dc"]{transform-origin:50% 100%}
+.pc .cmp .st.s1[src*="/dc"]{height:26%!important;top:48%}
+.pc .cmp .st.s2[src*="/dc"]{height:36%!important;top:42%}
+.pc .cmp .st.s3[src*="/dc"]{height:58%!important;top:26%}
+.pc .cmp .st.s4[src*="/dc"]{height:70%!important;top:18%}
+.mv .cmp .st.s1[src*="/dc"]{width:46%;height:auto!important;top:42%}
+.mv .cmp .st.s2[src*="/dc"]{width:60%;height:auto!important;top:38%}
+.mv .cmp .st.s3[src*="/dc"]{width:88%;height:auto!important;top:30%}
+.mv .cmp .st.s4[src*="/dc"]{width:100%;height:auto!important;top:26%}
+.pc .cmp .st.s4[src*="c7"]:not([src*="/dc"]){height:100%!important;top:13%}
+.mv .cmp .st.s4[src*="c7"]:not([src*="/dc"]){top:calc(var(--st) + 9%)}
+.pc .cmp .st.s4[src*="dc3"]{height:58%!important;top:28%}
+.pc .cmp .st.s3[src*="dc3"]{height:50%!important;top:32%}
+.mv .cmp .st.s4[src*="dc3"]{width:78%}
+.mv .cmp .st.s3[src*="dc3"]{width:70%}
 /* personajes: quietos y naturales; quien habla, boca abierta fija y un pequeño gesto al empezar */
 .pz{animation:none!important}
 .pz.f-ha{animation:turno .7s cubic-bezier(.2,.8,.3,1) both!important}
@@ -1612,8 +1616,8 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .pz .b2,.pz .oj{opacity:0!important}
 .pc .pz.f-ha{height:88%!important}.pc .pz.f-ot{height:84%!important}
 .mv .pz.f-ha{height:50%!important}.mv .pz.f-ot{height:47%!important}
-
-
+.pc .cmp .st.s3[src*="dc6"]{height:50%!important;top:32%}
+.mv .cmp .st.s3[src*="dc6"]{width:66%}
 /* presentación: puntos más separados del botón y en blanco */
 .lyE .pie{gap:calc(34*var(--u))!important;padding-top:calc(22*var(--u))}
 .lyE .pie b{color:#fff!important}
@@ -1624,24 +1628,24 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 @keyframes polvo{0%{transform:translate(0,0);opacity:0}30%{opacity:.4}70%{opacity:.25}100%{transform:translate(calc(26*var(--u)),calc(-14*var(--u)));opacity:.05}}
 /* ===== Comprobación 17 ===== */
 /* bajada progresiva: el corte 2 ya va hacia abajo */
-
-
-
-
-
-
-
-
+.pc .cmp .st.s1:not([src*="/dc"]){height:46%!important;top:34%}
+.pc .cmp .st.s2:not([src*="/dc"]){height:68%!important;top:28%}
+.pc .cmp .st.s3:not([src*="/dc"]){height:96%!important;top:14%}
+.pc .cmp .st.s4:not([src*="/dc"]){height:106%!important;top:11%}
+.mv .cmp .st.s1:not([src*="/dc"]){height:36%!important;top:40%}
+.mv .cmp .st.s2:not([src*="/dc"]){height:52%!important;top:38%}
+.mv .cmp .st.s3:not([src*="/dc"]){height:80%!important;top:calc(var(--st) + 20%)}
+.mv .cmp .st.s4:not([src*="/dc"]){height:88%!important;top:calc(var(--st) + 15%)}
 /* nunca tocar los bordes: la imagen se encoge dentro de su caja, con los pies abajo */
-
-
+.cmp .st{max-width:84%;object-fit:contain;object-position:50% 100%}
+.mv .cmp .st{max-width:80%}
 /* luz: un resplandor suave detrás del personaje que crece en cada corte */
 .cmp:before{content:"";position:absolute;left:50%;top:46%;width:70%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#6fb6ff55,#2f86cf22 45%,transparent 70%);filter:blur(calc(30*var(--u)));animation:luzC 3s ease-out both;pointer-events:none}
 .mv .cmp:before{width:150%}
 .cmp.ko:before{background:radial-gradient(circle,#ff9a5a40,#ef7d2218 45%,transparent 70%)}
 @keyframes luzC{0%,20%{opacity:0;scale:.5}26%{opacity:.35;scale:.6}44%{opacity:.3}50%{opacity:.55;scale:.8}70%{opacity:.5}77%{opacity:1;scale:1.15}100%{opacity:.85;scale:1}}
 /* estela al entrar: cada corte deja un rastro difuminado */
-
+.cmp .st{will-change:transform,filter,opacity}
 /* destellos de acierto alrededor del personaje en el corte 4 */
 .cmp .chis{position:absolute;inset:0;pointer-events:none}
 .cmp .chis i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s)*var(--u));aspect-ratio:1;background:radial-gradient(circle,#fff 0 18%,#bfe2ff 30%,transparent 70%);border-radius:50%;opacity:0;animation:chis 1.6s ease-out calc(2.3s + var(--w)) both}
@@ -1686,32 +1690,15 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 .rd small{top:calc(-14*var(--u))}
 .desl{font:600 calc(14*var(--u))/1.3 Int!important;color:var(--navy)!important}
 /* comprobación: entradas bruscas con destello, como la referencia */
-
-
-
-
-
-/* comprobación en tres planos, como en Layton (Alberto, 1-1): lejos y de cuerpo entero · más cerca, ya sin pies · el resultado, el más grande. Todas las imágenes de un personaje comparten lienzo y altura de pelo: al cambiar de plano solo se acerca, no salta. --pa alto de la imagen, --pt altura del borde de arriba */
-/* los tres planos se cuelgan de los ojos: misma altura (--OJ) y misma vertical, y solo crece la cabeza (--H). Por imagen: --ox y --oy, los ojos; --ca, el alto de la cabeza, en partes del lienzo */
-.cmp .pl{--OJ:31%;--A:calc(var(--H)/var(--ca));position:absolute;left:50%;top:calc(var(--OJ) - var(--A)*var(--oy));height:var(--A);width:auto;max-width:none;translate:calc(var(--ox)*-100%) 0;opacity:0;transform-origin:calc(var(--ox)*100%) calc(var(--oy)*100%);will-change:transform,filter,opacity}
-.cmp .pl[src*="/lc1"]{--ox:.500;--oy:.166;--ca:.229}.cmp .pl[src*="/lc4"]{--ox:.485;--oy:.165;--ca:.243}.cmp .pl[src*="/lc2"]{--ox:.503;--oy:.166;--ca:.249}.cmp .pl[src*="/lc7"]{--ox:.585;--oy:.206;--ca:.265}.cmp .pl[src*="/lc3"]{--ox:.500;--oy:.163;--ca:.238}.cmp .pl[src*="/lc6"]{--ox:.500;--oy:.176;--ca:.249}.cmp .pl[src*="/ac1"]{--ox:.495;--oy:.229;--ca:.269}.cmp .pl[src*="/ac4"]{--ox:.500;--oy:.192;--ca:.244}.cmp .pl[src*="/ac2"]{--ox:.536;--oy:.202;--ca:.256}.cmp .pl[src*="/ac7"]{--ox:.497;--oy:.210;--ca:.256}.cmp .pl[src*="/ac3"]{--ox:.500;--oy:.206;--ca:.250}.cmp .pl[src*="/ac6"]{--ox:.486;--oy:.206;--ca:.250}.cmp .pl[src*="/dc"]{--ox:.5;--oy:.238;--ca:1}
-.cmp .p1{--H:12%;animation:pl1 3s linear both}
-.cmp .p2{--H:19%;animation:pl2 3s linear both}
-.cmp .p3{--H:27.5%;animation:pl3 3s linear both}
-.cmp.ko .p3{animation-name:pl3k}
-.mv .cmp .pl{--OJ:35%}
-.mv .cmp .p1{--H:9%}
-.mv .cmp .p2{--H:14.5%}
-.mv .cmp .p3{--H:min(21.5%,calc(172*var(--u)))}
-.mv .cmp .p3[src*="/lc7"]{--H:min(21.5%,calc(150*var(--u)));--ox:.502}
-.cmp .pl[src*="/dc"]{--OJ:40%}.cmp .p1[src*="/dc"]{--H:30%}.cmp .p2[src*="/dc"]{--H:50%}.cmp .p3[src*="/dc"]{--H:76%}
-.mv .cmp .pl[src*="/dc"]{--OJ:43%}.mv .cmp .p1[src*="/dc"]{--H:24%}.mv .cmp .p2[src*="/dc"]{--H:34%}.mv .cmp .p3[src*="/dc"]{--H:min(48%,calc(420*var(--u)))}
-/* cada plano entra oscuro y borroso, a media luz, y se aclara; el acierto entra en blanco, el fallo a oscuras */
-@keyframes pl1{0%{opacity:.5;filter:blur(14px) brightness(.3)}3.5%{opacity:.85;filter:blur(7px) brightness(.55)}7%{opacity:1;filter:blur(1px) brightness(.9)}9%{filter:none}34%{opacity:1}34.4%,100%{opacity:0}}
-@keyframes pl2{0%,34%{opacity:0}34.4%{opacity:.6;transform:scale(1.05);filter:blur(16px) brightness(.3)}38%{opacity:.9;transform:scale(1.02);filter:blur(8px) brightness(.55)}41.5%{opacity:1;transform:none;filter:blur(1px) brightness(.9)}43.5%{filter:none}72.6%{opacity:1}73%,100%{opacity:0}}
-@keyframes pl3{0%,72.6%{opacity:0}73%{opacity:1;transform:scale(1.16);filter:blur(22px) brightness(3) drop-shadow(0 0 40px #fff) drop-shadow(0 0 80px #fff)}76%{transform:scale(1.05);filter:blur(9px) brightness(1.9) drop-shadow(0 0 30px #fff)}79%{transform:scale(.985);filter:blur(2px) brightness(1.25) drop-shadow(0 0 12px #fff)}83%,100%{opacity:1;transform:none;filter:none}}
-@keyframes pl3k{0%,72.6%{opacity:0}73%{opacity:.7;transform:scale(1.12);filter:blur(20px) brightness(.25)}77%{opacity:.95;transform:scale(1.04);filter:blur(9px) brightness(.5)}81%{opacity:1;transform:none;filter:blur(1px) brightness(.9)}84%,100%{opacity:1;transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.cmp .pl{filter:none!important;transform:none!important}}
+.cmp .st.s1{animation:k1 3s linear both!important}
+.cmp .st.s2{animation:k2 3s linear both!important}
+.cmp .st.s3{animation:k3 3s linear both!important}
+.cmp .st.s4{animation:k4 3s linear both!important}
+@keyframes k1{0%{opacity:.35;transform:translateY(-4%) scaleY(1.06);filter:blur(18px) brightness(.8) drop-shadow(0 0 10px #ffffff66)}3.5%{opacity:.7;transform:translateY(-1.5%) scaleY(1.02);filter:blur(9px) brightness(.95) drop-shadow(0 0 6px #ffffff44)}7%{opacity:1;transform:none;filter:blur(2px)}10%{filter:none}23.5%{opacity:1}24%,100%{opacity:0}}
+@keyframes k2{0%,23.9%{opacity:0}24%{opacity:.35;transform:translateY(-4%) scaleY(1.06);filter:blur(18px) brightness(.8) drop-shadow(0 0 10px #ffffff66)}27.5%{opacity:.7;transform:translateY(-1.5%) scaleY(1.02);filter:blur(9px) brightness(.95) drop-shadow(0 0 6px #ffffff44)}31%{opacity:1;transform:none;filter:blur(2px)}34%{filter:none}46.5%{opacity:1}47%,100%{opacity:0}}
+@keyframes k3{0%,46.9%{opacity:0}47%{opacity:.35;transform:translateY(-4%) scaleY(1.06);filter:blur(18px) brightness(.8) drop-shadow(0 0 10px #ffffff66)}50.5%{opacity:.7;transform:translateY(-1.5%) scaleY(1.02);filter:blur(9px) brightness(.95) drop-shadow(0 0 6px #ffffff44)}54%{opacity:1;transform:none;filter:blur(2px)}57%{filter:none}72.5%{opacity:1}73%,100%{opacity:0}}
+@keyframes k4{0%,72.9%{opacity:0}73%{opacity:1;transform:scale(1.35);filter:blur(26px) brightness(3.2) drop-shadow(0 0 40px #fff) drop-shadow(0 0 90px #fff)}75%{transform:scale(1.1);filter:blur(12px) brightness(2.2) drop-shadow(0 0 30px #fff) drop-shadow(0 0 60px #fff)}77%{transform:scale(.97) translateX(-1.5%);filter:blur(4px) brightness(1.5) drop-shadow(0 0 20px #fff)}79.5%{transform:scale(1.02) translateX(1%);filter:brightness(1.15) drop-shadow(0 0 8px #fff)}82%{transform:scale(.995) translateX(-.4%);filter:none}84%,100%{opacity:1;transform:none;filter:none}}
+.cmp.ko .st.s4{animation-name:k4!important}
 /* final: bloque centrado entre arriba y el botón; botón alineado con el «?» */
 .fin4.jer{justify-content:center!important;padding-top:0!important;padding-bottom:calc(110*var(--u))!important}
 .mv .fin4.jer{padding-top:var(--st)!important;padding-bottom:calc(var(--sb) + 90*var(--u))!important}
@@ -1734,8 +1721,8 @@ body.real .duo{grid-template-columns:393px 360px;justify-content:center;gap:40px
 /* comprobación: partículas solo a partir del corte 3, cuando ya se sabe el resultado */
 @keyframes aparece{0%,46.9%{opacity:0}50%{opacity:.5}73%{opacity:.6}76%,100%{opacity:1}}
 /* euforia: un poco más arriba */
-
-
+.pc .cmp .st.s4[src*="c7"]:not([src*="/dc"]){top:6%!important}
+.mv .cmp .st.s4[src*="c7"]:not([src*="/dc"]){top:calc(var(--st) + 3%)!important}
 /* ruedas con aire: título, flecha, tambor y flecha en columna, sin solapes */
 .rd{display:grid!important;justify-items:center;gap:calc(10*var(--u))!important;padding:0!important;position:static!important}
 .rd small{position:static!important;order:-2;font:700 calc(14*var(--u))/1 Int!important;color:var(--navy)!important;margin-bottom:calc(2*var(--u))}

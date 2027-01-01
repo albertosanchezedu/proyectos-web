@@ -361,6 +361,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 
 
+.mv .cmp .st[src*="/dc"]{width:auto!important;max-width:none!important;margin:0!important;translate:calc(-50% + var(--dx,0%)) -50%!important}
+.mv .cmp .st.s1[src*="/dc"]{height:21%!important;top:47%!important}
+.mv .cmp .st.s2[src*="/dc"]{height:27%!important;top:51%!important}
+.mv .cmp .st.s3[src*="/dc"]{height:35%!important;top:57%!important}
+.mv .cmp .st.s4[src*="/dc"]{height:44%!important;top:64%!important}
 .mv .cmp:has([src*="/dc"]) .sig3.q{top:30%;left:73%}.mv .cmp:has([src*="/dc"]) .sig3.e{top:31%;right:76%!important}
 /* ---- caso cerrado: película antigua por detrás y aviso que respira ---- */
 .fPeli{position:absolute;inset:0;overflow:hidden;opacity:.5;transition:opacity 1.2s;pointer-events:none}.fin .fPeli{opacity:1}
