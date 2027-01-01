@@ -98,7 +98,9 @@ const siguiente=id=>{const st=S[id];let n=st.next;if(st.k=='puntos'&&G.R[st.reto
 /* ---------- piezas ---------- */
 /* si la pantalla es más cuadrada que la foto (iPad tumbado), se recorta por el lado contrario a la puerta */
 const ladoP=f=>{const q=/_h\./.test(f)&&PUERTA[f.replace(/.*\/|\..*/g,'')];if(!q)return .5;const x=q.reduce((a,b)=>a+b[0],0)/q.length;return x<.33?0:x>.67?1:.5};
-const foto=(st,m)=>{const f=FONDO[st.fondo||'oficina'][m];return `<img class="foto" src="img/${f}" style="object-position:${ladoP(f)*100}% 50%" alt="">`};
+/* fondo de la conversación sacado de la foto de investigar (caso: fondos:{sitio:{charla:{ojos,x,z,zm}}}). ojos: altura, de 0 a 1, a la que queda la vista de una persona de pie en esa foto; el motor la hace coincidir con los ojos de quien habla, para que parezcan puestos ahí. x: qué parte se ve; z y zm: aumento en ordenador y en móvil. Lo que falte por abajo, detrás del cuadro, se rellena con la misma foto reflejada */
+const ENCUADRE={};for(const k in CASO.fondos||{})ENCUADRE[k]=CASO.fondos[k].charla;
+const foto=(st,m)=>{const F=FONDO[st.fondo||'oficina'],c=st.k=='charla'&&ENCUADRE[st.fondo||'oficina'];if(c){const e=`style="--ojos:${c.ojos};--x:${c.x??.5};--z:${m=='v'?c.zm||1.25:c.z||1.3}" alt=""`;return `<img class="foto fEnc" src="img/${F.i}" ${e}><img class="fEnc fSue" src="img/${F.i}" ${e}>`}const f=F[m];return `<img class="foto" src="img/${f}" style="object-position:${ladoP(f)*100}% 50%" alt="">`};
 const fondoReto=(st,m)=>D.fondoR(m).replace(/img\/oficina_[hv]\.jpg/,'img/'+FONDO[st.fondo||'oficina'][m]);
 const barraN=o=>D.barra(esc(o||''),0),barraRe=r=>D.barraR(r.n,esc(r.nombre));
 /* el código se dibuja a partir del número (codigos.js). marca:'(17)' resalta ese dato en la solución */
@@ -312,12 +314,12 @@ function inicia(st,modo){
 function cuenta(){SS().forEach(sc=>{sc.querySelectorAll('.fNum[data-de],.fN2').forEach(e=>{const a=+e.dataset.de,b=+e.dataset.a,b0=e.querySelector('b')||e,t0=performance.now(),d=900;const f=t=>{if(!e.isConnected)return;const x=Math.min(1,(t-t0)/d),n=Math.round(a+(b-a)*(1-Math.pow(1-x,3)));b0.textContent=(e.dataset.pre||'')+n+(e.dataset.pos||'');if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
  sc.querySelectorAll('.fBar').forEach(e=>{e.style.width=e.dataset.a+'%'})})}
 /* texto a máquina */
-function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d._full=t;d._n=0;d._fin=fin;d.innerHTML=D.tw(t,0);let n=0;d._t=1;d._w=setTimeout(()=>{d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);return}d.innerHTML=D.tw(t,++n);d._n=n;if(n>=t.length)acaba(d)},28);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
-function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._t);d._t=null;d.textContent=d._full;const cv=d.closest('.s')?.querySelector('.fcv');if(cv)delete cv.dataset.hab;if(d._fin)d._fin();return true}
+function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d._full=t;d._n=0;d._fin=fin;const pi=d._pi?`<em class="fPi">(${esc(d._pi)})</em>`:'';d.innerHTML=D.tw(t,0)+pi;let n=0;d._t=1;d._w=setTimeout(()=>{d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);return}d.innerHTML=D.tw(t,++n)+pi;d._n=n;if(n>=t.length)acaba(d)},28);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
+function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._t);d._t=null;d.textContent=d._full;if(d._pi)d.insertAdjacentHTML('beforeend',`<em class="fPi ve">(${esc(d._pi)})</em>`);const cv=d.closest('.s')?.querySelector('.fcv');if(cv)delete cv.dataset.hab;if(d._fin)d._fin();return true}
 
 /* ---------- conversación ---------- */
 /* Dualito: junto a alguien, en su sitio de «Colocar a Dualito»; solo, en el sitio del personaje de ese lado. Siempre el mismo tamaño y nunca en el centro */
-const POSD={conIzq:{v1:45,v2:42,v3:42},conDer:{v1:56.5,v2:62,v3:62},izq:{v1:30,v2:25,v3:26},der:{v1:70,v2:75,v3:74}};
+const POSD={/* al lado de quien está a la izquierda, pero sin taparle la mano abierta */junto:{v1:54,v2:71,v3:71},conIzq:{v1:41.3,v2:42,v3:42},conDer:{v1:60.8,v2:62,v3:62},izq:{v1:30,v2:25,v3:26},der:{v1:70,v2:75,v3:74}};
 /* mira y señala siempre hacia dentro: las posturas giradas (08-11) miran a la derecha y solo sirven a la izquierda; a la derecha se usa su equivalente de frente */
 const DUAPOSE=(p,l,hab)=>{let k=D.DN(p||'dua');if(!D.DNS.includes(k))k='dn_01';return D.DUA2(k,l=='izq',hab)};
 /* entre dos personas, Dualito atiende: mira a quien habla y, si habla él, a quien acaba de hablar. Devuelve el lado en el que está esa persona */
@@ -347,11 +349,11 @@ const apaga=(b,si)=>{if(!b)return;b.classList.toggle('dis',!!si);si?b.setAttribu
 /* hasta dónde se puede volver: el tutorial del cuaderno no se repite hacia atrás */
 const tope=(L,i)=>{const A=L.findIndex(z=>(z[3]||{}).espera=='abrirCuaderno'),Z=L.findIndex(z=>(z[3]||{}).espera=='cerrarCuaderno');return A<0||i<A?0:i<=Z?i:Z+1};
 function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pri=c.i<0;c.i=i;const x={...(l[3]||{})};suena('linea',{quien:l[0],texto:l[2],voz:x.voz});if(x.espera=='puerta')delete x.espera;
- SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua',ATIENDE(L,i,e));
+ SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;cv.classList.toggle('uno',!(e.izq&&e.der));humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua',ATIENDE(L,i,e));
   cv.querySelectorAll('.cvf').forEach(f=>{const on=f.classList.contains('q-'+l[0]);f.classList.toggle('on',on);f.classList.toggle('off',!on)});delete cv.dataset.hab;
   if(l[0]=='nar'){narra(sc,l);return}
   const p=sc.querySelector('.fPan:not(.fNarr)');sc.querySelector('.fNarr')?.remove();const q=p.querySelector('.quien'),d=p.querySelector('.dice');const cambia=q.textContent!=NOM[l[0]];q.textContent=NOM[l[0]];q.style.setProperty('--qc',D.C[l[0]]);if(cambia&&!pri)an(q,[{opacity:0},{opacity:1}],{duration:180});
-  d._hab='q-'+l[0];escribe(d,l[2],pri?(modo==2?1250:modo?760:200):60);
+  d._hab='q-'+l[0];d._pi=x.piensa;d.style.setProperty('--qc',D.C[l[0]]);/* piensa: lo que se calla, debajo de la frase, entre paréntesis, en cursiva y en su color (los paréntesis los pone el motor) */escribe(d,l[2],pri?(modo==2?1250:modo?760:200):60);
   const b=p.querySelector('.fSig'),at=p.querySelector('.fAt');b.firstChild.textContent=i<L.length-1?'Siguiente':x.boton||'Seguir';apaga(at,i<=tope(L,i));apaga(b,x.espera);tutorialC(sc,x,L.slice(0,i+1).some(z=>/Cuaderno/.test((z[3]||{}).espera))&&L.slice(i).some(z=>/Cuaderno/.test((z[3]||{}).espera)))});
  clearInterval(c.t);if(x.espera){c.t=setInterval(()=>{if(FL.c!==c||S[FL.cur]!==c.st){clearInterval(c.t);return}const ab=SS().some(s=>s.querySelector('.cuB:not(.cierra)'));if(x.espera=='abrirCuaderno'?ab:!ab){clearInterval(c.t);setTimeout(()=>{if(FL.c===c&&c.i==i)i<L.length-1?linea(c,i+1):pasa(siguiente(c.st.id))},x.espera=='abrirCuaderno'?640:460)}},90)}}
 document.addEventListener('click',e=>{const s=e.target.closest('.s.fCierra');if(s&&e.target.closest('.fPan')&&!e.target.closest('.fSalta'))D.cuCierra(s)});/* tocar el cuadro también es «fuera» */
@@ -399,7 +401,7 @@ function humanos(cv,e,pose,pri,modo){let salen=0;cv.querySelectorAll('.fAc:not(.
   /* misma persona: la pose nueva se funde encima mientras el cuerpo asiente */
   nu._a=el._a;nu._b=el._b;pz.style.opacity=0;pz._espera=1;w.appendChild(pz);/* puesta ya en su sitio, invisible, para poder medirla */const o=donde(el),n=donde(nu),T=el.offsetHeight*.018;/* tope: si solo gira la cabeza, el cuerpo no se arrastra con ella */funde(w,w,pz,{q:'q-'+q,dx:Math.max(-T,Math.min(T,n.x-o.x)),dy:n.y-o.y,alto:o.suelo-o.y,suelo:o.suelo})})}
 const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.DUAO.includes(k)?`<img class="bo" style="opacity:0" src="img/${k}_o.webp" alt="">`:''}`;return d};
-function dualito(cv,vid,e,pose,pri,modo,hab,mira){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='conIzq'&&e.der?'izq':mira?(mira=='der'?'izq':'der'):l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab);
+function dualito(cv,vid,e,pose,pri,modo,hab,mira){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='conIzq'&&e.der?'izq':mira?(mira=='der'?'izq':'der'):l=='izq'||l=='conDer'||l=='junto'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab);
  if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));tarda(w);w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
  const el=w.firstElementChild;if(el.dataset.l!=l){const x0=parseFloat(el.style.left);el.dataset.l=l;el.style.left=x+'%';w.dataset.l=lado;w.style.setProperty('--ox',x+'%');el.animate([{left:x0+'%'},{left:x+'%'}],{duration:640,easing:SALE});w.animate([{transform:'none'},{transform:`rotate(${x>x0?3:-3}deg)`,offset:.35},{transform:'none'}],{duration:640,easing:'ease-in-out',composite:'add'})}
  const act=[...el.querySelectorAll('.fPz')].pop();if(act.dataset.d!=src){const o=D.VISOR[act.dataset.d],n=D.VISOR[src],H=el.offsetHeight;funde(w,el,posDua(src),{dx:(n[0]-o[0])*H,dy:(n[1]-o[1])*H,alto:(.965-o[1])*H,suelo:.965*H})}}

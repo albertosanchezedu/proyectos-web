@@ -538,3 +538,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes fPasD{0%,50%,100%{transform:none}25%{transform:translateY(-7%) rotate(7deg)}75%{transform:translateY(-7%) rotate(-7deg)}}
 @keyframes fMinS{0%,50%,100%{transform:none;opacity:1}25%,75%{transform:scaleX(.82);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.fMini,.fMini *,.fMini span:before,.fLug .info.info{animation:none!important}}
+
+/* ---- conversación: encuadre y fondo (Alberto, 1-1-2027) ---- */
+/* en ordenador, zoom grande (Alberto, 1-1-2027), con las mismas relaciones que en el móvil: los ojos de un lado y del otro se llevan lo mismo, y Dualito llega a la misma altura del cuerpo. Se comprueba con la herramienta de alturas */
+.pc .fcv .cvf:not(.dua){--H:118%}.pc .fcv .cvf.izq{top:20%}.pc .fcv .cvf.der{top:26.4%}
+#v1 .fcv .cvf.dua.fdua{height:45.5%!important;bottom:11.5%}
+/* al empezar a hablar, el lugar se difumina y sus zonas oscuras se aclaran, para que nadie moreno o de oscuro se pierda delante (Alberto, 1-1-2027; nunca un halo detrás de la persona). Crece un pelo para que el difuminado no aclare los bordes */
+.s>.foto{transition:filter .6s ease,scale .6s ease}
+.s:has(>.fcv)>.fLuz{filter:blur(calc(4*var(--u)))}
+/* mientras hay que tocar la puerta, la foto se ve nítida */
+.s:has(>.fcv):not(:has(.fPta))>:is(.foto,.fSue){filter:blur(calc(4.5*var(--u))) contrast(.72) brightness(1.15) saturate(1.15);scale:1.05}
+/* móvil (Alberto, 1-1-2027, con un juez): más grandes y hacia las esquinas; se puede cortar un brazo, nunca la cara ni la mano que habla. El cuadro, algo más alto y con letra mayor; los botones, abajo */
+.mv .fcv .cvf:not(.dua){--H:71%}/* la altura se mide desde el cuadro, para que en cualquier móvil se corten por el mismo sitio que en ordenador: sin piernas y con Dualito asomando igual */.mv .fcv .cvf.izq{left:15.5%;top:calc(66.4% - 259*var(--u))}.mv .fcv .cvf.der{left:84%;top:calc(69.4% - 259*var(--u))}
+:is(#v2,#v3) .fcv .cvf.dua.fdua{height:23.5%!important;bottom:calc(210*var(--u))!important}
+.mv .f-charla .fPan{padding-top:calc(22*var(--u))!important}.mv .f-charla .fPan .dice{font-size:calc(19*var(--u))!important;height:calc(19*var(--u)*1.5*3 + 14*var(--u))!important}
+
+/* lo que alguien piensa y no dice (opción «piensa» de la línea): aparece al acabar la frase; su sitio está reservado desde el principio */
+.fPi{display:block;font-style:italic;font-size:.88em;line-height:1.4;color:var(--qc,#1d4e89);opacity:0;margin-top:.15em}.fPi.ve{opacity:1;animation:fPi .45s ease .15s backwards}@keyframes fPi{from{opacity:0;translate:0 .25em}}
+
+/* el fondo de la conversación, encuadrado desde la foto de investigar: los ojos de la foto, a la altura de los ojos de los personajes (31 % en ordenador; en móvil se mide desde el cuadro) */
+.s>.fEnc{--oj:31%;--an:calc(var(--z)*var(--H)*1.7778);position:absolute;inset:auto;height:calc(var(--z)*var(--H));width:var(--an);max-width:none;object-fit:fill;top:calc(var(--oj) - var(--ojos)*var(--z)*100%);left:min(0px,max(calc(100% - var(--an)),calc(50% - var(--x)*var(--an))))}
+.mv .s>.fEnc{--oj:calc(72.4% - 259*var(--u))}.s>.fSue{top:calc(var(--oj) + (1 - var(--ojos))*var(--z)*100% - 1px);transform:scaleY(-1)}.s:has(>.fcv)>.fEnc{scale:none}
+/* uno solo en móvil: entero, con margen hasta el borde. Cuando llega otro, se aparta hacia la esquina */
+.mv .fcv{--HH:var(--H)}.mv .fcv .cvf:not(.dua){transition:opacity .16s ease-out,filter .3s ease,left .62s cubic-bezier(.3,.7,.3,1)!important}
+.mv .fcv.uno .cvf.izq{left:calc(4% + var(--HH)*.3994*var(--k)*var(--fm))}.mv .fcv.uno .cvf.der{left:calc(96% - var(--HH)*.3994*var(--k)*var(--fm))}
