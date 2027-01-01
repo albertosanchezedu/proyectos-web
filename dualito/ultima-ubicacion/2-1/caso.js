@@ -53,8 +53,8 @@ window.CASO = {
     { k:'investigar', id:'inv_oficina', fondo:'oficina', objetivo:'Revisa lo que trae Aitana', tutorial:true,
       guia: {
         mueve:  'Arrastra para mirar por la {lugar}. ¡Sin miedo!',
-        zoom:   '¿Ves eso que brilla? Pellizca para acercarte.',
-        zoomPC: '¿Ves eso que brilla? Acércate con la rueda o con dos dedos en el trackpad.',
+        zoom:   '¿Ves lo que he marcado? Pellizca para acercarte.',
+        zoomPC: '¿Ves lo que he marcado? Acércate con la rueda o con dos dedos en el trackpad.',
         pista:  '¡Ahí hay algo! Tócalo y lo apunto.',
         chispa: 'Lo curioso a veces esconde una chispa. ¡Guárdalas! Con ellas desbloqueas pistas en los retos.',
         radar:  '¿Una pista se resiste? Toca el visor, abajo a la derecha. Luego descansa 25 segundos.',
@@ -231,7 +231,7 @@ window.CASO = {
         ['ait','AIT_D04','¡Justo lo que necesito saber! ¿Me ayudas a leerlo?']
       ],
       partes: [
-        { tipo:'escribir', tab:'Leer la cantidad', q:'¿Cuántas cajas trae este palé?',
+        { tipo:'escribir', tab:'La cantidad', q:'¿Cuántas cajas trae este palé?',
           etiqueta:{ cod:'gs1', hr:'(00)384123450000000127 (02)18412345678902 (37)48 (17)270315 (10)L2703' },
           campos:[ { t:'Cajas', n:2, ok:'48' } ], hecho:'48 cajas' },
         { tipo:'decision', tab:'Decidir', q:'El albarán de Aitana dice 2 cajas. ¿Qué hace?',
@@ -289,7 +289,7 @@ window.CASO = {
         ['ait','AIT_D04','Dos fechas… y solo una es la que me importa. ¿La buscamos?']
       ],
       partes: [
-        { tipo:'escribir', tab:'Leer la fecha', q:'¿Cuándo caducan las pinturas?',
+        { tipo:'escribir', tab:'La fecha', q:'¿Cuándo caducan las pinturas?',
           etiqueta:{ cod:'gs1', hr:'(01)18412345678902 (11)261120 (17)270630 (10)L2706' },
           campos:[ { t:'Día', n:2, ok:'30' }, { t:'Mes', n:2, ok:'06' }, { t:'Año', n:2, ok:'27' } ],
           hecho:'30/06/2027' },

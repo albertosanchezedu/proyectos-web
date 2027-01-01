@@ -398,7 +398,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes fHec{0%{box-shadow:0 0 0 0 #2f86cfb3;scale:.96}45%{scale:1.03}100%{box-shadow:0 0 0 calc(18*var(--u)) #2f86cf00;scale:1}}
 
 /* ================= respuesta de todo lo que se toca =================
-   Regla: al pasar el cursor, el botón entero se levanta un poco; al pulsar, se hunde. Las flechas de avanzar acompañan; los demás iconos van fijos con su texto.
+   Regla (1-1-2027, colores en cristal.css): al pasar el cursor se tiñe de azul y no se mueve; al pulsar, se hunde. Las flechas de avanzar acompañan; los demás iconos van fijos con su texto.
    Lo que no es botón (puntos y chispas) solo se ilumina. Nada cambia de sitio ni de tamaño. */
 .duo .s :is(.barra,.barra .chev,.barra .cara,.cuN>div,.cuPk,.cuPk svg,.pstC,.cuNo,.cuVol,.cuIc,.fOp,.fTabs button,.ayu.ab,.fCero,.fSec,.fCrX,.fGno,.fSalta,.fIn,.rad2,.pstB button){transition:background-color .2s,box-shadow .2s,color .2s,filter .2s,scale .18s cubic-bezier(.3,1.35,.5,1),translate .2s cubic-bezier(.22,1,.36,1),rotate .46s cubic-bezier(.3,1.08,.45,1)}
 .duo .s .barra{cursor:pointer}
