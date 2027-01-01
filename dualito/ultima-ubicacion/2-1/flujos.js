@@ -175,7 +175,8 @@ const SIN_FOTO=['intro','reto','fallo','puntos','resp','clave'];
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
  for(const m of new Set(J.match(/\b(?!dn_|dua_)[A-Z]{3}_D\d\d(?:_der)?/g)||[]).add('ALB_D01_der').add('AIT_D01').add('SER_D01_der'))(lados[m.slice(0,3).toLowerCase()]||['izq','der']).forEach(l=>{for(const h of [0,1]){const k=D.LADO(D.NUEVA(m,h),l);if(D.PZ2[k])U.add(k)}});return [...U]};
 FL.usadas=USADAS();FL.usadas.forEach(k=>(D.CONBOCA(k)?['base','boca1','boca2']:['base']).forEach(n=>carga(`img/${n=='base'?D.CARP(k):'pz2'}/${k}_${n}.webp`)));D.DUAQ.forEach(k=>carga(`img/${k}.webp`));D.DUAO.forEach(k=>carga(`img/${k}_o.webp`));
-Object.values(FONDO).forEach(f=>Object.values(f).forEach(x=>carga('img/'+x)));
+/* los fondos van en 2K: cada aparato baja primero los de su orientación, y los de la otra solo si se gira */
+const FONDOS=()=>Object.values(FONDO).forEach(f=>Object.entries(f).forEach(([k,x])=>{if(k!=(innerHeight>innerWidth?'h':'v'))carga('img/'+x)}));FONDOS();addEventListener('resize',FONDOS);
 
 /* ---------- cambio de pantalla ---------- */
 let ocupado=0,vez=0;
@@ -398,7 +399,7 @@ function humanos(cv,e,pose,pri,modo){let salen=0;cv.querySelectorAll('.fAc:not(.
   /* misma persona: la pose nueva se funde encima mientras el cuerpo asiente */
   nu._a=el._a;nu._b=el._b;pz.style.opacity=0;pz._espera=1;w.appendChild(pz);/* puesta ya en su sitio, invisible, para poder medirla */const o=donde(el),n=donde(nu),T=el.offsetHeight*.018;/* tope: si solo gira la cabeza, el cuerpo no se arrastra con ella */funde(w,w,pz,{q:'q-'+q,dx:Math.max(-T,Math.min(T,n.x-o.x)),dy:n.y-o.y,alto:o.suelo-o.y,suelo:o.suelo})})}
 const posDua=k=>{const d=document.createElement('div');d.className='fPz';d.dataset.d=k;d.innerHTML=`<img src="img/${k}.webp" alt="">${D.DUAO.includes(k)?`<img class="bo" style="opacity:0" src="img/${k}_o.webp" alt="">`:''}`;return d};
-function dualito(cv,vid,e,pose,pri,modo,hab,mira){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=mira?(mira=='der'?'izq':'der'):l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab);
+function dualito(cv,vid,e,pose,pri,modo,hab,mira){const l=e.dua;let w=cv.querySelector('.fAc.a-dua:not(.va)');if(!l){if(w)marcha(w,w.dataset.l);return}const x=POSD[l]?POSD[l][vid]:POSD.der[vid],lado=l=='conIzq'&&e.der?'izq':mira?(mira=='der'?'izq':'der'):l=='izq'||l=='conDer'?'izq':l=='conIzq'&&e.der?'izq':'der',src=DUAPOSE(pose.dua,lado,hab);
  if(!w){w=capa(cv,'dua',lado);w.innerHTML=`<div class="cvf dua fdua q-dua" data-l="${l}" style="left:${x}%"></div>`;w.firstElementChild.appendChild(posDua(src));tarda(w);w.style.setProperty('--ox',x+'%');if(!pri||modo)llega(w,lado,(pri?ENTRA0(modo)+160:120));return}
  const el=w.firstElementChild;if(el.dataset.l!=l){const x0=parseFloat(el.style.left);el.dataset.l=l;el.style.left=x+'%';w.dataset.l=lado;w.style.setProperty('--ox',x+'%');el.animate([{left:x0+'%'},{left:x+'%'}],{duration:640,easing:SALE});w.animate([{transform:'none'},{transform:`rotate(${x>x0?3:-3}deg)`,offset:.35},{transform:'none'}],{duration:640,easing:'ease-in-out',composite:'add'})}
  const act=[...el.querySelectorAll('.fPz')].pop();if(act.dataset.d!=src){const o=D.VISOR[act.dataset.d],n=D.VISOR[src],H=el.offsetHeight;funde(w,el,posDua(src),{dx:(n[0]-o[0])*H,dy:(n[1]-o[1])*H,alto:(.965-o[1])*H,suelo:.965*H})}}
