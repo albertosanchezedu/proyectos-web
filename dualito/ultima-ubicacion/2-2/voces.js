@@ -4,7 +4,7 @@
 (()=>{
 const TONO={alb:[582],dua:[770,802],ait:[852]},VECINO=[650],VOL=.5;
 const PORSEG=60; /* letras por segundo: el texto de los diálogos va a esta velocidad aunque no haya sonido. Quien habla más despacio lo lleva en su ficha (gente.ritmo) */
-const ficha=q=>(window.CASO&&window.CASO.gente||{})[q]||{},ritmo=q=>ficha(q).ritmo||PORSEG;
+const ficha=q=>(window.CASO&&window.CASO.gente||{})[q]||{},/* con «grita», la frase que lleva una exclamación va a esa otra velocidad */ritmo=(q,t)=>{const g=ficha(q);return g.grita&&/[¡!]/.test(t||'')?g.grita:g.ritmo||PORSEG};
 let c=null,sal=null,va=null;
 const abre=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!c){c=new A();sal=c.createGain();sal.gain.value=VOL;sal.connect(c.destination)}if(c.state!='running')c.resume().catch(()=>{})};
 /* los navegadores no dejan sonar nada hasta el primer toque */
@@ -17,7 +17,7 @@ function plan(t,T){const out=[];let ult=-9;for(let i=0;i<t.length;i++){if(!/[\p{
 function calla(){if(!va)return;const g=va.g;va=null;g.gain.setTargetAtTime(0,c.currentTime,.004);setTimeout(()=>g.disconnect(),120)}
 /* quien: la clave del personaje. Con las tres pantallas a la vista llega tres veces la misma frase y suena una */
 function habla(quien,t){if(!quien||quien=='nar')return;if(va&&va.t==t&&performance.now()-va.en<120)return;calla();if(!c||c.state!='running'||document.hidden)return;
- const T=TONO[quien]||[].concat(ficha(quien).tono||VECINO),R=ritmo(quien),s=c.createGain(),z=c.currentTime+.01;s.connect(sal);va={t,g:s,en:performance.now()};for(const x of plan(t,T))toque(s,z+x.i/R,x.f)}
+ const T=TONO[quien]||[].concat(ficha(quien).tono||VECINO),R=ritmo(quien,t),s=c.createGain(),z=c.currentTime+.01;s.connect(sal);va={t,g:s,en:performance.now()};for(const x of plan(t,T))toque(s,z+x.i/R,x.f)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)calla()});
 window.VOZ={ritmo,plan,habla,calla};
 })();
