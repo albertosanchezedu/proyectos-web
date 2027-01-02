@@ -316,9 +316,10 @@ const zmin=inv=>{const lz=inv.querySelector('.lz');return Math.max(inv.offsetWid
 const zcer=inv=>Math.min(2.6,zmin(inv)*1.7);
 const cerca=inv=>st(inv).z>=zcer(inv)-.02;
 function aviso(inv,t){const o=inv.querySelector('.toast');o.textContent=t;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),2400)}
-function st(inv){if(!inv._s){const z=zmin(inv);/* INVX: centro inicial de la foto (0-1) */const lx=inv.querySelector('.lz').offsetWidth;inv._s={x:-((window.INVX||.5)-.5)*lx*z,y:TOPE(inv)/2,z,tz:z}}return inv._s}
+function st(inv){if(!inv._s){const z=zmin(inv);/* INVX: centro inicial de la foto (0-1) */const lx=inv.querySelector('.lz').offsetWidth;inv._s={x:-((window.INVX||.5)-.5)*lx*z,y:TOPE(inv)/2,z,tz:z,ax:0,ay:0}}return inv._s}
 function lim(inv){const s=st(inv),lz=inv.querySelector('.lz'),W=inv.offsetWidth,T=TOPE(inv),H=inv.offsetHeight-T,mx=Math.max(0,(lz.offsetWidth*s.z-W)/2),my=Math.max(0,(lz.offsetHeight*s.z-H)/2);s.x=Math.max(-mx,Math.min(mx,s.x));s.y=T/2+Math.max(-my,Math.min(my,s.y-T/2))}
-function pon(inv){const s=st(inv),lz=inv.querySelector('.lz');s.z=Math.max(zmin(inv),Math.min(2.6,s.z));lim(inv);
+/* si alguna cuenta sale mal, la vista vuelve a empezar: un solo valor roto dejaba la foto clavada para siempre (Alberto, 2-1, en el móvil) */
+function pon(inv){let s=st(inv);const lz=inv.querySelector('.lz');if(![s.x,s.y,s.z,s.tz].every(Number.isFinite)){const z=zmin(inv);if(!Number.isFinite(z))return;Object.assign(s,{x:0,y:TOPE(inv)/2,z,tz:z,ax:0,ay:0,tx:null,mx:null,vi:null})}s.z=Math.max(zmin(inv),Math.min(2.6,s.z));lim(inv);
  lz.style.transform=`translate(calc(-50% + ${s.x}px),calc(-50% + ${s.y}px)) scale(${s.z})`;inv.style.setProperty('--hz',1/s.z);inv.classList.toggle('cerca',cerca(inv))}
 function zoomA(inv,f,px,py){const s=st(inv),W=inv.offsetWidth,H=inv.offsetHeight;s.tz=Math.max(zmin(inv),Math.min(2.6,(s.tz||s.z)*f));s.ax=px==null?0:px-W/2;s.ay=py==null?0:py-H/2;s.tx=s.mx=s.vi=null;guiaA(inv,'mueve')}
 function viaja(inv,el){const s=st(inv),r0=inv.getBoundingClientRect(),r=el.getBoundingClientRect(),z=Math.min(2.6,Math.max(zcer(inv),s.z*1.25)),ax=r.left+r.width/2-r0.left-inv.offsetWidth/2,ay=r.top+r.height/2-r0.top-inv.offsetHeight/2;vuela(inv,(s.x-ax)*z/s.z,(s.y-ay)*z/s.z+TOPE(inv)/2,z,.85)}
@@ -330,6 +331,7 @@ function vuela(inv,x,y,z,mas=1){const s=st(inv),a={x:s.x,y:s.y,z:s.z};z=Math.max
  const W=Math.max(inv.offsetWidth,inv.offsetHeight),q=Math.hypot(x/z-a.x/a.z,y/z-a.y/a.z)*Math.sqrt(z*a.z)/W+Math.abs(Math.log(z/a.z))*.8;if(q<.004){s.vi=null;return}
  s.vi={c0:[a.x/a.z,a.y/a.z],c1:[x/z,y/z],l0:Math.log(a.z),l1:Math.log(z),t0:performance.now(),d:Math.min(1700,760+q*900)*mas}}
 function paso(inv){const s=inv._s;if(!s)return;let mov=0;
+ /* con el dedo puesto, la cámara no se va sola */if(s.vi&&drag&&drag.inv===inv)s.vi=null;
  if(s.vi){const v=s.vi,p=Math.min(1,(performance.now()-v.t0)/v.d),e=p*p*p*(p*(6*p-15)+10);s.z=Math.exp(v.l0+(v.l1-v.l0)*e);s.x=(v.c0[0]+(v.c1[0]-v.c0[0])*e)*s.z;s.y=(v.c0[1]+(v.c1[1]-v.c0[1])*e)*s.z;if(p>=1){s.vi=null;s.tz=s.z}pon(inv);if(s.z>=zmin(inv)*1.12)guiaA(inv,'zoom');return}
 const ah=performance.now(),dt=Math.min(50,ah-(s.t||ah-16));s.t=ah;
  if(s.mx!=null){const k=1-Math.exp(-dt/(inv.classList.contains('mov')?55:190));s.x+=(s.mx-s.x)*k;s.y+=(s.my-s.y)*k;if(!inv.classList.contains('mov')&&Math.hypot(s.mx-s.x,s.my-s.y)<.3){s.x=s.mx;s.y=s.my;s.mx=null}pon(inv);return}
@@ -374,15 +376,16 @@ function lente(inv,V){const cv=V.querySelector('canvas'),bo=V.querySelector('.vs
 /* EL VISOR (Alberto, 1-1): el casco de Dualito baja sobre la pantalla, la escena se curva como a través de su cristal, la mirada viaja hasta la pista y la luz se queda en ella. Después descansa un minuto */
 const DESCANSO=60000;
 function radDi(b,t,ms){const T=b.querySelector('.radT');clearTimeout(b._d);T.textContent=t;b.classList.add('dice');b._d=setTimeout(()=>{b.classList.remove('dice');T.textContent='Visor'},ms)}
+const quitaVisor=inv=>{const V=inv.querySelector('.vsD:not(.sale)');if(!V)return;V._sale=performance.now();V.classList.add('sale');setTimeout(()=>V.remove(),550)};
 function pulso(inv){const b=inv.querySelector('.rad2');if(b.classList.contains('on')||inv.querySelector('.pg'))return;const gf=inv.querySelector('.foco');if(gf&&gf.dataset.a=='radar')gf._no=1;if(b.classList.contains('carga')){const q=Math.max(1,Math.ceil((b._fin-Date.now())/1000));radDi(b,q>59?'Listo en 1 min':`Listo en ${q} s`,2200);/* si ya lo había gastado, el tutorial no se queda esperando */guiaA(inv,'radar');return}
  const lz=inv.querySelector('.lz'),k=INV.findIndex((p,i)=>!inv.querySelector(`.hs[data-i="${i}"]`).classList.contains('ya'));if(k<0){radDi(b,'Ya están todas',2200);return}
  b.classList.add('on');inv.querySelectorAll('.hal,.vsD').forEach(h=>h.remove());
- const p=INV[k],s=st(inv),z=Math.max(zcer(inv),Math.min(2.2,s.z));setTimeout(()=>{if(inv.isConnected)vuela(inv,-(p.x-.5)*lz.offsetWidth*z,TOPE(inv)/2-(p.y-.5)*lz.offsetHeight*z,z,1.1)},360);
+ const p=INV[k],s=st(inv),z=Math.max(zcer(inv),Math.min(2.2,s.z));setTimeout(()=>{if(inv.querySelector('.vsD:not(.sale)'))vuela(inv,-(p.x-.5)*lz.offsetWidth*z,TOPE(inv)/2-(p.y-.5)*lz.offsetHeight*z,z,1.1)},360);
  inv.insertAdjacentHTML('beforeend',`<div class="vsD" aria-hidden="true"><canvas></canvas><div class="vsM"><svg viewBox="0 0 120 93" preserveAspectRatio="none"><path fill-rule="evenodd" d="M-900-900H1020V993H-900z ${FORMA}"/><path class="fi" d="${FORMA}"/></svg></div></div>`);const V=inv.lastElementChild;lente(inv,V);
  /* si se conoce la medida del objeto, la luz lo abarca entero */const T=TUTG,den=p.x>T.x&&p.x<T.x+T.w&&p.y>T.y&&p.y<T.y+T.h,c=p.w?{x:p.x-p.w/2,y:p.y-p.h/2,w:p.w,h:p.h}:den?T:null;
  lz.insertAdjacentHTML('beforeend',c?`<span class="hal hal1 caja" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${MARCO}</span>`:`<span class="hal hal1" style="left:${p.x*100}%;top:${p.y*100}%">${MARCO}</span>`);
  const luzH=inv.querySelector('.hal');setTimeout(()=>{if(luzH.isConnected)ilumina(inv,luzH)},1500);
- setTimeout(()=>{V._sale=performance.now();V.classList.add('sale')},3600);setTimeout(()=>V.remove(),4150);
+ setTimeout(()=>quitaVisor(inv),3600);
  setTimeout(()=>{inv.querySelectorAll('.hal').forEach(h=>h.classList.add('va'));if(inv.querySelector('.luz')?._el===luzH)ilumina(inv);setTimeout(()=>inv.querySelectorAll('.hal.va').forEach(h=>h.remove()),700)},7600);
  setTimeout(()=>{b.classList.remove('on');b.classList.add('carga');b._fin=Date.now()+DESCANSO;b.style.setProperty('--dsc',DESCANSO+'ms');setTimeout(()=>{if(!b.isConnected)return;b.classList.remove('carga');b.animate([{scale:1},{scale:1.08,offset:.4},{scale:1}],{duration:520,easing:'cubic-bezier(.3,.9,.4,1)'});radDi(b,'¡Listo!',1800)},DESCANSO)},3900);guiaA(inv,'radar')}
 /* el paso de acercarse enseña lo que pasa: los dedos se separan (o la rueda gira) y la foto se acerca a la vez, con el mismo reloj. En cuanto el jugador toca, la foto es suya y solo sigue la mano */
@@ -408,7 +411,7 @@ function guiaP(inv,n){const g=inv.querySelector('.foco');if(!g)return;const L=GU
  bx.querySelector('.fe').innerHTML=P.fin?'':Array.from({length:L.length-1},(_,i)=>`<i class="${i<n?'h':i==n?'a':''}"></i>`).join('');bx.querySelector('.ft').textContent=P.t;bx.querySelector('.fs').textContent=P.s||'';
  const ok=bx.querySelector('.fok');ok.style.display=P.ok?'':'none';ok.textContent=P.ok||'';bx.classList.remove('nuevo');void bx.offsetWidth;bx.classList.add('nuevo');
  g.classList.toggle('apunta',!!P.f);if(P.fin||P.auto)setTimeout(()=>{if(g.isConnected&&+g.dataset.n==n)guiaP(inv,n+1)},P.auto||(P.t.length>30?3400:2000));const ge=g.querySelector('.gesto');const gn=P.a=='mueve'?0:P.a=='zoom'?1:2;ge.style.display=gn<2?'':'none';ge.className='gesto g'+gn;ge.style.left=ge.style.top=ge.style.opacity='';
- if(P.v){const el=inv.querySelector(P.f);if(el)setTimeout(()=>centra(inv,el),250)}
+ if(P.v){const el=inv.querySelector(P.f);if(el)setTimeout(()=>{if(!drag)centra(inv,el)},250)}
  if(P.a=='zoom'||P.f){let q=inv.querySelector(P.a=='zoom'?'.tutG':P.f);/* si se sabe cuánto mide el objeto, la luz lo abarca entero */if(P.v=='hs'&&q){const T=TUTG,i=INV[q.dataset.i];if(i&&i.x>T.x&&i.x<T.x+T.w&&i.y>T.y&&i.y<T.y+T.h)q=inv.querySelector('.tutG')}setTimeout(()=>{if(g.isConnected&&+g.dataset.n==n&&!g._w){ilumina(inv,q);inv.querySelector('.luz')._g=g}},P.v?500:60)}
  if(P.a=='zoom'){const s=st(inv),lz=inv.querySelector('.lz');vuela(inv,-(TUTG.x+TUTG.w/2-.5)*lz.offsetWidth*s.z,TOPE(inv)/2-(TUTG.y+TUTG.h/2-.5)*lz.offsetHeight*s.z,s.z)}}
 /* la vista entera, centrada: al saltar el tutorial y cuando pasa un rato sin tocar nada */
@@ -430,7 +433,7 @@ document.addEventListener('pointerdown',e=>{const inv=e.target.closest('.inv');i
  if(g){const pg=g.closest('.pg');inv.querySelector(`.hs[data-i="${pg.dataset.i}"]`).classList.add('ya');pg.remove();const n=inv.querySelectorAll('.hs.ya').length;const np=inv.closest('.s').querySelector('.np');if(np)np.textContent=n;guiaA(inv,'pista');return}
  if(e.target.closest('.pg'))return;
  if(e.target.closest('.rad2')){pulso(inv);return}
- e.preventDefault();/* mientras se mira con el visor, la cámara va sola */if(inv.querySelector('.vsD:not(.sale)'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ e.preventDefault();/* el visor lleva la cámara, pero manda el dedo: al tocar la foto se recoge y se puede mover */quitaVisor(inv);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(PT.size>2)return;if(PT.size==2){inv._s.mx=inv._s.vi=null;const [a,b]=[...PT.values()];drag={inv,pinch:Math.hypot(a.x-b.x,a.y-b.y),z:inv._s.z};return}
  drag={inv,x:e.clientX,y:e.clientY,ox:inv._s.x,oy:inv._s.y,t:e.target,mov:0,vx:0,vy:0,ux:e.clientX,uy:e.clientY,ut:performance.now()};inv._s.tx=inv._s.mx=inv._s.vi=null;inv.classList.add('mov')});
 document.addEventListener('pointermove',e=>{if(!drag)return;if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const {inv}=drag,s=inv._s;
@@ -438,14 +441,14 @@ document.addEventListener('pointermove',e=>{if(!drag)return;if(PT.has(e.pointerI
   const nz=Math.max(zmin(inv),Math.min(2.6,drag.z*Math.hypot(a.x-b.x,a.y-b.y)/drag.pinch)),r=nz/s.z;s.x=px-(px-s.x)*r;s.y=py-(py-s.y)*r;s.z=s.tz=nz;pon(inv);guiaA(inv,'mueve');if(nz>=zmin(inv)*1.12)guiaA(inv,'zoom');return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mov=Math.max(drag.mov,Math.hypot(dx,dy));{const t=performance.now(),d=Math.max(1,t-drag.ut),k=Math.min(1,d/60);drag.vx+=((e.clientX-drag.ux)/d-drag.vx)*k;drag.vy+=((e.clientY-drag.uy)/d-drag.vy)*k;drag.ux=e.clientX;drag.uy=e.clientY;drag.ut=t}meta(inv,drag.ox+dx,drag.oy+dy);if(drag.mov>60)guiaA(inv,'mueve')});
 document.addEventListener('pointerup',e=>{PT.delete(e.pointerId);if(!drag)return;const d=drag;if(d.pinch&&PT.size==1){const q=[...PT.values()][0];drag={inv:d.inv,x:q.x,y:q.y,ox:d.inv._s.x,oy:d.inv._s.y,t:d.inv,mov:99,vx:0,vy:0,ux:q.x,uy:q.y,ut:performance.now()};return}if(!d.pinch||PT.size==0){d.inv.classList.remove('mov');drag=null}
- if(!d.pinch&&d.mov>6&&!QUIETO&&performance.now()-d.ut<90)meta(d.inv,d.inv._s.mx+d.vx*190,d.inv._s.my+d.vy*190);if(d.pinch||d.mov>6)return;const inv=d.inv;
+ if(!d.pinch&&d.mov>6&&!QUIETO&&performance.now()-d.ut<90&&d.inv._s.mx!=null/* recién pellizcada no hay adónde deslizarse: antes saltaba al centro */)meta(d.inv,d.inv._s.mx+d.vx*190,d.inv._s.my+d.vy*190);if(d.pinch||d.mov>6)return;const inv=d.inv;
  const cu=d.t.closest('.cur');if(cu){if(!window.FLUJO_COSA)aviso(inv,cu.dataset.t);return}
   const gz=inv.querySelector('.foco');if(gz&&gz.dataset.a=='zoom'){const tg=inv.querySelector('.tutG'),q=tg.getBoundingClientRect();if(e.clientX>q.left-12&&e.clientX<q.right+12&&e.clientY>q.top-12&&e.clientY<q.bottom+12){viaja(inv,tg);return}}
   const ch=d.t.closest('.chp:not(.ya)');if(ch){ch.classList.add('ya');guiaA(inv,'chispa');const r0=inv.getBoundingClientRect(),r=ch.getBoundingClientRect(),cx=r.left+r.width/2-r0.left,cy=r.top+r.height/2-r0.top,bb=inv.closest('.s').querySelector('.barra .cara'),rb=bb?bb.getBoundingClientRect():{left:r0.left+30,top:r0.top+30,width:0,height:0};
   inv.insertAdjacentHTML('beforeend',`<span class="chV" style="left:${cx}px;top:${cy}px;--tx:${rb.left+rb.width/2-r0.left-cx}px;--ty:${rb.top+rb.height/2-r0.top-cy}px"><img class="chI" src="img/ic_moneda.webp" alt=""><i class="chL"></i></span>`);const v=inv.lastElementChild;setTimeout(()=>v.remove(),2200);cuRecibe(bb,1400);setTimeout(()=>{if(!window.FLUJO_COSA)aviso(inv,'¡Chispa guardada! Te servirá en los retos.')},1500);return}
  const h=d.t.closest('.hs:not(.ya)');if(h){if(!cerca(inv)){viaja(inv,h);if(window.FLUJO){const t0=Date.now(),t=setInterval(()=>{if(!inv.isConnected||drag||Date.now()-t0>2400){clearInterval(t);return}/* en cuanto la cámara ha llegado casi del todo: la tarjeta sale del objeto mientras termina de posarse, sin parón en medio */if(cerca(inv)&&(!inv._s.vi||Date.now()-t0>420)){clearInterval(t);if(!drag)abrir(inv,h.dataset.i)}},30)}return}abrir(inv,h.dataset.i);return}
  const ha=d.t.closest('.hal');if(ha){viaja(inv,ha);return}});
-document.addEventListener('wheel',e=>{const inv=e.target.closest('.inv');if(!inv)return;e.preventDefault();if(inv.querySelector('.vsD:not(.sale)'))return;st(inv);const r=inv.getBoundingClientRect();zoomA(inv,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.addEventListener('wheel',e=>{const inv=e.target.closest('.inv');if(!inv)return;e.preventDefault();quitaVisor(inv);st(inv);const r=inv.getBoundingClientRect();zoomA(inv,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 
 const PASO1={'Leer la fecha':1,'Elegir estantería':4};
 document.addEventListener('click',e=>{if(window.FLUJO)return;/* el juego real repinta él mismo (flujos.js): aquí solo la maqueta */const ir=e.target.closest('.irp,.stp2 .pend');if(!ir)return;const h=ir.closest('.hoja.r'),pend=h&&h.querySelector('.stp2 .pend');if(!pend)return;const i=PASO1[pend.textContent.trim()];if(i==null)return;

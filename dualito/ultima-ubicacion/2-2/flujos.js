@@ -101,6 +101,8 @@ add('portada',{k:'portada',g:'Inicio',t:'Portada'});
   return {entra:r.charla&&r.charla.length?k+'h':r.calienta?k+'r':k+'i',sale:k+'e',des:des?k+'d':null}};
  CASO.pasos.forEach((p,i)=>{let id=p.id||p.k+i;
   if(p.k=='lugar'){nl++;g=`${nl} · ${p.nombre}`;add(id,{...p,g,t:`Lugar: ${p.nombre}`});enlaza(id)}
+  /* «En casos anteriores» (Alberto, 2-1): es una conversación, pero en película: sin barra, sin nadie de pie y con una foto en movimiento por página. El sitio que viene detrás enseña antes la carátula del caso */
+  else if(p.k=='antes'){add(id,{...p,k:'charla',peli:1,g:'Inicio',t:'En casos anteriores',L:p.lineas,objetivo:''});enlaza(id);const q=CASO.pasos.slice(i+1).find(x=>x.k=='lugar');if(q)q.caratula=1}
   else if(p.k=='charla'){add(id,{...p,g,t:p.titulo||'Charla: '+p.objetivo,L:p.lineas});enlaza(id)}
   else if(p.k=='imagen'){add(id,{...p,g,t:'Imagen de apoyo'});enlaza(id)}
   else if(p.k=='investigar'){add(id,{...p,g,t:'Investigar: '+p.objetivo});enlaza(id);
@@ -154,12 +156,17 @@ const PELI=(()=>{let s=9,r=()=>(s=(s*16807)%2147483647)/2147483647,h='';const M=
  for(let i=0;i<26;i++)h+=`<svg class="mo${i%3?'':' cl'}" viewBox="0 0 18 16" style="--x:${(r()*92+2).toFixed(1)}%;--y:${(r()*88+3).toFixed(1)}%;--z:${(7+r()*13).toFixed(1)};--g:${(r()*360).toFixed(0)}deg;--t:${(1.3+r()*1.9).toFixed(2)}s;--d:${(-r()*3).toFixed(2)}s"><path d="${M[i%4]}"/></svg>`;
  for(let i=0;i<5;i++)h+=`<svg class="pe" viewBox="0 0 60 40" style="--x:${(6+r()*82).toFixed(0)}%;--y:${(12+r()*66).toFixed(0)}%;--g:${(r()*360).toFixed(0)}deg;--t:${(3.1+r()*2.4).toFixed(2)}s;--d:${(-r()*5).toFixed(2)}s"><path d="${['M2 30Q14 2 30 18T58 8','M4 6Q30 40 34 18T56 30','M2 20Q20 8 32 24Q40 36 50 22'][i%3]}"/></svg>`;
  return `<div class="fPeli" aria-hidden="true"><i class="gr"></i><i class="lz2"></i>${h}<i class="ra"></i><i class="ra b"></i><i class="ra c"></i><i class="bo"></i></div>`})();
+/* las páginas de «En casos anteriores»: una foto por página, cada una con su movimiento. l[3]: {foto, x (qué parte se ve, 0 a 1), gente:[posturas], lado} */
+const enPeli=st=>`<div class="fAnt">${st.L.map((l,i)=>{const q=l[3]||{};return q.foto?`<div class="fAnP${i%2?' otra':''}" data-i="${i}"><img class="fAnF" src="img/${q.foto}" alt="" style="object-position:${(q.x??.5)*100}% 50%">${(q.gente||[]).map((g,j,a)=>`<img class="fAnG" src="img/${/^(dn|dua)_/.test(g)?g.replace('dua_','dn_'):`pz2/${g}_base`}.webp" alt="" style="--gx:${a.length>1?[27,73][j]:(q.lado??.7)*100}%">`).join('')}</div>`:''}).join('')}<div class="fAnV"></div>${PELI}<i class="fB1"></i><b class="fAnT">En casos anteriores</b></div>`;
+/* la foto de esta página; si la frase no trae, sigue la de antes */
+const pagPeli=(c,i)=>{let j=i;while(j>0&&!(c.st.L[j][3]||{}).foto)j--;SS().forEach(sc=>{const a=sc.querySelector('.fAnt');if(!a)return;a.classList.toggle('pri',i==0);a.querySelectorAll('.fAnP').forEach(f=>{const si=+f.dataset.i==j;f.classList.toggle('on',si);if(si)f.classList.add('ya')})})};
+const rotCaso=()=>{const t=JUEGO?nomCaso():CASO.titulo.join(' ').replace(/^y /,'');return t[0].toUpperCase()+t.slice(1)};
 /* ---------- pantallas ---------- */
 const PINTA={
  portada:(st,m)=>`<div class="halo"></div><i class="rayo r1"></i><i class="rayo r2"></i><i class="rayo r3"></i><div class="cent">${D.D}${D.marca(...CASO.titulo)}${guardada()?`<button class="b p xl fGo" data-sigue="1">Continuar</button><button class="fCero">Empezar de cero</button>`:'<button class="b p xl fGo">Empezar</button>'}</div>${D.firma}`,
  /* cambio de lugar (Alberto, 31-12): sin hora escrita, sin visor y sin marco. Manda el cielo, que dice si es mañana, tarde o noche (st.momento), y la calle de la portada, sin coches, pasa detrás de los tres en miniatura. Un juego sin paisaje conserva los tejados de antes */
- lugar:(st,m)=>`<div class="lgf ${MOM[st.momento]||'man'}">${CALLE?'':D.SKY}</div>${CALLE?PAISAJE.html(CALLE,{base:'../img/',sinCoches:true,ritmo:.42,farolas:true,delante:MINIS}):''}<div class="lg fLug${CALLE?' conC':''}"><div class="info"><small class="tipo">${esc(st.tipo)}</small><b>${esc(st.nombre)}</b></div></div>`,
- charla:(st,m)=>`${st.tutR?fondoReto(st,m):foto(st,m)}<div class="cv fcv" data-boca="mueve"></div>${st.tutR?barraRe(CASO.retos[st.reto]):barraN(st.objetivo)}<div class="panel fPan"><div class="tx"><span class="quien"></span><p class="dice"></p></div><div class="bots"><button class="b at fAt" aria-label="Atrás">${VUELVE}</button>${D.SIG('Siguiente','fSig')}</div>${TRI}</div>`,
+ lugar:(st,m)=>`<div class="lgf ${MOM[st.momento]||'man'}">${CALLE?'':D.SKY}</div>${CALLE?PAISAJE.html(CALLE,{base:'../img/',sinCoches:true,ritmo:.42,farolas:true,delante:MINIS}):''}<div class="lg fLug${CALLE?' conC':''}${st.caratula?' conCar':''}">${st.caratula?`<div class="info car"><small class="tipo">${JUEGO?'Caso '+JUEGO.caso:'Caso nuevo'}</small><b>${esc(rotCaso())}</b></div>`:''}<div class="info"><small class="tipo">${esc(st.tipo)}</small><b>${esc(st.nombre)}</b></div></div>`,
+ charla:(st,m)=>`${st.peli?enPeli(st):st.tutR?fondoReto(st,m):foto(st,m)}<div class="cv fcv" data-boca="mueve"></div>${st.peli?'':st.tutR?barraRe(CASO.retos[st.reto]):barraN(st.objetivo)}<div class="panel fPan"><div class="tx"><span class="quien"></span><p class="dice"></p></div><div class="bots"><button class="b at fAt" aria-label="Atrás">${VUELVE}</button>${D.SIG('Siguiente','fSig')}</div>${TRI}</div>`,
  investigar:(st,m)=>invHtml(st,m),
  imagen:(st,m)=>`<div class="fImg"><img src="img/${st.foto}" alt="${esc(st.alt||'')}"></div><span class="insT fOn">Toca para seguir</span>`,
  intro:(st,m)=>{const r=CASO.retos[st.reto];return `${fondoReto(st,m)}${barraRe(r)}<div class="pts os fPts">${D.DM}<h3><small>${numR(r)}</small>${esc(r.nombre)}</h3>${r.equipo?`<p class="fEqu">${RZ.pantalla('azul')}${RZ.pantalla('naranja')}Junto a otro equipo</p>`:r.pizarra?`<p class="fEqu">${RZ.COL.map(RZ.pantalla).join('')}${r.pizarra=='una'?'Todos a una':'Competición'}</p>`:''}${r.plus||r.pizarra?'<span class="fNum fExt">Solo por gusto</span>':`<span class="fNum"><b>${G.R[st.reto].vale}</b> puntos</span>`}${D.SIG('Empezar','fGo')}</div>`},
@@ -183,7 +190,7 @@ const codNota=()=>NAV?PARTIDA.texto(JUEGO.id,JUEGO.enlace,JUEGO.caso):NOTA.codig
 const todoHecho=()=>Object.keys(CASO.retos).every(k=>CASO.retos[k].plus||CASO.retos[k].pizarra||G.R[k].ok);
 const botPlus=st=>!CASO.plus?'':todoHecho()?`<button class="b p fPlus"><span>${G.R[CASO.plus].ok?'Puzle plus resuelto':'Abrir el puzle plus'}</span>${D.sv('<path d="M9.5 6l6 6-6 6"/>')}</button>`:'<p class="fPlusNo">El puzle plus se abre al resolver todos los retos</p>';
 const objDe=st=>{if(st.objetivo)return st.objetivo;const h=S[st.reto+'h'];return h?h.objetivo:''};
-const OSC=st=>['intro','reto','comp','toalla','fallo','puntos','resp','cierre'].includes(st.k);
+const OSC=st=>st.peli||['intro','reto','comp','toalla','fallo','puntos','resp','cierre'].includes(st.k);
 
 /* ---------- precarga: nunca se ve una pantalla en blanco ---------- */
 const LISTA=new Map();
@@ -244,7 +251,7 @@ function cruza(sc,g,st,prev){const q=s=>sc.querySelector(':scope>'+s),h=s=>g.que
  fuera(h('.cmp'),{duration:260});fuera(h('.fImg'));fuera(h('.fCine'));fuera(h('.pie'),{duration:200});fuera(h('.ayu'),{duration:200});
  setTimeout(()=>g.remove(),aIntro?1000:760)}
 const velo=(s,css,cls='')=>{const o=document.createElement('div');o.className='viaje '+cls;o.style.cssText+=';pointer-events:auto;'+css;s.parentElement.appendChild(o);return o};
-const pone=(st,hs)=>{SS().forEach((sc,i)=>{sc.className='s pal5 '+(['comp','toalla'].includes(st.k)?'':'palCO ')+'f-'+st.k;sc.innerHTML=hs[i];sc.closest('.mv')?.classList.toggle('osc',OSC(st))})};
+const pone=(st,hs)=>{SS().forEach((sc,i)=>{sc.className='s pal5 '+(['comp','toalla'].includes(st.k)?'':'palCO ')+'f-'+st.k+(st.peli?' f-antes':'');sc.innerHTML=hs[i];sc.closest('.mv')?.classList.toggle('osc',OSC(st))})};
 
 async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;const yo=++vez,ant=S[FL.cur];if(FL.sal){FL.sal();FL.sal=null}
  /* la charla que sigue a otra charla en el mismo sitio no cambia de pantalla: nadie se mueve y sigue el diálogo */
@@ -259,11 +266,11 @@ async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;con
   if(ant)SS().forEach(s=>s.classList.add('fEspera'));/* sigue la pantalla de antes: el botón pulsado late para que se vea que ha respondido */
   else{pone(st,hs);SS().forEach(s=>{s.classList.add('fEsq','fEsqP');tarda(s);const o=s.querySelector('.fHoja');if(o)fija(o,st.reto)});document.body.classList.add('fListo');LETRAS.then(()=>SS().forEach(s=>s.classList.remove('fEsq')))}
   await todo;SS().forEach(s=>s.classList.remove('fEspera'))}
- if(!tipo)tipo=!ant?'corte':ant.k=='charla'&&ant.fondo=='puerta'&&st.fondo!='puerta'&&st.k!='portada'?'umbral':ant.k=='portada'&&st.k=='lugar'?FL.entrada:st.k=='comp'||st.k=='toalla'?'telon':st.k=='lugar'||ant.k=='lugar'||[st.k,ant.k].some(k=>k=='imagen'||k=='cierre')||st.k=='portada'||st.k=='final'?'negro':'cruza';
+ if(!tipo)tipo=!ant?'corte':st.peli||ant.peli?'negro':ant.k=='charla'&&ant.fondo=='puerta'&&st.fondo!='puerta'&&st.k!='portada'?'umbral':ant.k=='portada'&&st.k=='lugar'?FL.entrada:st.k=='comp'||st.k=='toalla'?'telon':st.k=='lugar'||ant.k=='lugar'||[st.k,ant.k].some(k=>k=='imagen'||k=='cierre')||st.k=='portada'||st.k=='final'?'negro':'cruza';
  if(REDUCE&&!['corte','negro'].includes(tipo))tipo='negro';
  FL.cur=id;FL.hist.push(id);document.body.dataset.paso=id;const listo=t=>{setTimeout(()=>{escudo.forEach(e=>e.remove());ocupado=0},t)};
  if(tipo=='corte'){pone(st,hs);inicia(st,0,ant);listo(0)}
- else if(tipo=='cruza'){SS().forEach((sc,i)=>{const g=sombra(sc);sc.className='s pal5 '+(['comp','toalla'].includes(st.k)?'':'palCO ')+'f-'+st.k;sc.innerHTML=hs[i];sc.closest('.mv')?.classList.toggle('osc',OSC(st))});
+ else if(tipo=='cruza'){SS().forEach((sc,i)=>{const g=sombra(sc);sc.className='s pal5 '+(['comp','toalla'].includes(st.k)?'':'palCO ')+'f-'+st.k+(st.peli?' f-antes':'');sc.innerHTML=hs[i];sc.closest('.mv')?.classList.toggle('osc',OSC(st))});
   inicia(st,1,ant);SS().forEach(sc=>{const g=sc.nextElementSibling;if(g&&g.classList.contains('fSom'))cruza(sc,g,st,ant)});listo(st.k=='comp'||st.k=='toalla'?300:st.k=='intro'?900:560)}
  else try{await TR[tipo](st,hs,ant,listo)}catch(err){/* si una transición falla, la pantalla entra igual y el juego sigue */console.warn(err);document.querySelectorAll('.viaje').forEach(e=>e.remove());pone(st,hs);inicia(st,0,ant);listo(0)}
  document.body.classList.add('fListo');SS().forEach(tarda);marca();barPaso();guarda()}
@@ -339,7 +346,8 @@ function apunta(st){const k=st.k=='resp'?st.reto:G.porAp;if(!k||!CASO.retos[k]?.
 function sigueVuelo(o,id){const k=FL.vuelo?.k?.[id];if(!k||!o)return;o.style.transform='none';o.style.opacity=1;o.animate(k,{duration:REDUCE?1:VUELO,fill:'both'}).currentTime=Math.min(REDUCE?1:VUELO,performance.now()-FL.vuelo.t);return 1}
 function inicia(st,modo){camara();if(st.k!='resp')apunta(st);
  if((st.k=='lugar'||st.k=='final')&&CALLE)SS().forEach(sc=>{const i=document.createElement('i');i.style.cssText='position:absolute;width:calc(100*var(--u))';sc.append(i);const u=i.offsetWidth/100;i.remove();PAISAJE.arranca(sc,u||1);alumbra(sc)});
- if(st.k=='lugar')setTimeout(activo(st,()=>pasa(st.next)),4700);
+ /* con carátula, primero se lee el título del caso y después, andando por la misma calle, el sitio al que se va */
+ if(st.k=='lugar'){if(st.caratula)setTimeout(activo(st,()=>SS().forEach(s=>s.querySelector('.fLug')?.classList.add('ya'))),3700);setTimeout(activo(st,()=>pasa(st.next)),st.caratula?7900:4700)}
  if(st.k=='charla')charla(st,modo);
  if(st.k=='investigar'){SS().forEach(sc=>invPon(sc,st));if(G.found[st.id].size>=st.pistas.length&&!st.P.some(porHacer))setTimeout(activo(st,()=>cuando(()=>pasa(st.next))),1600)}
  if(st.k=='resp')SS().forEach(sc=>escribe(sc.querySelector('.dice'),sc.querySelector('.dice').dataset.t,500));
@@ -390,12 +398,12 @@ const apaga=(b,si)=>{if(!b)return;b.classList.toggle('dis',!!si);si?b.setAttribu
 function finTut(c){const L=c.st.L,i=c.i,T=j=>/Cuaderno/.test((L[j]&&L[j][3]||{}).espera);if(c._ft||!L.some((_,j)=>T(j)))return;let a=-1,z=-1;L.forEach((_,j)=>{if(T(j)){if(a<0)a=j;z=j}});if(i<a||i>z)return;c._ft=1;clearInterval(c.t);clearTimeout(c.tt);SS().forEach(s=>{quitaAqui(s);senal(s,0);quitaVelo(s);mano(s)});c.tt=setTimeout(()=>{c._ft=0;if(FL.c===c&&S[FL.cur]===c.st)z+1<L.length?linea(c,z+1):pasa(siguiente(c.st.id))},260)}
 window.FLUJO_CIERRA=()=>{const c=FL.c;if(c&&S[FL.cur]===c.st&&!SS().some(s=>s.querySelector('.cuB:not(.cierra)')))finTut(c)};
 const tope=(L,i)=>{const A=L.findIndex(z=>(z[3]||{}).espera=='abrirCuaderno'),Z=L.findIndex(z=>(z[3]||{}).espera=='cerrarCuaderno');return A<0||i<A?0:i<=Z?i:Z+1};
-function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pri=c.i<0;c.i=i;const x={...(l[3]||{})};suena('linea',{quien:l[0],texto:l[2],voz:x.voz});if(x.espera=='puerta')delete x.espera;
+function linea(c,i,modo){const L=c.st.L,l=L[i],{e,pose}=estado(L,i,c.b);const pri=c.i<0;c.i=i;if(c.st.peli){pagPeli(c,i);if(pri){c.lock=performance.now()+1900;SS().forEach(sc=>an(sc.querySelector('.fPan'),[{translate:'0 104%'},{translate:'0 0'}],{duration:620,delay:1500}))}}const x={...(l[3]||{})};suena('linea',{quien:l[0],texto:l[2],voz:x.voz});if(x.espera=='puerta')delete x.espera;
  SS().forEach(sc=>{const cv=sc.querySelector('.fcv');if(!cv)return;cv.classList.toggle('uno',!(e.izq&&e.der));humanos(cv,e,pose,pri,modo);dualito(cv,sc.id,e,pose,pri,modo,l[0]=='dua',ATIENDE(L,i,e));
   cv.querySelectorAll('.cvf').forEach(f=>{const on=f.classList.contains('q-'+l[0]);f.classList.toggle('on',on);f.classList.toggle('off',!on)});delete cv.dataset.hab;
   if(l[0]=='nar'){narra(sc,l);return}
   const p=sc.querySelector('.fPan:not(.fNarr)');sc.querySelector('.fNarr')?.remove();p.style.visibility='';/* la frase de antes podía ser del narrador */const q=p.querySelector('.quien'),d=p.querySelector('.dice');const cambia=q.textContent!=NOM[l[0]];q.textContent=NOM[l[0]];q.style.setProperty('--qc',D.C[l[0]]);if(cambia&&!pri)an(q,[{opacity:0},{opacity:1}],{duration:180});
-  d._hab='q-'+l[0];d._pi=x.piensa;d.style.setProperty('--qc',D.C[l[0]]);/* piensa: lo que se calla, debajo de la frase, entre paréntesis, en cursiva y en su color (los paréntesis los pone el motor) */escribe(d,l[2],pri?(modo==2?1250:modo?760:200):60);
+  d._hab='q-'+l[0];d._pi=x.piensa;d.style.setProperty('--qc',D.C[l[0]]);/* piensa: lo que se calla, debajo de la frase, entre paréntesis, en cursiva y en su color (los paréntesis los pone el motor) */escribe(d,l[2],pri?(c.st.peli?2000:modo==2?1250:modo?760:200):60);
   const b=p.querySelector('.fSig'),at=p.querySelector('.fAt');b.firstChild.textContent=i<L.length-1?'Siguiente':x.boton||'Seguir';apaga(at,i<=tope(L,i));apaga(b,x.espera);tutorialC(sc,x,L.slice(0,i+1).some(z=>/Cuaderno/.test((z[3]||{}).espera))&&L.slice(i).some(z=>/Cuaderno/.test((z[3]||{}).espera)))});
  clearInterval(c.t);clearTimeout(c.tt);if(x.espera=='abrirCuaderno')c.t=setInterval(()=>{if(FL.c!==c||S[FL.cur]!==c.st){clearInterval(c.t);return}if(SS().some(s=>s.querySelector('.cuB:not(.cierra)'))){clearInterval(c.t);/* el velo de «Toca aquí» se cruza con el del cuaderno en ese mismo instante: ni dos oscuros a la vez ni un salto después */SS().forEach(s=>{quitaAqui(s);senal(s,0);quitaVelo(s)});c.tt=setTimeout(()=>{if(FL.c===c&&c.i==i&&!c._ft&&i<L.length-1)linea(c,i+1)},640)}},30)}
 document.addEventListener('click',e=>{const s=e.target.closest('.s.fCierra');if(s&&e.target.closest('.fPan')&&!e.target.closest('.fSalta'))D.cuCierra(s)});/* tocar el cuadro también es «fuera» */
@@ -479,7 +487,7 @@ function invHtml(st,m){window.INVOBJ=esc(st.objetivo);const c=COORD[st.id],Q=cos
 function invPon(sc,st){const inv=sc.querySelector('.inv'),lz=inv.querySelector('.lz');sc.querySelector('.fPre')?.remove();lz.style.backgroundImage=`url(img/${FONDO[st.fondo].i})`;const F=G.found[st.id];
  st.P.forEach((p,i)=>{if(F.has(p.i))lz.querySelector(`.hs[data-i="${i}"]`).classList.add('ya')});sc.querySelector('.np').textContent=F.size;G.chOk[st.id].forEach(i=>lz.querySelector(`.chp[data-k="${i}"]`)?.classList.add('ya'));
  /* el tutorial solo sale en el primer escenario y una vez */
- const fo=inv.querySelector('.foco');if(!st.tutorial||G.tutInv)fo.remove();
+ if(F.size)G.tutInv=1;/* quien vuelve con una pista ya sabe buscar: no se empieza otra vez */const fo=inv.querySelector('.foco');if(!st.tutorial||G.tutInv)fo.remove();
  /* una pista guardada cuyo reto sigue sin hacer late: al tocarla se vuelve al reto */
  st.P.forEach((p,i)=>{if(F.has(p.i)&&porHacer(p))lz.querySelector(`.hs[data-i="${i}"]`).classList.add('pend')})}
 const porHacer=p=>p.reto&&!G.R[p.reto].ok&&!G.R[p.reto].toalla;
