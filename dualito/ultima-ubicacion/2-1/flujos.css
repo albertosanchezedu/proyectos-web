@@ -471,6 +471,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fHoja .lab.fDoc img,.solc .lab.fDoc img{height:calc(120*var(--u))!important;object-fit:cover;border-radius:calc(6*var(--u));margin:0 0 calc(4*var(--u))}
 .mv .fHoja .cajas3 .lab.fDoc p{padding:calc(2*var(--u)) 0;font-size:calc(12.5*var(--u))}.mv .fHoja .cajas3 .lab.fDoc p :is(b,mark){font-size:calc(12.5*var(--u))}
 .mv .fHoja .lab.fDoc img,.mv .solc .lab.fDoc img{height:calc(84*var(--u))!important}.mv .fHoja .cajas3 .lab.fDoc img{height:calc(64*var(--u))!important}
+/* puzle plus en el final */
+.s .finP .b.p.fPlus{background:var(--nar);color:#15131c}.finP .fPlusNo{margin:0;text-align:center;font:600 calc(15*var(--u))/1.35 Int;color:#4a4752}.fNum.fExt{font:700 calc(24*var(--u))/1.2 Bri}
+/* pestañas de un reto: el número sale de su orden, y con tres o cuatro partes van en una sola fila */
+.fTabs{counter-reset:pt}.fTabs button{counter-increment:pt}.hoja.r.fHoja .stp2.fTabs button[data-p]:before{content:counter(pt)!important}
+.stp2.fTabs:has(button:nth-child(3)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.mv .hoja.r.fHoja .stp2.fTabs:has(button:nth-child(4)) button{flex-direction:column!important;gap:calc(4*var(--u))!important;font-size:calc(13.5*var(--u))!important;padding-inline:calc(2*var(--u));min-height:calc(66*var(--u))!important}
 /* final dentro de una partida: título del caso y salidas, dos botones gemelos bajo el código de nota */
 .finP h3 small{display:block;margin-top:calc(10*var(--u));font:600 calc(20*var(--u))/1.2 Int;letter-spacing:0;color:var(--mute)}.mv .finP h3 small{font-size:calc(16*var(--u));margin-top:calc(6*var(--u))}
 /* «Apuntes» y «Capítulos»: las dos mitades de un solo botón, más pequeño, debajo del principal, como en la portada (Alberto, 2-1) */

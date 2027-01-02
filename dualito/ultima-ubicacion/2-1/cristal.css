@@ -27,6 +27,7 @@
 /* la letra va dentro de su caja, en la cabecera de la etiqueta: nunca pisa a la de al lado */
 .duo .s.s .cj.cj>i{position:absolute!important;z-index:2;left:calc(24*var(--u))!important;top:calc(17*var(--u))!important;right:auto!important;width:calc(24*var(--u))!important;height:calc(24*var(--u))!important;font-size:calc(13*var(--u))!important;display:grid;place-items:center;background:var(--gd)!important;color:#fff!important;border-radius:50%;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff8c,0 0 0 calc(1*var(--u)) #15131c66!important}
 .duo .s.s .cj.cj:has(>i) .cab2{padding-left:calc(31*var(--u))!important;min-height:calc(20*var(--u));align-items:center}
+.duo .mv .s.s .cajas3:not(.fLarga) .cj.cj>i{left:calc(17*var(--u))!important;top:calc(9*var(--u))!important;width:calc(21*var(--u))!important;height:calc(21*var(--u))!important;font-size:calc(12*var(--u))!important}
 .duo .mv .s.s .fLarga .cj.cj>i{left:calc(8*var(--u))!important;top:calc(7*var(--u))!important;width:calc(19*var(--u))!important;height:calc(19*var(--u))!important;font-size:calc(11*var(--u))!important}
 .duo .mv .s.s .fLarga .cj.cj .cab2{padding-left:calc(20*var(--u))!important;min-height:0}
 .duo .s.s .cj.elg.cj>i{background:#ef7d22!important;color:#1c0d02!important}
