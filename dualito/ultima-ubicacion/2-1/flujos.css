@@ -599,3 +599,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fLug.conCar .info.car{animation:fLugT .8s cubic-bezier(.22,1,.36,1) .35s backwards!important}
 .fLug.conCar:not(.ya) .info:not(.car){opacity:0;translate:0 30%}.fLug.conCar.ya .info.car{opacity:0;translate:0 -30%}.fLug.conCar.ya .info:not(.car){transition-delay:.35s}
 @media(prefers-reduced-motion:reduce){.fAnF,.fAnG,.fAnT,.fLug.conCar .info.car{animation:none!important}.fAnT,.fLug.conCar .info.info{transition:none}}
+
+/* la persona que está en la foto de investigar: no se señala con marcos, solo con la luz cuando ya toca hablar con ella */
+.inv .ge{position:absolute;translate:-50% -50%;cursor:pointer;border-radius:calc(30*var(--u))}
