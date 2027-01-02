@@ -747,3 +747,12 @@ html.grande .mv.mapa .at{top:calc(8*var(--u))}
 
 /* la onda que sale al tocar la escena (onda, pantallas.js) */
 .inv .onda{position:absolute;z-index:6;width:calc(76*var(--u));height:calc(76*var(--u));margin:calc(-38*var(--u)) 0 0 calc(-38*var(--u));border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#ffffff1f 40%,#ffffff59 78%,#fffffff0 90%,#fff 96%,#fff0);box-shadow:0 0 calc(9*var(--u)) #15131c4d,inset 0 0 calc(8*var(--u)) #15131c26}
+/* «En casos anteriores»: el cuadro del diálogo es aquí la franja negra de abajo. Letra de «Caso cerrado» y el mismo aviso latiendo cuando la frase ha terminado */
+.duo :is(.pc,.mv) .s.s.s.s.f-antes .panel.fPan.fPan.fPan{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:var(--fa)!important;min-height:0!important;padding:0 max(9%,50% - 560*var(--u)) calc(var(--sb,0px) + 46*var(--u))!important;display:grid!important;grid-template-columns:100%!important;gap:0!important;place-items:center!important;z-index:4}
+.duo :is(.pc,.mv) .s.s.s.s.f-antes .panel.fPan.fPan.fPan:after,.duo :is(.pc,.mv) .s.s.s.s.f-antes .fPan .quien{display:none!important}
+.duo :is(.pc,.mv) .s.s.s.s.f-antes .fPan.fPan.fPan .tx{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+.duo :is(.pc,.mv) .s.s.s.s.f-antes .fPan.fPan.fPan .dice{font:700 calc(34*var(--u))/1.22 Bri!important;letter-spacing:-.015em;text-align:center!important;text-wrap:balance!important;max-width:none!important;width:100%!important;color:#fff1dc!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;transition:opacity .4s}
+.duo .mv .s.s.s.s.f-antes .fPan.fPan.fPan .dice{font-size:calc(22*var(--u))!important}
+.duo .s.s.f-antes .fPan>.fToca{bottom:calc(var(--sb,0px) + 22*var(--u));z-index:1;color:#fff1dc}.duo .s.s.f-antes .fPan.fLis>.fToca{opacity:1;animation:fTq 1.5s ease-in-out infinite alternate}
+.duo .s.s.s.s.f-antes .fPan.fPan.fPan .bots .fAt.fAt{color:#fff1dc!important}.duo .s.fAnFin .fPan .dice{opacity:0}
+@media(prefers-reduced-motion:reduce){.duo .s.s.f-antes .fPan.fLis>.fToca{animation:none}}
