@@ -332,7 +332,7 @@ function vuela(inv,x,y,z,mas=1){const s=st(inv),a={x:s.x,y:s.y,z:s.z};z=Math.max
  s.vi={c0:[a.x/a.z,a.y/a.z],c1:[x/z,y/z],l0:Math.log(a.z),l1:Math.log(z),t0:performance.now(),d:Math.min(1700,760+q*900)*mas}}
 function paso(inv){const s=inv._s;if(!s)return;let mov=0;
  /* con el dedo puesto, la cámara no se va sola */if(s.vi&&drag&&drag.inv===inv)s.vi=null;
- if(s.vi){const v=s.vi,p=Math.min(1,(performance.now()-v.t0)/v.d),e=p*p*p*(p*(6*p-15)+10);s.z=Math.exp(v.l0+(v.l1-v.l0)*e);s.x=(v.c0[0]+(v.c1[0]-v.c0[0])*e)*s.z;s.y=(v.c0[1]+(v.c1[1]-v.c0[1])*e)*s.z;if(p>=1){s.vi=null;s.tz=s.z}pon(inv);if(s.z>=zmin(inv)*1.12)guiaA(inv,'zoom');return}
+ if(s.vi){const v=s.vi,p=Math.min(1,(performance.now()-v.t0)/v.d),e=p*p*p*(p*(6*p-15)+10);s.z=Math.exp(v.l0+(v.l1-v.l0)*e);s.x=(v.c0[0]+(v.c1[0]-v.c0[0])*e)*s.z;s.y=(v.c0[1]+(v.c1[1]-v.c0[1])*e)*s.z;if(p>=1){s.vi=null;s.tz=s.z}pon(inv);if(!v.no&&s.z>=zmin(inv)*1.12)guiaA(inv,'zoom');return}
 const ah=performance.now(),dt=Math.min(50,ah-(s.t||ah-16));s.t=ah;
  if(s.mx!=null){const k=1-Math.exp(-dt/(inv.classList.contains('mov')?55:190));s.x+=(s.mx-s.x)*k;s.y+=(s.my-s.y)*k;if(!inv.classList.contains('mov')&&Math.hypot(s.mx-s.x,s.my-s.y)<.3){s.x=s.mx;s.y=s.my;s.mx=null}pon(inv);return}
  const px=s.x,py=s.y,pz=s.z;
@@ -406,14 +406,14 @@ function GUIA2(m){const h=m=='h';return [
 function centra(inv,el){const s=st(inv),lz=inv.querySelector('.lz'),fx=parseFloat(el.style.left)/100,fy=parseFloat(el.style.top)/100,z=Math.max(s.z,zmin(inv)*1.35);vuela(inv,-(fx-.5)*lz.offsetWidth*z,TOPE(inv)/2-(fy-.5)*lz.offsetHeight*z,z)}
 /* «arrastra para mirar» solo sale si la foto no cabe entera en la pantalla */
 const seMueve=inv=>{const lz=inv.querySelector('.lz'),z=zmin(inv);return lz.offsetWidth*z-inv.offsetWidth>12||lz.offsetHeight*z-(inv.offsetHeight-TOPE(inv))>12};
-function guiaP(inv,n){const g=inv.querySelector('.foco');if(!g)return;const L=GUIA2(g.dataset.m).filter(P=>P.a!='mueve'||seMueve(inv));g.classList.remove('calla');ilumina(inv);/* si ya ha cogido una chispa por su cuenta, ese paso sobra */if(L[n]&&L[n].a=='chispa'&&inv.querySelector('.chp.ya'))n++;if(n>=L.length){g.classList.add('fuera');setTimeout(()=>g.remove(),350);/* al terminar, vuelve a la vista completa, salvo que el visor acabe de llevar a una pista */if(!g._no)vuela(inv,0,TOPE(inv)/2,zmin(inv));return}
+function guiaP(inv,n){const g=inv.querySelector('.foco');if(!g)return;const T=GUIA2(g.dataset.m);/* en ordenador la foto cabe entera y no habría nada que arrastrar: el tutorial empieza un poco más cerca y, al pasar al zoom, se vuelve a ver entera (Alberto, 2-1) */if(n==0&&T[0].a=='mueve'&&!seMueve(inv)){g._mv=1;const s=st(inv),z=zmin(inv)*1.32;s.x*=z/s.z;s.y=TOPE(inv)/2+(s.y-TOPE(inv)/2)*z/s.z;s.z=s.tz=z;pon(inv)}const L=T.filter(P=>P.a!='mueve'||g._mv||seMueve(inv));g.classList.remove('calla');ilumina(inv);/* si ya ha cogido una chispa por su cuenta, ese paso sobra */if(L[n]&&L[n].a=='chispa'&&inv.querySelector('.chp.ya'))n++;if(n>=L.length){g.classList.add('fuera');setTimeout(()=>g.remove(),350);/* al terminar, vuelve a la vista completa, salvo que el visor acabe de llevar a una pista */if(!g._no)vuela(inv,0,TOPE(inv)/2,zmin(inv));return}
  const P=L[n];g.dataset.n=n;inv.dataset.tn=P.a=='zoom'?1:P.a=='mueve'?0:n+2;g.dataset.a=P.a||'';g.dataset.f=P.f||'';const bx=g.querySelector('.fb');
  bx.querySelector('.fe').innerHTML=P.fin?'':Array.from({length:L.length-1},(_,i)=>`<i class="${i<n?'h':i==n?'a':''}"></i>`).join('');bx.querySelector('.ft').textContent=P.t;bx.querySelector('.fs').textContent=P.s||'';
  const ok=bx.querySelector('.fok');ok.style.display=P.ok?'':'none';ok.textContent=P.ok||'';bx.classList.remove('nuevo');void bx.offsetWidth;bx.classList.add('nuevo');
  g.classList.toggle('apunta',!!P.f);if(P.fin||P.auto)setTimeout(()=>{if(g.isConnected&&+g.dataset.n==n)guiaP(inv,n+1)},P.auto||(P.t.length>30?3400:2000));const ge=g.querySelector('.gesto');const gn=P.a=='mueve'?0:P.a=='zoom'?1:2;ge.style.display=gn<2?'':'none';ge.className='gesto g'+gn;ge.style.left=ge.style.top=ge.style.opacity='';
  if(P.v){const el=inv.querySelector(P.f);if(el)setTimeout(()=>{if(!drag)centra(inv,el)},250)}
  if(P.a=='zoom'||P.f){let q=inv.querySelector(P.a=='zoom'?'.tutG':P.f);/* si se sabe cuánto mide el objeto, la luz lo abarca entero */if(P.v=='hs'&&q){const T=TUTG,i=INV[q.dataset.i];if(i&&i.x>T.x&&i.x<T.x+T.w&&i.y>T.y&&i.y<T.y+T.h)q=inv.querySelector('.tutG')}setTimeout(()=>{if(g.isConnected&&+g.dataset.n==n&&!g._w){ilumina(inv,q);inv.querySelector('.luz')._g=g}},P.v?500:60)}
- if(P.a=='zoom'){const s=st(inv),lz=inv.querySelector('.lz');vuela(inv,-(TUTG.x+TUTG.w/2-.5)*lz.offsetWidth*s.z,TOPE(inv)/2-(TUTG.y+TUTG.h/2-.5)*lz.offsetHeight*s.z,s.z)}}
+ if(P.a=='zoom'){const s=st(inv),lz=inv.querySelector('.lz');vuela(inv,-(TUTG.x+TUTG.w/2-.5)*lz.offsetWidth*s.z,TOPE(inv)/2-(TUTG.y+TUTG.h/2-.5)*lz.offsetHeight*s.z,g._mv?zmin(inv):s.z);if(s.vi)s.vi.no=1}}
 /* la vista entera, centrada: al saltar el tutorial y cuando pasa un rato sin tocar nada */
 function encuadra(inv){vuela(inv,-((window.INVX||.5)-.5)*inv.querySelector('.lz').offsetWidth*zmin(inv),TOPE(inv)/2,zmin(inv),1.15)}
 function guiaA(inv,a){const g=inv.querySelector('.foco');if(!g||g.dataset.a!==a||g._w)return;g._w=1;ilumina(inv);g.classList.add(a=='pista'?'calla':'bien');const sig=()=>{g._w=0;g.classList.remove('bien');guiaP(inv,+g.dataset.n+1)};
@@ -427,6 +427,9 @@ const sueltaTodo=()=>{PT.clear();if(drag)drag.inv.classList.remove('mov');drag=n
 /* si el móvil interrumpe un toque (aviso, gesto del sistema, cambio de app), se olvidan todos los dedos: si no, el siguiente contaba como dos y solo hacía zoom */
 document.addEventListener('pointercancel',sueltaTodo,true);window.addEventListener('blur',sueltaTodo);document.addEventListener('visibilitychange',sueltaTodo);
 document.addEventListener('pointerdown',e=>{if(e.isPrimary)PT.clear()},true);
+/* la escena responde siempre al dedo: una onda suave donde se toca, haya algo o no (Alberto, 2-1). No sale sobre los botones ni sobre la ficha de una pista */
+function onda(inv,e){const r=inv.getBoundingClientRect(),k=inv.offsetWidth/r.width,o=document.createElement('i');o.className='onda';o.style.left=(e.clientX-r.left)*k+'px';o.style.top=(e.clientY-r.top)*k+'px';inv.append(o);
+ o.animate(QUIETO?[{opacity:0},{opacity:.7,offset:.3},{opacity:0}]:[{transform:'scale(.25)',opacity:0},{opacity:1,offset:.15},{opacity:.8,offset:.5},{transform:'scale(1)',opacity:0}],{duration:640,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>o.remove()}
 document.addEventListener('pointerdown',e=>{const inv=e.target.closest('.inv');if(!inv)return;st(inv);
  if(e.target.closest('.fok')){const g=inv.querySelector('.foco');guiaP(inv,+g.dataset.n+1);return}
  const g=e.target.closest('.gu');
@@ -434,7 +437,7 @@ document.addEventListener('pointerdown',e=>{const inv=e.target.closest('.inv');i
  if(e.target.closest('.pg'))return;
  if(e.target.closest('.rad2')){pulso(inv);return}
  e.preventDefault();/* el visor lleva la cámara, pero manda el dedo: al tocar la foto se recoge y se puede mover */quitaVisor(inv);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(PT.size>2)return;if(PT.size==2){inv._s.mx=inv._s.vi=null;const [a,b]=[...PT.values()];drag={inv,pinch:Math.hypot(a.x-b.x,a.y-b.y),z:inv._s.z};return}
+ if(PT.size>2)return;onda(inv,e);if(PT.size==2){inv._s.mx=inv._s.vi=null;const [a,b]=[...PT.values()];drag={inv,pinch:Math.hypot(a.x-b.x,a.y-b.y),z:inv._s.z};return}
  drag={inv,x:e.clientX,y:e.clientY,ox:inv._s.x,oy:inv._s.y,t:e.target,mov:0,vx:0,vy:0,ux:e.clientX,uy:e.clientY,ut:performance.now()};inv._s.tx=inv._s.mx=inv._s.vi=null;inv.classList.add('mov')});
 document.addEventListener('pointermove',e=>{if(!drag)return;if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const {inv}=drag,s=inv._s;
  if(drag.pinch){if(PT.size<2)return;const [a,b]=[...PT.values()],r0=inv.getBoundingClientRect(),px=(a.x+b.x)/2-r0.left-inv.offsetWidth/2,py=(a.y+b.y)/2-r0.top-inv.offsetHeight/2;
