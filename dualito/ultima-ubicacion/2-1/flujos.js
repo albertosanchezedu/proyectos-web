@@ -48,8 +48,8 @@ const fotoFin=st=>`<div class="fFin"><div class="fFo">${st.foto?`<picture><sourc
 /* CALLE: si el juego tiene paisaje en su portada, el cierre y el final pasan en esa misma calle, ya parada: la persecución ha terminado */
 const MOM={'mañana':'man',tarde:'tar',noche:'noc'};
 /* los tres en miniatura (de Alberto, 31-12). Cada uno anda a su ritmo: se mueve la imagen entera, nunca partes, ni se estira */
-/* luz del cambio de lugar (Alberto, 31-12): la misma foto en tres capas, sin retocarla. Debajo, la foto a la luz de la hora; en medio, el color del cielo recortado con su silueta (.vel); encima, la foto con luz cálida (.luz), que solo asoma por el lado de la farola cuando pasa cerca */
-const conLuz=(src,alt='')=>`<span class="cLuz"><img src="${src}" alt="${alt}"><u class="vel" style="--im:url('${src}')"></u><img class="luz" src="${src}" alt=""></span>`;
+/* luz del cambio de lugar (Alberto, 31-12): la misma foto en tres capas, sin retocarla. Debajo, la foto a la luz de la hora; en medio, la misma foto teñida del color del cielo (.vel; nunca una máscara con su silueta: donde el navegador no la carga, sale un recuadro); encima, la foto con luz cálida (.luz), que solo asoma por el lado de la farola cuando pasa cerca */
+const conLuz=(src,alt='')=>`<span class="cLuz"><img src="${src}" alt="${alt}"><img class="vel" src="${src}" alt=""><img class="luz" src="${src}" alt=""></span>`;
 /* cuánto y desde dónde le da la farola más cercana a cada uno. Se mira 20 veces por segundo y solo mientras se ve el cambio de lugar */
 function alumbra(sc){const M=[...sc.querySelectorAll('.fMini span[class^=m-]')],L=[...sc.querySelectorAll('.pFar i')];if(!sc.querySelector('.lgf:is(.tar,.noc)')||!M.length||!L.length)return;let t0=0,fin=0;
  const paso=t=>{fin||=t+3000;if(!sc.isConnected||!M[0].isConnected)return;if(!M[0].offsetParent){if(t<fin)requestAnimationFrame(paso);return}if(t-t0>48){t0=t;const luces=L.map(l=>{const r=l.getBoundingClientRect();return r.right>-200&&r.left<innerWidth+200?[r.left+r.width/2,+getComputedStyle(l).opacity]:0}).filter(Boolean);
