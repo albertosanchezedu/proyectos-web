@@ -1,0 +1,12 @@
+/* juntar · llevar cada cosa a su pareja. De dos a cuatro sitios; puede sobrar alguna pieza.
+   {tipo:'juntar', sitios:[{t:'Un bote', dib:'bote'},{t:'Una caja', dib:'caja'},{t:'Un palé', dib:'pale'}], piezas:[{cod:'ean13', hr:'8412345678905', va:0},{tx:'Frágil', va:1},{tx:'Sobra'}]}
+   sitios: dib ('bote', 'caja' o 'pale') o img:'x.webp'; sin dibujo, con sub, una línea que lo explica. piezas: un código (cod y hr) o un texto (tx). va: a qué sitio; sin va, sobra. */
+(()=>{const R=window.RETOS,e=R.esc,ix=(p,i)=>p.piezas.findIndex(z=>z.va===i);
+const DI={bote:'<span class="pzBt"><i></i></span>',caja:'<span class="pzCaja"></span>',pale:`<span class="pzPq">${'<i class="pzCaja"></i>'.repeat(6)}<b class="pzSuelo"></b></span>`};
+const uno=(z,i)=>`<div class="pzEq2 pzTag" data-pz="${i}" data-peso=".3" role="button" tabindex="0" aria-label="${e(z.tx||z.hr)}">${z.cod?`${window.CODIGO?window.CODIGO.svg(z.cod,z.hr):''}<small>${e(z.hr)}</small>`:`<b>${e(z.tx)}</b>`}</div>`;
+R.tipo('juntar',{ayuda:'Arrastra cada etiqueta a su sitio',nuevo:()=>({en:{}}),
+ pinta:(p,s)=>`<div class="pzJn" style="--c:${p.sitios.length};--m:${p.piezas.length}"><div class="pzJs">${p.sitios.map((l,i)=>{const t=Object.keys(s.en).find(k=>s.en[k]==i);return `<div class="pzJt" data-ps="${i}" role="button" tabindex="0" aria-label="${e(l.t)}">${l.img||DI[l.dib]?`<div class="di">${l.img?`<img src="img/${e(l.img)}" alt="">`:DI[l.dib]}</div>`:''}<b>${e(l.t)}${l.sub?`<small>${e(l.sub)}</small>`:''}</b><div class="pzHl">${t==null?'':uno(p.piezas[t],t)}</div></div>`}).join('')}</div><div class="pzJm" data-ps="casa">${p.piezas.map((z,i)=>`<div class="pzSi">${s.en[i]==null?uno(z,i):''}</div>`).join('')}</div></div>`,
+ pon:(p,s,z,l)=>R.cambia(s.en,z,l=='casa'?l:+l),
+ hecha:(p,s)=>Object.keys(s.en).length==p.sitios.length,bien:(p,s)=>p.sitios.every((_,i)=>s.en[ix(p,i)]===i),soluciones:p=>p.sitios.every((_,i)=>p.piezas.filter(z=>z.va===i).length==1)?[1]:[],sol:p=>({en:Object.fromEntries(p.sitios.map((_,i)=>[ix(p,i),i]))}),
+ revisa:p=>{const m=[];if(p.sitios.length<2||p.sitios.length>4)m.push('de dos a cuatro sitios');if(p.piezas.length>5)m.push('caben 5 piezas');p.sitios.forEach((l,i)=>{if(!l.img&&!DI[l.dib]&&!l.sub)m.push(`«${l.t}» necesita dib, img o sub`);if(ix(p,i)<0)m.push(`ninguna pieza va a «${l.t}»`)});if(p.piezas.every((z,i)=>z.va===i))m.push('aviso: las piezas están ya en el orden de los sitios');return m}});
+})();

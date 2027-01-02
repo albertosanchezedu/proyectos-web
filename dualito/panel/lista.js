@@ -1,1 +1,1 @@
-window.CASOS = [{"ruta":"ultima-ubicacion/2-1","nombre":"Dualito y el palé sin dueño"},{"ruta":"ultima-ubicacion/2-2","nombre":"Dualito y la etiqueta cambiada"}];
+window.CASOS = [{"ruta":"ultima-ubicacion/0-1","nombre":"Dualito y un envío de madrugada"},{"ruta":"ultima-ubicacion/2-1","nombre":"Dualito y el palé sin dueño"},{"ruta":"ultima-ubicacion/2-2","nombre":"Dualito y la etiqueta cambiada"}];
