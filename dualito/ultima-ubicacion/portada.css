@@ -100,9 +100,9 @@ body:not(.listo) #app{visibility:hidden}
 
 /* ---------- capítulos y casos (Alberto, 2-1): la pantalla entera es un cristal azul delante de la calle de la portada. Sin tarjeta. Lo abierto es una pieza de cristal; lo cerrado, solo letra y candado ---------- */
 .mapa{--tx:#fff;--tx2:#d5e4f6;--nv:#ffd6a8;--linea:#ffffff73;--hecho:#a9ecc2;--cer:#c3d5eb;color:#fff}
-.crs{position:absolute;inset:0;z-index:1;background:linear-gradient(165deg,#3a73b8d9,#1f4a82d1 46%,#173a69bd);box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff38,inset 0 calc(90*var(--u)) calc(120*var(--u)) calc(-90*var(--u)) #ffffff52}
+.crs{position:absolute;inset:0;z-index:1;background:linear-gradient(165deg,#3a73b8d9,#1f4a82d1 46%,#173a69bd);}.crs:before{content:"";position:absolute;inset:0 0 auto;height:calc(190*var(--u));background:linear-gradient(#ffffff38,#ffffff12 45%,#fff0)}
 /* el desenfoque va en cada edificio, no en el cristal: se pinta una vez y luego solo se desplaza. Un cristal que desenfoca algo en movimiento se vuelve a calcular en cada imagen y da tirones en las tabletas */
-.mapa .pMov{--lej:.6}.mapa .pTira img,.mapa .pSuelo i{filter:blur(calc(2.2*var(--u))) saturate(.8)}
+.mapa .pMov{--lej:.6}.mapa .pTira.acera{opacity:1}.mapa .pTira img,.mapa .pSuelo i{filter:blur(calc(2.2*var(--u))) saturate(.8)}
 .at{position:absolute;z-index:3;top:calc(var(--st) + 24*var(--u));left:calc(28*var(--u));width:calc(52*var(--u));height:calc(52*var(--u));border-radius:50%;display:grid;place-items:center}.at svg{width:calc(24*var(--u))}
 .mv .at{top:calc(var(--st) + 14*var(--u));left:calc(16*var(--u));width:calc(46*var(--u));height:calc(46*var(--u))}
 .lista{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14*var(--u));padding:calc(20*var(--u))}
@@ -124,7 +124,7 @@ body:not(.listo) #app{visibility:hidden}
 .hecho>.nd{color:var(--hecho)}.hecho>.nd svg{width:calc(33*var(--u));height:calc(33*var(--u));stroke-width:3.4}.no>.nd{color:var(--cer)}
 /* Dualito marca por dónde vas */.nd .cara{--w:var(--n);margin:0}.nd .ojos{animation:none}
 /* cerrado: apagado */
-.no>.pas{color:var(--cer)}.no>.pas .nu{color:inherit}.no>.pas>img{opacity:.5;filter:saturate(.35)}:is(.no,.fue)>.pas{cursor:default}
+.no>.pas{color:var(--cer)}.no>.pas .nu{color:inherit}.no>.pas>img{opacity:.5;filter:saturate(.35)}.no>.pas{cursor:default}
 /* el hueco de la contraseña: la pieza crece por abajo y su flecha baja al botón */
 .pide>.nd{align-self:start;margin-top:calc((var(--al) - var(--n))/2)}.pide>.pas{display:block;padding:0;align-self:start}.cabL{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:var(--al);display:flex;align-items:center;gap:calc(16*var(--u));padding:0 calc(20*var(--u))}.cabL .tt{flex:1;min-width:0;display:flex;align-items:center;gap:calc(11*var(--u))}.cabL em{transition:opacity .2s,translate .34s cubic-bezier(.3,.8,.25,1)}.ab .cabL em{opacity:0;translate:0 calc(30*var(--u))}.cabL:focus-visible{outline:calc(3*var(--u)) solid #ef7d22;outline-offset:calc(-3*var(--u));border-radius:calc(22*var(--u))}
 .cajL{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.3,.8,.25,1)}.ab .cajL{grid-template-rows:1fr}.cajL>div{min-height:0;overflow:hidden;opacity:0;transition:opacity .2s}.ab .cajL>div{opacity:1;transition:opacity .3s .1s}
@@ -147,3 +147,11 @@ body:not(.listo) #app{visibility:hidden}
 .mv .pieM{height:calc(60*var(--u))}.mv .pieM .eq{font-size:calc(15*var(--u));gap:calc(9*var(--u))}.mv .eq>img{width:calc(32*var(--u))}.mv .cnF{font-size:calc(16*var(--u))}
 
 .mapa>.polvo{z-index:1;opacity:.85}
+/* EL PIE, UNA SOLA PIEZA (Alberto, 2-1): el equipo y «Copiar nota» van incrustados en el mismo bloque. Al copiar se transforma el bloque entero, igual que el botón del final del caso */
+.mapa.mapa .pieM{isolation:isolate;border:0;box-sizing:border-box;height:calc(70*var(--u));margin-top:calc(8*var(--u));padding:0 calc(10*var(--u)) 0 calc(18*var(--u));border-radius:calc(22*var(--u));background:#0f2a50a6;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff47}
+.mapa.mapa .pieM:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,#2f6db3,#1d4e89);box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff80;opacity:0;transition:opacity .3s}
+.mapa.mapa .pieM:has(.cnM:not(.va,.no)):before{opacity:1}.mapa.mapa .pieM:has(.cnM:not(.va,.no)){animation:pieHec .7s cubic-bezier(.22,1,.36,1)}@keyframes pieHec{0%{scale:1;box-shadow:0 0 0 0 #8fc2ff99}35%{scale:1.025}100%{scale:1;box-shadow:0 0 0 calc(18*var(--u)) #8fc2ff00}}
+.mapa.mapa button.cnF{height:calc(50*var(--u));margin:0;padding:0 calc(18*var(--u));border-radius:calc(15*var(--u));color:#15131c;background:linear-gradient(180deg,#fff,#e9edf5)}
+.mapa.mapa .cnM{inset:0;width:auto;height:auto;margin:0;padding:0;justify-content:center;background:none;color:#fff;animation:none;border-radius:inherit;font-size:calc(19*var(--u))}
+.mapa.mapa.mv .pieM{height:calc(62*var(--u));padding:0 calc(8*var(--u)) 0 calc(13*var(--u))}.mapa.mapa.mv button.cnF{height:calc(46*var(--u));padding:0 calc(12*var(--u))}.mapa.mapa.mv .pieM .eq{font-size:calc(14*var(--u));gap:calc(7*var(--u))}.mapa.mapa.mv .eq>img{width:calc(28*var(--u))}.mapa.mapa.mv .cnM{font-size:calc(17*var(--u))}
+@media(hover:hover) and (pointer:fine){.mapa.mapa button.cnF:hover{color:#15131c;filter:brightness(1.05)}}@media(prefers-reduced-motion:reduce){.mapa.mapa .pieM{animation:none!important}}

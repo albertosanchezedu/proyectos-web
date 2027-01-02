@@ -42,7 +42,7 @@ const COORD=window.COORD||{};
 const RZ=window.RETOS;RZ.prepara(CASO);const vecino=(k,n)=>{const P=CASO.retos[k].partes;return P[n].de?G.R[k].sel[P.indexOf(P[n].de)]:null};
 Object.values(CASO.retos).forEach(R=>R.partes.forEach(p=>{if(p.tipo!='ruedas')return;const una=p.ruedas.every(w=>w.v.every(x=>x.length==1));p.tipo='escribir';p.campos=una?[{t:p.campo||'Número',n:p.ruedas.length,ok:p.ruedas.map(w=>w.v[w.ok]).join('')}]:p.ruedas.map(w=>({t:w.t,n:w.v[w.ok].length,ok:w.v[w.ok]}))}));
 /* ---------- estado de la partida ---------- */
-let G;const nueva=()=>{G={caso:CASO.titulo.join(' '),chispas:3,pts:{},fallos:0,found:{},chOk:{},cosas:{},claves:[],R:{},tutInv:0,tutN:0,aciertos:0,sello:NOTA.sello()};Object.keys(CASO.retos).forEach(k=>G.R[k]=rNuevo(k))};
+let G;const nueva=()=>{G={caso:CASO.titulo.join(' '),chispas:3,pts:{},fallos:0,found:{},chOk:{},cosas:{},claves:[],R:{},tutI:{},aciertos:0,sello:NOTA.sello()};Object.keys(CASO.retos).forEach(k=>G.R[k]=rNuevo(k))};
 const rNuevo=k=>{const r=CASO.retos[k];return {max:r.puntos,vale:r.puntos,como:0,pistas:0,parte:0,sel:r.partes.map(p=>p.tipo=='escribir'?p.campos.map(()=>''):RZ.de(p)?RZ.de(p).nuevo(p):null),fallos:0,ok:0,toalla:0}};
 nueva();
 /* la partida se guarda sola en este navegador: al volver, la portada ofrece continuar */
@@ -83,13 +83,14 @@ const TUT_RETO=[
 /* ---------- pasos ---------- */
 /* calentamiento y puzle plus no llevan número ni pantallas de puntos */
 const numR=r=>r.calienta?'Para calentar':r.plus?'Puzle plus':r.pizarra?'Reto en la pizarra':r.equipo?'Reto en equipo':'Reto '+r.n,suave=r=>r.calienta||r.plus||r.pizarra;
+const TUTP=Object.values(CASO.retos).some(r=>'tutorial' in r),tutEn=r=>TUTP?!!r.tutorial:r.n==1;
 const S={},ORDEN=[];const add=(id,o)=>{S[id]=Object.assign({id},o);ORDEN.push(id);S[id].n=ORDEN.length};FL.pasos=ORDEN;
 add('portada',{k:'portada',g:'Inicio',t:'Portada'});
 {let g='',nl=0,prev=null;const enlaza=id=>{if(prev)S[prev].next=id;prev=id};enlaza('portada');
  const reto=(k,vuelve)=>{const r=CASO.retos[k],b={g,reto:k,fondo:vuelve.fondo};
   if(r.charla&&r.charla.length)add(k+'h',{...b,k:'charla',t:`Reto ${r.n} · lo plantea ${NOM[r.quien]}`,L:r.charla,objetivo:vuelve.objetivo,next:k+'i'});
-  add(k+'i',{...b,k:'intro',t:`Reto ${r.n} · presentación`,next:r.n==1?k+'u':k+'r'});
-  /* antes del primer reto, Dualito enseña el cuaderno del reto con una charla como las demás */if(r.n==1)add(k+'u',{...b,k:'charla',tutR:1,t:`Reto ${r.n} · tutorial del cuaderno`,L:r.tutorial||TUT_RETO,next:k+'r'});
+  add(k+'i',{...b,k:'intro',t:`Reto ${r.n} · presentación`,next:tutEn(r)?k+'u':k+'r'});
+  /* antes del primer reto, Dualito enseña el cuaderno del reto con una charla como las demás *//* sale antes del reto 1 o, si algún reto lleva «tutorial» (true o sus propias líneas), solo antes de ese */if(tutEn(r))add(k+'u',{...b,k:'charla',tutR:1,t:`Reto ${r.n} · tutorial del cuaderno`,L:Array.isArray(r.tutorial)?r.tutorial:TUT_RETO,next:k+'r'});
   add(k+'r',{...b,k:'reto',t:`Reto ${r.n} · ${r.nombre}`,next:k+'c'});
   add(k+'c',{...b,k:'comp',t:`Reto ${r.n} · comprueba ${NOM[quienC(r)]}`,next:k+'p'});
   add(k+'f',{...b,k:'fallo',t:`Reto ${r.n} · si fallas`,next:k+'r'});
@@ -193,18 +194,19 @@ const objDe=st=>{if(st.objetivo)return st.objetivo;const h=S[st.reto+'h'];return
 const OSC=st=>st.peli||['intro','reto','comp','toalla','fallo','puntos','resp','cierre'].includes(st.k);
 
 /* ---------- precarga: nunca se ve una pantalla en blanco ---------- */
-const LISTA=new Map();
-const carga=u=>{if(!LISTA.has(u)){const i=new Image();i.src=u;LISTA.set(u,(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>i))}return LISTA.get(u)};
+const LISTA=new Map(),LISTAS=new Set();
+const carga=u=>{if(!LISTA.has(u)){const i=new Image();i.src=u;LISTA.set(u,(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>{LISTAS.add(u);return i}))}return LISTA.get(u)};
 /* los del cuaderno se traen al arrancar y se quedan guardados: al abrirlo por primera vez ya están */['gorro','moneda','bombilla'].forEach(k=>carga(`img/ic_${k}.webp`));
 const urls=h=>[...h.matchAll(/(?:src="|url\('?)([^"')]+\.(?:webp|png|jpg|svg))/g)].map(x=>x[1]);
 const lista=hs=>Promise.race([Promise.all(hs.flatMap(urls).map(carga)),espera(3000)]);
 /* Lo que tarda tiene su hueco y un esqueleto (DISENO.md §5). Las letras: hasta que llegan, cada texto es un bloque gris con su sitio.
    Las fotos y las figuras: el hueco queda reservado y entran con un fundido, nunca de golpe. */
 const LETRAS=document.fonts?Promise.race([Promise.all(['750 20px Bri','600 20px Int'].map(f=>document.fonts.load(f))).catch(()=>{}),espera(4000)]):Promise.resolve();
-const tarda=r=>r.querySelectorAll('img').forEach(i=>{if(i.complete||i._tarda)return;i._tarda=1;i.classList.add('fTarda');let h;
+/* una imagen que ya está traída se pinta en el acto: si además se fundiera, durante un instante no habría nada detrás (Alberto, 2-1) */
+const tarda=r=>r.querySelectorAll('img').forEach(i=>{if(LISTAS.has(i.getAttribute('src'))){i.decoding='sync';return}if(i.complete||i._tarda)return;i._tarda=1;i.classList.add('fTarda');let h;
  if(i.matches('.foto,.fImg img,.bg,.fCine>img')){h=document.createElement('i');h.className='fEsqF';i.before(h)}
  const ya=()=>{i.classList.remove('fTarda');i._tarda=0;if(h)setTimeout(()=>h.remove(),320)};i.decode?i.decode().then(ya,ya):(i.onload=i.onerror=ya)});
-/* pantallas que se pueden usar aunque la foto del fondo no haya llegado: no esperan por ella */
+/* pantallas que se pueden usar aunque la foto del fondo no haya llegado: esperan por ella, pero poco */
 const SIN_FOTO=['intro','reto','fallo','puntos','resp'];
 /* solo las posturas que salen en este caso, y solo por el lado en el que sale cada persona */
 const USADAS=()=>{const J=JSON.stringify(CASO),lados={},U=new Set();for(const m of J.matchAll(/"(izq|der)":"(\w+)"/g))(lados[m[2]]=lados[m[2]]||new Set()).add(m[1]);
@@ -218,7 +220,7 @@ let ocupado=0,vez=0;
 const an=(e,k,o)=>e&&e.animate(k,{easing:SALE,fill:'backwards',duration:460,...o});
 /* copia quieta de la pantalla que se va */
 function sombra(sc){const g=sc.cloneNode(true);g.removeAttribute('id');g.classList.add('fSom','de-'+sc.id);
- const a=sc.querySelectorAll('*'),b=g.querySelectorAll('*');a.forEach((x,i)=>{const y=b[i],c=getComputedStyle(x);y.style.setProperty('animation','none','important');y.style.setProperty('transition','none','important');if(x.matches('.cvf.dua'))['height','bottom','left','width'].forEach(p=>y.style.setProperty(p,c[p],'important'));if(x.getAnimations&&x.getAnimations().length||c.animationName!='none'){y.style.opacity=c.opacity;y.style.transform=c.transform;y.style.translate=c.translate;y.style.scale=c.scale;y.style.filter=c.filter}});
+ const a=sc.querySelectorAll('*'),b=g.querySelectorAll('*');a.forEach((x,i)=>{const y=b[i],c=getComputedStyle(x);y.style.setProperty('animation','none','important');y.style.setProperty('transition','none','important');if(x.matches('.cvf.dua'))['height','bottom','left','width'].forEach(p=>y.style.setProperty(p,c[p],'important'));/* la foto guarda su desenfoque: en la copia ya no cuelga de la pantalla y, sin esto, se ponía nítida de golpe */if(x.matches('.foto,.fSue'))y.style.setProperty('filter',c.filter,'important');else if(x.getAnimations&&x.getAnimations().length||c.animationName!='none'){y.style.opacity=c.opacity;y.style.transform=c.transform;y.style.translate=c.translate;y.style.scale=c.scale;y.style.filter=c.filter}});
  g.querySelectorAll('.cuB,.cuVelo,.foco,.toast').forEach(x=>x.remove());sc.after(g);return g}
 /* piezas: cómo entra y cómo sale cada una */
 const PIEZAS=['.hoja','.fPts','.fSol','.fAp','.panel','.fcv','.cent','.inv','.cmp'];
@@ -226,8 +228,8 @@ function cruza(sc,g,st,prev){const q=s=>sc.querySelector(':scope>'+s),h=s=>g.que
  const aIntro=st.k=='intro'&&prev&&prev.k=='charla',f1=q('.foto'),f0=h('.foto'),mismo=f1&&f0&&f1.getAttribute('src')==f0.getAttribute('src'),vr1=!!q('.velo'),vr0=!!h('.velo');
  /* fondo: si es el mismo no se toca; el velo del reto entra y sale con un fundido */
  const fuera=(e,o)=>{if(e)e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:420,easing:ENTRA,fill:'forwards',...o})};
- if(mismo&&vr1==vr0&&!(prev&&['comp','toalla'].includes(prev.k))){f0.remove();h('.velo')?.remove();h('.bok')?.remove();h('.vis')?.remove()}
- else{const F=document.createElement('div');F.className='fFon';[...g.children].forEach(e=>{if(e.matches('.foto,.velo,.bok,.vis,.halo,.rayo,.lgf'))F.appendChild(e)});g.prepend(F);F.animate([{opacity:1},{opacity:0}],{duration:aIntro?720:460,delay:aIntro?220:0,easing:ENTRA,fill:'forwards'})}
+ if(mismo&&vr1==vr0&&!(prev&&['comp','toalla'].includes(prev.k))){f0.remove();h('.fSue')?.remove();h('.velo')?.remove();h('.bok')?.remove();h('.vis')?.remove()}
+ else{const F=document.createElement('div');F.className='fFon';[...g.children].forEach(e=>{if(e.matches('.foto,.fSue,.velo,.cf,.bok,.vis,.halo,.rayo,.lgf'))F.appendChild(e)});g.prepend(F);F.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-in-out',fill:'forwards'})}
  /* barra: la misma barra se queda y solo cambia su texto */
  const b1=q('.barra'),b0=h('.barra');
  if(b1&&b0){const w0=b0.getBoundingClientRect().width,w1=b1.getBoundingClientRect().width,k=b1.offsetWidth/(w1||1),igual=b1.classList.contains('reto')==b0.classList.contains('reto');
@@ -261,7 +263,7 @@ async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;con
  const escudo=SS().map(s=>velo(s,'background:transparent;z-index:58'));
  if(st.antes)st.antes();if(st.k=='toalla'){const r=CASO.retos[st.reto];FL.res={ok:0,toalla:1,t:['¡Qué desastre!',r.toalla||`Menos mal que ${r.quien=='dua'?'Alberto':'Dualito'} sabía resolverlo.`]}}
  prep(st);const hs=IDS.map(i=>PINTA[st.k](st,i=='v1'?'h':'v'));
- const todo=Promise.all([LETRAS,SIN_FOTO.includes(st.k)?Promise.race([lista(hs),espera(250)]):lista(hs)]);
+ const todo=Promise.all([LETRAS,SIN_FOTO.includes(st.k)?Promise.race([lista(hs),espera(1200)]):lista(hs)]);
  if(await Promise.race([todo.then(()=>0),espera(ant?250:120).then(()=>1)])){
   if(ant)SS().forEach(s=>s.classList.add('fEspera'));/* sigue la pantalla de antes: el botón pulsado late para que se vea que ha respondido */
   else{pone(st,hs);SS().forEach(s=>{s.classList.add('fEsq','fEsqP');tarda(s);const o=s.querySelector('.fHoja');if(o)fija(o,st.reto)});document.body.classList.add('fListo');LETRAS.then(()=>SS().forEach(s=>s.classList.remove('fEsq')))}
@@ -276,7 +278,7 @@ async function pasa(id,tipo){const st=S[id];if(!st||ocupado)return;ocupado=1;con
  document.body.classList.add('fListo');SS().forEach(tarda);marca();barPaso();guarda()}
 window.FLir=id=>id.endsWith('-')?salta(id):pasa(id);/* textos del tutorial: {lugar} se rellena con el último cambio de escenario; zoomPC es el de ordenador */
 const lugarDe=st=>{for(let i=ORDEN.indexOf(st.id);i>=0;i--)if(S[ORDEN[i]].k=='lugar')return S[ORDEN[i]].tipo.toLowerCase();return 'escena'};
-window.FLUJO_GUIA=(a,m)=>{const st=S[FL.cur],g=st&&st.guia,t=g&&(m=='h'&&g[a+'PC']||g[a]);return t&&t.replace('{lugar}',lugarDe(st))};window.FLUJO_COSA=1;
+/* tutorial:true enseña los seis pasos; tutorial:['radar'], solo esos (false = este paso no sale) */window.FLUJO_GUIA=(a,m)=>{const st=S[FL.cur],g=st&&st.guia;if(Array.isArray(st?.tutorial)&&!st.tutorial.includes(a))return false;const t=g&&(m=='h'&&g[a+'PC']||g[a]);return t&&t.replace('{lugar}',lugarDe(st))};window.FLUJO_COSA=1;
 
 /* transiciones con carácter */
 const yv=sc=>{const v=sc.querySelector('.fMini'),a=v&&v.getBoundingClientRect(),R=sc.getBoundingClientRect();return v?((a.top+a.height/2-R.top)/R.height*100).toFixed(1):45};
@@ -489,12 +491,13 @@ function invHtml(st,m){window.INVOBJ=esc(st.objetivo);const c=COORD[st.id],Q=cos
  return D.investiga2(m).replace(/<span class="ayu".*?<\/span>/,'').replace(/<span class="chp".*?<\/span>/,Q.filter(o=>o.chispa).map(o=>q(o,'chp')).join('')).replace(/<span class="cur".*?<\/span>/g,'').replace('<span class="tutG"',Q.filter(o=>!o.chispa).map(o=>q(o,'cur')).join('')+(st.persona&&c.persona?`<span class="ge" role="button" aria-label="Hablar con ${esc(st.persona.t)}" style="left:${c.persona[0]*100}%;top:${c.persona[1]*100}%;width:${c.persona[2]*100}%;height:${c.persona[3]*100}%"></span>`:'')+'<span class="tutG"').replace('<div class="inv">','<div class="inv f169">').replace('<div class="fb">',`<div class="fb"><small class="fbN">Dualito</small>${SALTA('inv')}`).replace(/$^/,'')+`<i class="fPre" style="background-image:url(img/${fotoInv(st)});background-position:${Math.min(100,((c.ini||.5)-.13)/.74*100).toFixed(1)}% 50%"></i>`}
 function invPon(sc,st){const inv=sc.querySelector('.inv'),lz=inv.querySelector('.lz');sc.querySelector('.fPre')?.remove();lz.style.backgroundImage=`url(img/${fotoInv(st)})`;const F=G.found[st.id];
  st.P.forEach((p,i)=>{if(F.has(p.i))lz.querySelector(`.hs[data-i="${i}"]`).classList.add('ya')});sc.querySelector('.np').textContent=F.size;G.chOk[st.id].forEach(i=>lz.querySelector(`.chp[data-k="${i}"]`)?.classList.add('ya'));
- /* el tutorial solo sale en el primer escenario y una vez */
- if(F.size)G.tutInv=1;/* quien vuelve con una pista ya sabe buscar: no se empieza otra vez */const fo=inv.querySelector('.foco');if(!st.tutorial||G.tutInv)fo.remove();
+ /* cada escenario con tutorial lo enseña una sola vez */
+ if(F.size)hechoTut(st);/* quien vuelve con una pista ya sabe buscar: no se empieza otra vez */const fo=inv.querySelector('.foco');if(!st.tutorial||yaTut(st))fo.remove();
  /* una pista guardada cuyo reto sigue sin hacer late: al tocarla se vuelve al reto */
  st.P.forEach((p,i)=>{if(F.has(p.i)&&porHacer(p))lz.querySelector(`.hs[data-i="${i}"]`).classList.add('pend')})}
+const yaTut=st=>!!G.tutI?.[st.id],hechoTut=st=>{G.tutI={...G.tutI,[st.id]:1}};
 const porHacer=p=>p.reto&&!G.R[p.reto].ok&&!G.R[p.reto].toalla;
-new MutationObserver(()=>{if(!S[FL.cur]?.tutorial||G.tutInv)return;const n=document.querySelectorAll('.s:not(.fSom) .foco').length;if(n==SS().length)FL.vistoFoco=1;else if(FL.vistoFoco){G.tutInv=1;document.querySelectorAll('.s:not(.fSom) .foco').forEach(f=>f.remove())}}).observe(document.querySelector('.duo'),{childList:true,subtree:true});
+new MutationObserver(()=>{const st=S[FL.cur];if(!st?.tutorial||yaTut(st))return;const n=document.querySelectorAll('.s:not(.fSom) .foco').length;if(n==SS().length)FL.vistoFoco=1;else if(FL.vistoFoco){FL.vistoFoco=0;hechoTut(st);document.querySelectorAll('.s:not(.fSom) .foco').forEach(f=>f.remove())}}).observe(document.querySelector('.duo'),{childList:true,subtree:true});
 /* lo que se toca contesta: nombre de la cosa y comentario */
 /* el comentario sale junto al dedo (encima; debajo si no cabe) y dura según lo largo que es: 0,9 s + 60 ms por letra, entre 1,8 y 6 s. Se va antes si se toca otra cosa o se mueve la foto */
 const calla=inv=>inv&&inv.querySelector('.toast.on')?.classList.remove('on');
@@ -532,7 +535,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest('.pg .gu');
  const va=p.reto&&!G.R[p.reto].ok&&!G.R[p.reto].toalla?p.va:F.size>=st.pistas.length&&!st.persona?st.next:null;guarda();if(!va&&tocaHablar(st))llama(st,1200);if(va)setTimeout(activo(st,()=>cuando(()=>pasa(va))),1000)},true);
 /* saltar tutorial: se mantiene pulsado el botón 0,8 s, para que nadie lo salte sin querer. Un toque corto lo explica en el propio botón */
 let hold=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('.fSalta');if(!b)return;e.stopImmediatePropagation();e.preventDefault();b.classList.add('carga');hold=setTimeout(()=>{hold=null;b.classList.remove('carga');
- if(b.dataset.s=='inv'){G.tutInv=1;document.querySelectorAll('.s .foco').forEach(f=>{f.classList.add('fuera');setTimeout(()=>f.remove(),350);const v=f.closest('.inv');D.ilumina(v);/* al saltarlo, la escena entera y centrada */D.encuadra(v)})}else{SS().forEach(s=>{s._salta=1;mano(s);D.cuCierra(s);s._salta=0});finTut(FL.c)}},800)},true);
+ if(b.dataset.s=='inv'){hechoTut(S[FL.cur]);document.querySelectorAll('.s .foco').forEach(f=>{f.classList.add('fuera');setTimeout(()=>f.remove(),350);const v=f.closest('.inv');D.ilumina(v);/* al saltarlo, la escena entera y centrada */D.encuadra(v)})}else{SS().forEach(s=>{s._salta=1;mano(s);D.cuCierra(s);s._salta=0});finTut(FL.c)}},800)},true);
 ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>{if(hold)clearTimeout(hold);hold=null;document.querySelectorAll('.fSalta.carga').forEach(b=>{b.classList.remove('carga');const s=b.lastElementChild,pon=t=>{s.textContent=t;an(s,[{opacity:0},{opacity:1}],{duration:200})};if(v=='pointerup'&&!b._t){pon('Mantén pulsado');b._t=setTimeout(()=>{b._t=0;pon('Saltar tutorial')},2200)}})},true));
 
 /* ---------- retos: se resuelven de verdad ---------- */
@@ -625,7 +628,7 @@ window.FLUJO_CU=(h,esR,sc)=>{const t=document.createElement('div');t.innerHTML=h
  const cand=D.sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),s2=t.querySelector('.mR .cuS2');ya=TUTR()?0:s.pistas;s2.innerHTML='<small>Pistas del reto</small>'+r.pistas.map((p,i)=>i<ya?`<div class="pstA">${D.BOMBI}<div><b>Pista ${i+1}</b><span>${esc(p)}</span></div></div>`:`<div class="pstT${i>ya?' tras':''}"><button class="pstC" data-i="${i}" data-c="${i+1}" data-n="Pista ${i+1}" data-p="${esc(p)}">${cand}<span>Pista ${i+1}</span><em aria-label="Cuesta ${nCh(i+1)}"><small>Cuesta</small>${i+1}<img src="img/ic_moneda.webp" alt=""></em></button></div>`).join('');
  if(r.pizarra)t.querySelector('.cuN>div').remove();
  /* retos con piezas: volver a empezar. No devuelve puntos ni chispas, solo coloca todo como al principio */
- const pzT=r.partes.map(p=>RZ.de(p)).find(T=>T&&(T.pon||T.tic));if(pzT){const v=D.sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),b=(q,n)=>`<div class="pstT"><button class="pstC" data-re="${q}">${v}<span>${n}</span></button></div>`;s2.insertAdjacentHTML('afterend',`<div class="cuS2 cuRe"><small>¿Te has liado?</small>${r.pizarra&&s.sel[r.partes.length-1].fase!='sale'?b('ronda','Repetir esta ronda'):''}${b('todo','Empezar el reto de cero')}</div>`)}
+ const pzT=r.partes.map(p=>RZ.de(p)).find(T=>T&&(T.pon||T.tic));if(pzT&&r.pizarra){/* solo en los que van por rondas: en un reto normal no sale (Alberto, 2-1) */const v=D.sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),b=(q,n)=>`<div class="pstT"><button class="pstC" data-re="${q}">${v}<span>${n}</span></button></div>`;s2.insertAdjacentHTML('afterend',`<div class="cuS2 cuRe"><small>¿Te has liado?</small>${r.pizarra&&s.sel[r.partes.length-1].fase!='sale'?b('ronda','Repetir esta ronda'):''}${b('todo','Empezar el reto de cero')}</div>`)}
  t.querySelector('.mC .pstG').innerHTML=r.como.map((c,i)=>`<div class="pstA"><span class="nm">${i+1}</span><div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div></div>`).join('');
  t.querySelector('.mA .avP b').textContent=Math.min(mx,s.vale);
  if(r.quien=='dua'){t.querySelector('.mT p').textContent='Alberto lo resuelve por ti y sigues con la historia.';t.querySelector('.cuRin').textContent='Que lo resuelva Alberto'}

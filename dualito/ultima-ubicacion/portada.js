@@ -54,11 +54,13 @@ function portada() {
    sel === null: «Elige un capítulo». sel === n: los casos de ese capítulo. En un capítulo se entra siempre; lo que va cerrado con contraseña es cada caso. llave: el caso cuya fila es ahora el hueco de la contraseña */
 let sel = null, llave = null, enMapa = false, saluda = 0;
 const capDe = (n) => J.capitulos.find((c) => c.n === n), listo = (c) => c.casos.some((k) => k.ruta);
+/* el prólogo es el capítulo 0: abierto siempre, sin contraseña y sin lista de casos. Tocar su fila es entrar a jugarlo (Alberto, 2-1) */
+const directo = (c) => c.n === 0;
 /* el capítulo por donde se sigue: el del caso a medias o el último; si ese ya está entero, el siguiente que tenga casos */
 const entero = (c, p) => c.casos.length > 0 && c.casos.every((k) => p.casos[`${c.n}.${k.n}`] != null);
-function sigueEn(p) { const n = +(p.curso || p.ult).split('.')[0], c = capDe(n), s = J.capitulos.find((x) => x.n > n); return !p.curso && c && entero(c, p) && s && listo(s) ? s.n : n; }
+function sigueEn(p) { const n = +(p.curso || p.ult).split('.')[0], c = capDe(n), s = J.capitulos.find((x) => x.n > n && (n || listo(x))); return !p.curso && c && entero(c, p) && s && listo(s) ? s.n : n; }
 function situa(p) {
-  sel = llave = null; const m = destino ?? Q.get('mapa'), n = m !== null ? +m : p.curso || p.ult ? sigueEn(p) : null, c = n === null ? null : capDe(n); if (!c || !listo(c)) return; sel = n; }
+  sel = llave = null; const m = destino ?? Q.get('mapa'), n = m !== null ? +m : p.curso || p.ult ? sigueEn(p) : null, c = n === null ? null : capDe(n); if (!c || !listo(c) || directo(c)) return; sel = n; }
 /* el primer caso sin resolver que ya se puede jugar */
 const toca = (c, p) => c.casos.find((k) => k.ruta && p.casos[`${c.n}.${k.n}`] == null);
 const nomCap = (c) => c.n ? `Capítulo ${c.n}` : 'Prólogo';
@@ -76,12 +78,14 @@ function precarga(ruta) {
 const antes = (c, k) => c.casos.filter((x) => x.ruta && x.n < k.n).pop();
 const libre = (c, k, p) => { const a = antes(c, k), id = `${c.n}.${k.n}`; return !a || p.casos[id] != null || p.curso === id || p.casos[`${c.n}.${a.n}`] != null; };
 /* capítulos y casos son la misma lista (Alberto, 2-1): un camino con un punto por fila (Dualito, hecho o candado) y, al lado, «2. Las marcas del palé» en grande, en dos líneas si hace falta. El capítulo añade su objeto. La lista enseña unos pocos, se difumina por los bordes y se coloca sola en el que toca (`centra`).
-   Un capítulo sin casos que va antes de otro que sí los tiene se enseña como terminado, pero no se puede abrir: aún no existe */
+   Un capítulo sin casos va siempre cerrado con su candado, esté antes o después del que se juega (Alberto, 2-1) */
 const PIDE = 'Pídesela a tu profe';
 const nume = (n, t) => `<span class="tt"><i class="nu">${n}.</i><b>${esc(t)}</b></span>`;
 const fila = (cl, nodo, dentro, at) => `<li class="cs ${cl}"><i class="nd">${nodo}</i>${at === null ? dentro : `<button class="pas" ${at}>${dentro}</button>`}</li>`;
-const filaCap = (c, p, aqui) => { const si = listo(c), ya = si && entero(c, p), fue = !si && J.capitulos.some((x) => x.n > c.n && listo(x)), n = `${c.objeto ? `<img src="img/${esc(c.objeto)}" alt="">` : ''}${nume(c.n, c.titulo)}`, v = `${nomCap(c)}, ${esc(c.titulo)}`;
-  return si ? fila(c.n === aqui ? 'ya' : ya ? 'hecho' : 'otro', c.n === aqui ? CARA : ya ? OK : '', `${n}`, `data-cap="${c.n}" aria-label="${v}${ya ? '. Resuelto' : ''}"`) : fue ? fila('hecho fue', OK, n, `disabled aria-label="${v}. Resuelto"`) : fila('no', CAND, n, `disabled aria-label="${v}. Cerrado"`); };
+const filaCap = (c, p, aqui) => { const si = listo(c), ya = si && entero(c, p), ya0 = c.n === aqui, n = `${c.objeto ? `<img src="img/${esc(c.objeto)}" alt="">` : ''}${nume(c.n, c.titulo)}`, v = `${nomCap(c)}, ${esc(c.titulo)}`, k = directo(c) && c.casos.find((x) => x.ruta);
+  if (!si) return fila('no', CAND, n, `disabled aria-label="${v}. Cerrado"`);
+  if (k && ya0) precarga(k.ruta);
+  return fila(ya0 ? 'ya' : ya ? 'hecho' : 'otro', ya0 ? CARA : ya ? OK : '', n, `${k ? `data-caso="${c.n}.${k.n}"` : `data-cap="${c.n}"`} aria-label="${v}${ya ? '. Resuelto' : ''}"`); };
 const filaCaso = (c, k, cl, nodo, der, at) => fila(cl, nodo, `${nume(k.n, k.titulo)}<em>${der}</em>`, at);
 /* el que pide contraseña se ve como cualquiera que se pueda jugar, con su flecha. Al tocarlo, la misma pieza crece y enseña dónde escribirla; nada más se vuelve a pintar (Alberto, 2-1) */
 const filaLlave = (c, k, id) => fila(`ya pide${llave === id ? ' ab' : ''}`, CARA, `<div class="pas"><button class="cabL" data-llave="${id}" aria-expanded="${llave === id}" aria-label="Jugar el caso ${k.n}, ${esc(k.titulo)}. Pide contraseña">${nume(k.n, k.titulo)}<em>${JUGAR}</em></button><div class="cajL"${llave === id ? '' : ' inert'}><div><p class="dice" role="status">${PIDE}</p><form class="campo" data-f="llave"><input name="x" placeholder="Contraseña" aria-label="Contraseña de ${esc(k.titulo)}" autocomplete="off" inputmode="numeric" maxlength="4" spellcheck="false" enterkeyhint="go"><button class="b p" aria-label="Entrar">${JUGAR}</button></form></div></div></div>`, null);

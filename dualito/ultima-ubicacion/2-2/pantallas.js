@@ -402,7 +402,7 @@ function GUIA2(m){const h=m=='h';return [
  {a:'pista',t:'Toca lo que te llame la atención',s:'Puede ser una pista',f:'.hs:not(.ya)',v:'hs'},
  {a:'chispa',t:'Toca lo que te parezca curioso',s:'A veces sale una chispa: en los retos se cambian por pistas',f:'.chp:not(.ya)',v:'chp'},
  {a:'radar',t:'¿No das con una pista? Toca el visor',s:'Te lleva hasta ella. Después tarda un minuto en recargarse',f:'.rad2'},
- {fin:1,t:'¡A buscar!'}].map(P=>{const d=window.FLUJO_GUIA&&window.FLUJO_GUIA(P.a||'fin',m);return d?{...P,t:d,s:P.a=='mueve'||P.a=='zoom'?P.s0||'':''}:P})}
+ {fin:1,t:'¡A buscar!'}].map(P=>{const d=window.FLUJO_GUIA&&window.FLUJO_GUIA(P.a||'fin',m);return d===false?null:d?{...P,t:d,s:P.a=='mueve'||P.a=='zoom'?P.s0||'':''}:P}).filter(Boolean)}
 function centra(inv,el){const s=st(inv),lz=inv.querySelector('.lz'),fx=parseFloat(el.style.left)/100,fy=parseFloat(el.style.top)/100,z=Math.max(s.z,zmin(inv)*1.35);vuela(inv,-(fx-.5)*lz.offsetWidth*z,TOPE(inv)/2-(fy-.5)*lz.offsetHeight*z,z)}
 /* «arrastra para mirar» solo sale si la foto no cabe entera en la pantalla */
 const seMueve=inv=>{const lz=inv.querySelector('.lz'),z=zmin(inv);return lz.offsetWidth*z-inv.offsetWidth>12||lz.offsetHeight*z-(inv.offsetHeight-TOPE(inv))>12};
