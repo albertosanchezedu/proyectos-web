@@ -1,0 +1,745 @@
+/* CRISTAL · el material de toda la interfaz (elegido por Alberto el 31-12: suave y con el borde marcado). Va el último: manda sobre lo anterior.
+   Reglas en docs/motor/CRISTAL.md. Tres materiales y nada más:
+   1. cristal: todo lo que se toca o flota sobre la escena (barra, cuaderno, diálogo, botones, pestañas, avisos).
+   2. papel y cartón: lo que se lee o se manipula en un reto (etiquetas, documentos, cajas). Clases .m-papel y .m-carton para piezas nuevas.
+   3. luz: la banda de acierto o fallo, las ondas del tutorial y los puntos que se encuentran.
+   Las sombras usan --u, que vive en .s (caso) o en la raíz (portada): las variables se declaran ahí y no en html. */
+.s,.pag{
+ --gl:linear-gradient(165deg,#ffffffe0,#fbf8f2bf);--gl2:linear-gradient(180deg,#fffffff7,#ffffffd9);--gd:linear-gradient(180deg,#383547f2,#15131ceb);--gn:linear-gradient(165deg,#46507ae0,#2b3557d6);
+ --bl:blur(22px) saturate(1.7) brightness(1.18);--bln:blur(20px) saturate(1.5);
+ --canto:inset 0 0 0 calc(2*var(--u)) #fff,inset 0 0 0 calc(3*var(--u)) #1d4e892e,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #fff,inset 0 calc(-10*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #1d4e8940,0 0 0 calc(1*var(--u)) #15131c42,0 calc(20*var(--u)) calc(38*var(--u)) calc(-18*var(--u)) #15131ca6;
+ --cantoP:inset 0 0 0 calc(1.75*var(--u)) #fff,inset 0 0 0 calc(2.5*var(--u)) #1d4e8924,inset 0 calc(-6*var(--u)) calc(9*var(--u)) calc(-7*var(--u)) #1d4e8940,0 0 0 calc(1*var(--u)) #15131c2e,0 calc(6*var(--u)) calc(12*var(--u)) calc(-7*var(--u)) #15131c73;
+ --cantoN:inset 0 0 0 calc(1.75*var(--u)) #ffffff85,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-2*var(--u)) #ffffff80,inset 0 calc(-12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #7fb4ff4d,0 0 0 calc(1*var(--u)) #15131c66,0 calc(12*var(--u)) calc(22*var(--u)) calc(-12*var(--u)) #15131ca6;
+ --cantoO:inset 0 0 0 calc(1.75*var(--u)) #ffffff7a,inset 0 calc(5*var(--u)) calc(7*var(--u)) calc(-3*var(--u)) #ffffff4d,inset 0 calc(-10*var(--u)) calc(18*var(--u)) calc(-10*var(--u)) #7fb4ff40,0 calc(20*var(--u)) calc(38*var(--u)) calc(-18*var(--u)) #000c;
+ --cantoI:inset 0 calc(-2*var(--u)) 0 #fff,inset 0 calc(-3*var(--u)) 0 #1d4e892e,0 calc(1*var(--u)) 0 #15131c42,0 calc(16*var(--u)) calc(28*var(--u)) calc(-18*var(--u)) #15131ca6;
+ --cantoIO:inset 0 calc(-2*var(--u)) 0 #ffffff8c,0 calc(16*var(--u)) calc(28*var(--u)) calc(-16*var(--u)) #000c;
+ --hueco:inset 0 calc(2*var(--u)) calc(5*var(--u)) #15131c33,inset 0 0 0 calc(1*var(--u)) #15131c1f,0 calc(1.5*var(--u)) 0 #ffffffe6;
+ --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.34'/%3E%3C/svg%3E");
+ --fibra:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .34' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .9 -.34'/%3E%3C/filter%3E%3Crect width='240' height='160' filter='url(%23f)' opacity='.6'/%3E%3C/svg%3E")}
+
+/* ---------- materiales de los retos: sin imágenes, valen para cualquier pieza nueva ---------- */
+.m-papel,.duo .s.s .lab.lab,.duo .s.s .fPapel{background:linear-gradient(174deg,#fffefb 0,#fdf9ef 60%,#f4ecdb 100%)!important;background-image:var(--grano),linear-gradient(174deg,#fffefb 0,#fdf9ef 60%,#f4ecdb 100%)!important;border-radius:calc(7*var(--u))!important;
+ box-shadow:inset 0 calc(1.5*var(--u)) 0 #fff,inset 0 0 0 calc(1*var(--u)) #b99a6240,inset 0 calc(-2*var(--u)) calc(3*var(--u)) #a8874f2e,0 calc(1*var(--u)) calc(1.5*var(--u)) #3f2a0f4d,0 calc(7*var(--u)) calc(10*var(--u)) calc(-6*var(--u)) #3f2a0f80!important}
+.m-carton,.duo .s.s .cj.cj{background:var(--fibra),repeating-linear-gradient(90deg,#8a5c2c14 0 calc(1*var(--u)),transparent calc(1*var(--u)) calc(6*var(--u))),linear-gradient(172deg,#dcb586,#c99a66)!important;border:0!important;border-radius:calc(10*var(--u))!important;
+ box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,inset 0 calc(-2.5*var(--u)) 0 #9a6c3b8c,inset 0 0 0 calc(1*var(--u)) #8f653766,0 calc(2*var(--u)) calc(3*var(--u)) #3f2a0f4d,0 calc(12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #3f2a0f99!important}
+.duo .s.s .cj.fOp:not(.elg):hover{box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,inset 0 0 0 calc(1*var(--u)) #8f653766,0 0 0 calc(3*var(--u)) #1d4e8973,0 calc(16*var(--u)) calc(20*var(--u)) calc(-10*var(--u)) #3f2a0fa6!important}
+.duo .s.s .cj.fOp.elg{box-shadow:inset 0 calc(1.5*var(--u)) 0 #f3d7b0,0 0 0 calc(2*var(--u)) #fff,0 0 0 calc(6*var(--u)) #ef7d22,0 calc(16*var(--u)) calc(22*var(--u)) calc(-8*var(--u)) #3f2a0fb3!important}
+/* la letra va dentro de su caja, en la cabecera de la etiqueta: nunca pisa a la de al lado */
+.duo .s.s .cj.cj>i{position:absolute!important;z-index:2;left:calc(24*var(--u))!important;top:calc(17*var(--u))!important;right:auto!important;width:calc(24*var(--u))!important;height:calc(24*var(--u))!important;font-size:calc(13*var(--u))!important;display:grid;place-items:center;background:var(--gd)!important;color:#fff!important;border-radius:50%;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff8c,0 0 0 calc(1*var(--u)) #15131c66!important}
+.duo .s.s .cj.cj:has(>i) .cab2{padding-left:calc(31*var(--u))!important;min-height:calc(20*var(--u));align-items:center}
+.duo .mv .s.s .cajas3:not(.fLarga) .cj.cj>i{left:calc(17*var(--u))!important;top:calc(9*var(--u))!important;width:calc(21*var(--u))!important;height:calc(21*var(--u))!important;font-size:calc(12*var(--u))!important}
+.duo .mv .s.s .fLarga .cj.cj>i{left:calc(8*var(--u))!important;top:calc(7*var(--u))!important;width:calc(19*var(--u))!important;height:calc(19*var(--u))!important;font-size:calc(11*var(--u))!important}
+.duo .mv .s.s .fLarga .cj.cj .cab2{padding-left:calc(20*var(--u))!important;min-height:0}
+.duo .s.s .cj.elg.cj>i{background:#ef7d22!important;color:#1c0d02!important}
+
+/* ---------- barra superior ---------- */
+.duo .s.s .barra.barra{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl)!important;backdrop-filter:var(--bl)!important;box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .barra.barra.reto{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln)!important;backdrop-filter:var(--bln)!important;box-shadow:var(--cantoO)!important}
+.duo .s.s .barra:not(.reto) .obj small{color:#803602!important}
+/* móvil: sigue hasta arriba del todo. Sin esquinas ni borde arriba y a los lados; el canto, solo abajo */
+.duo .mv .s.s .barra.barra{border-radius:0 0 calc(24*var(--u)) calc(24*var(--u))!important;box-shadow:var(--cantoI)!important}
+.duo .mv .s.s .barra.barra.reto{box-shadow:var(--cantoIO)!important}
+.duo .mv .s.s .cuB.cuB{border-top-left-radius:0!important;border-top-right-radius:0!important}
+.duo .s.s.cuMorf .barra.barra{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.duo .mv .s.s .fBri{border-radius:0 0 calc(24*var(--u)) calc(24*var(--u));box-shadow:inset 0 calc(-3*var(--u)) 0 #ffb070,0 calc(8*var(--u)) calc(26*var(--u)) #ef7d22cc}
+.duo .pc .s.s .fBri{inset:calc(-2*var(--u));box-shadow:0 0 0 calc(3*var(--u)) #ffb070,0 0 calc(28*var(--u)) calc(5*var(--u)) #ef7d22b3}
+/* la flecha que invita a desplegar: una gota de cristal */
+.duo .s.s .barra .chev{background:var(--gl2);color:#15131c;box-shadow:var(--cantoP)}.duo .s.s .barra.reto .chev{background:#ffffff2e;color:#fff;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff80,0 calc(4*var(--u)) calc(8*var(--u)) calc(-4*var(--u)) #0009}
+.duo .s.s .barra .chev svg{stroke-width:3}
+
+/* pantalla completa en móvil: la foto llega arriba, pero lo que se lee y se toca empieza debajo de la cámara. Algunos Android no dicen cuánto mide: entonces, 38 px */
+html.grande,html.grande .fJuego .mv .s{--st:max(env(safe-area-inset-top,0px),var(--camara,0px),38px)}
+.fJuego .pc .s.s .barra{margin-left:env(safe-area-inset-left,0px)}
+
+/* ---------- cuaderno ---------- */
+.duo .s.s .cuB:not(.cuR){background:var(--gl)!important;-webkit-backdrop-filter:var(--bl)!important;backdrop-filter:var(--bl)!important;box-shadow:var(--canto)!important}
+.duo .s.s .cuB.cuR{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln)!important;backdrop-filter:var(--bln)!important;box-shadow:var(--cantoO)!important}
+.duo .mv .s.s .cuB:not(.cuR){box-shadow:var(--cantoI)!important}.duo .mv .s.s .cuB.cuR{box-shadow:var(--cantoIO)!important}
+.duo .s.s .cuB:not(.cuR) :is(.cuN,.cuPkB,.cuIc){background:#ffffff80!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffffd9,0 0 0 calc(1*var(--u)) #15131c14!important}
+.duo .s.s .cuB.cuR :is(.cuN,.cuPkB,.pstC){background:#ffffff21!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff40!important;border:0!important}
+.duo .s.s .cuB :is(.cuNo,.cuVol){background:#ffffff1c!important;border:0!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59!important}
+.duo .s.s .cuB .pstA{background:var(--gl2)!important;border:0!important;box-shadow:var(--cantoP)!important}
+/* números y chispas: cuentas de cristal de color */
+.duo .s.s .cuB :is(.cuPk em,.pstA .nm,.pstC em),.duo .s.s .hoja.r .stp2 button:before{border:0!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff80,inset 0 calc(3*var(--u)) calc(4*var(--u)) calc(-2*var(--u)) #ffffffb3,0 calc(2*var(--u)) calc(4*var(--u)) calc(-1*var(--u)) #15131c59!important}
+.duo .s.s .cuB:not(.cuR) .cuPk em{background:linear-gradient(180deg,#2f6db3,#1d4e89)!important}.duo .s.s .cuB .pstA .nm{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;color:#1c0d02!important}.duo .s.s .cuB .pstC em{background:linear-gradient(180deg,#ffd0a1,#ffb070)!important}
+.duo .s.s .pstB .pstSi{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffff8c,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #ffffffb3,0 calc(6*var(--u)) calc(10*var(--u)) calc(-6*var(--u)) #7a3602b3}.duo .s.s .pstB .pstNo{background:#15131c0d!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #15131c26}
+/* interruptor: el carril, hundido; el mando, una lente */
+.duo .s.s .cuSon .sw{width:calc(56*var(--u));height:calc(30*var(--u));background:linear-gradient(180deg,#1d4e89,#3f86c9);box-shadow:var(--hueco)}
+.duo .s.s .cuSon .sw i{top:calc(2.5*var(--u));left:calc(20*var(--u));width:calc(33.5*var(--u));height:calc(25*var(--u));border-radius:99px;background:linear-gradient(180deg,#fff,#ffffffd1);box-shadow:inset 0 0 0 calc(1.25*var(--u)) #fff,inset 0 calc(-4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #1d4e8959,0 calc(2*var(--u)) calc(5*var(--u)) #15131c59}
+.duo .s.s .cuSon.off .sw{background:#15131c29}.duo .s.s .cuSon.off .sw i{left:calc(2.5*var(--u))}.duo .s.s .cuSon.pulsa .sw i{width:calc(37*var(--u))}.duo .s.s .cuSon.pulsa:not(.off) .sw i{left:calc(16.5*var(--u))}
+/* pistas: siempre con aire entre una y otra, estén abiertas, cerradas o preguntando */.duo .s.s .cuS2>.pstA,.duo .s.s .cuS2>.pstC,.duo .s.s .pstG>*{margin-top:0!important}.duo .s.s .cuS2>:is(.pstA,.pstC)~:is(.pstA,.pstC),.duo .s.s .pstG>*+*{margin-top:calc(10*var(--u))!important}.duo .s.s .pstG .pstA{border:0!important}
+.duo .s.s .cuGra svg{width:calc(24*var(--u));height:calc(24*var(--u));stroke-width:2.4;flex:none;color:#1d4e89}
+/* pistas clave: hasta una altura; si hay más, se desliza por dentro y se ve que sigue */
+.duo .s.s .cuPkB{position:relative}.duo .s.s .cuB .cuL.desliza{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.duo .s.s .cuB .cuL.desliza:not(.fondo){-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 54*var(--u)),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 54*var(--u)),transparent)}
+.cuMas{all:unset;box-sizing:border-box;position:absolute;left:50%;bottom:calc(7*var(--u));margin-left:calc(-17*var(--u));width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--gl2);color:#1d4e89;box-shadow:var(--cantoP);opacity:0;pointer-events:none;transition:opacity .25s}
+.cuMas svg{width:calc(18*var(--u));height:calc(18*var(--u));stroke-width:3;animation:cuMas 1.1s cubic-bezier(.45,0,.4,1) infinite alternate}@keyframes cuMas{from{translate:0 -8%}to{translate:0 14%}}
+.lista .cuL.desliza:not(.fondo)~.cuMas{opacity:1;pointer-events:auto}
+
+/* ---------- diálogo ---------- */
+.duo .s.s .panel.fPan:not(.fNarr){background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .panel.fPan.fNarr{background:var(--gn)!important;-webkit-backdrop-filter:var(--bln);backdrop-filter:var(--bln);box-shadow:var(--cantoO)!important;border:0!important}
+.duo .pc .s.s .panel.fPan{left:calc(20*var(--u))!important;right:calc(20*var(--u))!important;width:auto!important;bottom:calc(20*var(--u))!important;height:calc(176*var(--u))!important;border-radius:calc(34*var(--u))!important}
+.duo .mv .s.s .panel.fPan{border-radius:calc(30*var(--u)) calc(30*var(--u)) 0 0!important;margin:0!important;box-shadow:inset 0 calc(2*var(--u)) 0 #fff,inset 0 calc(3*var(--u)) 0 #1d4e892e,0 calc(-1*var(--u)) 0 #15131c38,0 calc(-16*var(--u)) calc(30*var(--u)) calc(-20*var(--u)) #15131c99!important}
+.duo .s.s .fPan:not(.fNarr) .quien{filter:brightness(.74)}
+
+/* ---------- botones ---------- */
+.duo .s.s .b.p:not(.dis,[disabled]),.pag .b.p:not([disabled]){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important;border:0}
+.duo .s.s :is(.fPts,.cent,.cmp,.fGra,.fCine,.fSol~.pie) .b.p:not(.dis),.duo .s.s .b.at:not(.dis),.pag .b.s:not([disabled]){background:var(--gl2)!important;color:#15131c!important;box-shadow:var(--cantoP)!important;border:0!important}
+.duo .s.f-portada .cent .b.p:not(.dis){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+.duo .s.s .b.dis,.pag .b[disabled]{background:#e4e0d9b8!important;color:#55515f!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffffffb3,0 0 0 calc(1*var(--u)) #15131c33!important;border:0!important}
+.duo .s.s .b.pst,.duo .s.s .fSec{background:#ffffff1c;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59}
+.duo .s.s .fSalta{background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+@media(hover:hover) and (pointer:fine){.duo .s.s :is(.b.p,.b.at):not(.dis,[disabled]):hover,.pag .b:not([disabled]):hover{translate:0 calc(-2*var(--u));filter:brightness(1.08)}.duo .s.s .barra.barra:not(.reto):hover .chev,.duo .s.s .barra.barra.reto:hover .chev{background:linear-gradient(180deg,#ff9a4a,#ef7d22);color:#1c0d02}}
+
+/* ---------- retos ---------- */
+.duo .s.s .hoja.fHoja{background:linear-gradient(175deg,#fffffff5,#f9f6f0ed)!important}
+.duo .pc .s.s .hoja.fHoja{box-shadow:0 0 0 calc(8*var(--u)) #ffffff40,0 0 0 calc(10*var(--u)) #ffffffd9,0 0 0 calc(11*var(--u)) #15131c59,inset 0 calc(1.5*var(--u)) 0 #fff,0 calc(34*var(--u)) calc(60*var(--u)) calc(-18*var(--u)) #000c!important}
+.duo .mv .s.s .hoja.fHoja{box-shadow:inset 0 calc(2*var(--u)) 0 #fff,0 calc(-6*var(--u)) 0 #ffffff40,0 calc(-7.5*var(--u)) 0 #ffffffb3,0 calc(-20*var(--u)) calc(36*var(--u)) calc(-18*var(--u)) #000a!important}
+/* parte 1 y parte 2: un carril hundido y la parte en la que estás, levantada */
+.duo .s.s .hoja.r .stp2.fTabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(4*var(--u))!important;height:auto!important;margin:calc(14*var(--u)) calc(18*var(--u)) 0!important;width:auto!important;padding:calc(5*var(--u))!important;border:0!important;border-radius:99px!important;background:#15131c12!important;box-shadow:var(--hueco)!important;box-sizing:border-box}
+.duo .s.s .hoja.r .stp2.fTabs button{min-height:calc(46*var(--u))!important;height:auto!important;padding:0 calc(14*var(--u))!important;border:0!important;border-radius:99px!important;background:transparent!important;box-shadow:none!important}
+.duo .s.s .hoja.r .stp2.fTabs button.act{background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+.duo .s.s .hoja.r .stp2 .act:before{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;color:#1c0d02!important}.duo .s.s .hoja.r .stp2 .ok:before{background:linear-gradient(180deg,#2f6db3,#1d4e89)!important}
+.duo .s.s .hoja.r .stp2 .pend{color:#8f3f05!important}
+/* opciones escritas y casillas */
+.duo .s.s .fDec .fOp.fOp{background:var(--gl2)!important;border:0!important;box-shadow:var(--cantoP)!important}.duo .s.s .fDec .fOp.fOp.elg{background:linear-gradient(180deg,#fff6ec,#ffe3c6)!important;box-shadow:inset 0 0 0 calc(3*var(--u)) #ef7d22,0 calc(10*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #15131c80!important}
+.duo .s.s .fIn{background:#ffffffd9;box-shadow:inset 0 calc(3*var(--u)) calc(7*var(--u)) #15131c33,inset 0 0 0 calc(1.5*var(--u)) #1d4e8959,0 calc(2*var(--u)) 0 #fff}.duo .s.s .fIn:focus{box-shadow:inset 0 calc(3*var(--u)) calc(7*var(--u)) #15131c26,inset 0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(5*var(--u)) #ef7d2226}
+/* puntos, solución y pista clave */
+.duo .s.s .fPts .filas,.duo .s.s .solc,.duo .s.s .apC.fCl{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .fPts .filas .bar{background:#15131c1f;box-shadow:var(--hueco)}
+
+/* ---------- acierto y fallo: la misma banda de lado a lado, ahora de cristal con luz dentro ---------- */
+.duo .s.s .cmp .franja.franja{overflow:visible;isolation:isolate;color:#fff!important;border:0!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 calc(2*var(--u)) calc(10*var(--u)) #06122699}
+.duo .s.s .cmp .franja:before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);background:linear-gradient(180deg,#ffffff38,transparent 34%),linear-gradient(180deg,#2773b8e6,#134a80eb);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+.duo .s.s .cmp.ko .franja:before{background:linear-gradient(180deg,#ffffff38,transparent 34%),linear-gradient(180deg,#b8560ee6,#8a3a04eb)}
+.duo .s.s .cmp .franja:after{content:"";position:absolute;inset:0;z-index:-1;border:solid #fff;border-width:calc(2*var(--u)) 0;box-shadow:0 calc(-1*var(--u)) 0 #15131c42,0 calc(1*var(--u)) 0 #15131c42,0 0 calc(34*var(--u)) #7cc4ff66;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26% 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}
+.duo .s.s .cmp.ko .franja:after{box-shadow:0 calc(-1*var(--u)) 0 #15131c42,0 calc(1*var(--u)) 0 #15131c42,0 0 calc(34*var(--u)) #ffb07066}
+.duo .s.s .cmp .franja small{color:#fff!important}
+
+/* ---------- investigar y tutorial ---------- */
+.duo .s.s .foco .fb.fb,.duo .s.s .inv .toast.toast,.duo .s.s .fAqui{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .rad2{background:var(--gl)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border:0!important}
+.duo .s.s .inv .hs.ya{background:linear-gradient(180deg,#ff9a4a,#ef7d22)!important;box-shadow:inset 0 0 0 calc(2*var(--u)) #ffffffd9,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #fff,0 0 0 calc(1*var(--u)) #15131c42,0 calc(6*var(--u)) calc(12*var(--u)) calc(-5*var(--u)) #000a!important}
+/* ondas y gestos: aros de cristal, con canto blanco, filo oscuro para que se vean sobre cualquier foto y luz naranja solo dentro */
+.duo .s.s :is(.fPta i,.aroP,.aroG){border:0!important;background:radial-gradient(circle,transparent 52%,#ffffff3d 100%);box-shadow:inset 0 0 0 calc(3*var(--u)) #fff,inset 0 0 0 calc(4.5*var(--u)) #ef7d2299,inset 0 0 calc(16*var(--u)) #ffb07080,0 0 0 calc(1*var(--u)) #15131c59!important}
+.duo .s.s .tutG{box-shadow:0 0 0 calc(3px*var(--hz,1)) #fff,0 0 0 calc(4px*var(--hz,1)) #15131c59,inset 0 0 0 calc(2px*var(--hz,1)) #ef7d2299,inset 0 0 calc(34px*var(--hz,1)) #ffd27a66,0 0 calc(26px*var(--hz,1)) calc(4px*var(--hz,1)) #ffb34799}
+.duo .s.s .foco .dedo{background:radial-gradient(circle at 50% 30%,#fff,#ffffffd9)!important;box-shadow:inset 0 0 0 calc(2*var(--u)) #fff,0 0 0 calc(3*var(--u)) #ef7d22,0 0 0 calc(4*var(--u)) #15131c4d,0 0 0 calc(10*var(--u)) #ffffff59,0 calc(8*var(--u)) calc(16*var(--u)) calc(-4*var(--u)) #000a!important}
+.duo .s.s .foco :is(.raton,.tpad){background:linear-gradient(180deg,#fffffff2,#ffffffb8)!important;box-shadow:var(--cantoP)!important}
+.duo .s.s .fCreC{background:var(--gl2);box-shadow:var(--canto)}.duo .s.s :is(.fCrX,.ayu.ab){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}.duo .s.s .ayu:not(.ab){background:var(--gl2)!important;box-shadow:var(--cantoP)!important}
+
+/* ---------- portada y capítulos ---------- */
+.pag .campo:not(.pas){background:var(--gl2);box-shadow:var(--canto)}.pag .cent .txt{background:#ffffff8c;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffffd9}
+.pag .at{background:#ffffff24;-webkit-backdrop-filter:var(--bln);backdrop-filter:var(--bln);box-shadow:var(--cantoO)}
+
+/* ---------- repaso del 31-12: lo que aún llevaba el diseño anterior ---------- */
+/* el aro naranja de foco es para quien se mueve con el teclado: con ratón o dedo no sale nunca */
+html:not(.tec) :is(button,a,[tabindex],.b,.barra):focus-visible{outline:none!important}
+/* cuaderno: el botón de volver, igual que «No sé hacerlo». La barra de dentro no dibuja su propio borde */
+.duo .s.s .cuB.cuB .cuM .cuVol{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:100%;min-height:calc(48*var(--u));margin:calc(10*var(--u)) 0 0;border-radius:99px;font:600 calc(17*var(--u))/1 Int!important;color:#fff!important;text-align:center;transition:background-color .2s,scale .18s;background:#ffffff1c!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff80,inset 0 calc(4*var(--u)) calc(6*var(--u)) calc(-3*var(--u)) #ffffff59!important}
+.duo .pc .s.s .cuB.cuB .cuM .cuVol{min-height:calc(50*var(--u));font-size:calc(18*var(--u))!important}
+.duo .s.s .cuB.cuB .cuVol:hover{background:#ffffff33!important;text-decoration:none}
+.duo .s.s.s.cuMorf .barra.barra.barra{box-shadow:none!important}
+.duo .s.s .cuB .pstG{background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;padding:0!important}
+.duo .s.s .cuB .avC2{background:var(--gl2)!important;box-shadow:var(--cantoP)!important;border:0!important}
+/* pasos de «Cómo se resuelve»: tres fichas sueltas con la misma esquina que las pistas. Los dos botones de una pareja miden lo mismo */
+.duo .s.s .cuB .pstG .pstA{border-radius:calc(20*var(--u))!important}.duo .pc .s.s .cuB.cuB .cuM :is(.b.p,.cuNo){min-height:calc(50*var(--u))!important;font-size:calc(18*var(--u))!important}
+/* ficha de una pista encontrada */
+@keyframes entraFi{from{opacity:0;transform:translateY(calc(26*var(--u))) scale(.94)}}.duo .s.s .pg{rotate:none;animation:entraFi .46s cubic-bezier(.22,1,.36,1) both!important;background:linear-gradient(165deg,#fffffff2,#fbf8f2d9)!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--canto)!important;border-radius:calc(30*var(--u))}
+.duo .s.s .pg .im{border-radius:calc(19*var(--u));box-shadow:inset 0 calc(2*var(--u)) calc(6*var(--u)) #15131c40,inset 0 0 0 calc(1*var(--u)) #15131c26}
+.duo .s.s .pg small{color:#8f3f05;font-size:calc(15*var(--u))}.duo .s.s .pg span{color:#3b3844}
+.duo .pc .s.s .pg{width:calc(700*var(--u))}.duo .pc .s.s .pg .tx2{align-items:center;gap:calc(24*var(--u))}
+.duo .pc .s.s .pg small{font-size:calc(20*var(--u))}.duo .pc .s.s .pg b{font-size:calc(32*var(--u))}.duo .pc .s.s .pg span{font-size:calc(21*var(--u))}
+.duo .pc .s.s .pg .b.p{flex:none;min-height:calc(62*var(--u));font-size:calc(21*var(--u))}
+.duo .mv .s.s .pg span{font-size:calc(17*var(--u))}.duo .mv .s.s .pg .b.p{font-size:calc(18*var(--u));justify-content:center}
+/* «Toca para seguir» sobre una foto */
+.duo .s.s .insT{background:var(--gl)!important;color:#15131c!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:var(--cantoP)!important}
+.duo .mv .s.s .insT{font-size:calc(17*var(--u));padding:calc(13*var(--u)) calc(20*var(--u))}
+/* pista clave, solución y puntos: letra que se lee desde lejos y aire dentro de los botones */
+.duo .s.s .apC.fCl .fGuar.fGuar{padding:0 calc(22*var(--u))!important;min-height:calc(58*var(--u));font-size:calc(17*var(--u))}.duo .mv .s.s .apC.fCl{width:100%}
+.duo .pc .s.s .apC.fCl{width:calc(520*var(--u));padding:calc(26*var(--u))!important}.duo .pc .s.s .apC.fCl p{font-size:calc(22*var(--u))!important}.duo .pc .s.s .apC.fCl .fGuar.fGuar{font-size:calc(21*var(--u));min-height:calc(64*var(--u))}
+.duo .pc .s.s .apC.fCl .fClH b{font-size:calc(28*var(--u))}.duo .pc .s.s .apC.fCl .fClH small{font-size:calc(19*var(--u))}
+.duo .s.s .solc .solv{font-weight:500;color:#2a2833}.duo .pc .s.s .solc .solv{font-size:calc(20*var(--u));line-height:1.4}.duo .mv .s.s .solc .solv{font-size:calc(15.5*var(--u));line-height:1.4}
+.duo .pc .s.s .solc{width:calc(720*var(--u))}.duo .pc .s.s .solc .solh small{font-size:calc(19*var(--u))}
+.duo .pc .s.s .fPts .filas small{font-size:calc(20*var(--u))}.duo .s.s .fPts .filas small{color:#3b3844}
+/* apagado: se ve que hay un botón y que aún no toca */
+.duo .s.s .b.dis,.pag .b[disabled]{background:#e4e0d9d9!important;color:#55515f!important;box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffffd9,0 0 0 calc(1.25*var(--u)) #15131c59!important}
+/* «¿Lo vemos en grande?» al entrar directo en un caso: el mismo cielo que la portada y el rótulo del lugar */
+.duo .s.s .fGra{background:linear-gradient(180deg,#bfe2fb,#e4f1f8 40%,#fdf6ea 70%,#ffd9b3);-webkit-backdrop-filter:none;backdrop-filter:none}
+.duo .s.s .fGra b{color:#15131c}.duo .s.s .fGra .b.p.b:not(.dis){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+.duo .s.s .fGra .fGno{background:var(--gl2)!important;color:#15131c!important;box-shadow:var(--cantoP)!important;border-radius:99px;min-height:calc(50*var(--u));padding:0 calc(26*var(--u));display:grid;place-items:center;font:650 calc(17*var(--u))/1 Int}.duo .pc .s.s .fGra .fGno{font-size:calc(21*var(--u));min-height:calc(58*var(--u))}
+/* final: tres botones de cristal; en ordenador, en una fila para no pisar la calle */
+.fSalT{display:flex;flex-direction:column;align-items:center;gap:calc(16*var(--u));margin-top:calc(6*var(--u));width:100%}.duo .pc .s.s .fSalT .fCopN{width:calc(400*var(--u))}.duo .mv .s.s .fSalT .fCopN{width:min(100%,calc(340*var(--u)))}.duo .s.s .fSalT .fCopN .iCop{width:calc(25*var(--u));height:calc(25*var(--u))}.duo .s.s .fSalT .fCopN.hecho .iCop{width:calc(29*var(--u));height:calc(29*var(--u));stroke-width:3.2}.duo .mv .s.s .finP.conSal{justify-content:flex-start;padding-top:calc(var(--st) + 112*var(--u))!important}
+.duo .s.s .fSal{background:#fffdf9d9;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #fff,0 0 0 calc(1*var(--u)) #1d4e8929}.duo .s.s .fSal button:active{background:#1d4e8933}@media(hover:hover) and (pointer:fine){.duo .s.s .fSal button:hover{background:#1d4e891f;color:#123a68}}
+.duo .pc .s.s .finP.conSal{gap:calc(15*var(--u));padding-top:calc(104*var(--u))!important}
+
+/* ---------- avisos de los jueces, ronda 1 (31-12) ---------- */
+/* A, B y C con el cartón estrecho (Android pequeño y tableta) */
+.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj>i{left:calc(13*var(--u))!important;top:calc(7.5*var(--u))!important;width:calc(19*var(--u))!important;height:calc(19*var(--u))!important;font-size:calc(11*var(--u))!important}.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj .cab2{padding-left:calc(23*var(--u))!important;min-height:calc(15*var(--u))}
+.fJuego:not(.fBajo) .mv .s.s .hoja .cajas3:not(.fLarga) .cj.cj{padding:calc(9*var(--u))!important}.fJuego:not(.fBajo) .mv .s.s .hoja .cajas3:not(.fLarga) .cj.cj>i{left:calc(21*var(--u))!important;top:calc(14*var(--u))!important}
+/* las que no se han elegido se siguen leyendo: se puede cambiar */.duo .s.s .noelg{opacity:.92}
+/* barra de ordenador: la misma letra en todas las pantallas */
+.duo .pc .s.s .barra.barra .obj b{font-size:calc(17*var(--u))!important}.duo .pc .s.s .barra.barra .obj small{font-size:calc(13.5*var(--u))!important;font-weight:600!important}
+/* el aro que señala el cuaderno se apaga al abrirlo */
+.duo .s.s.cuMorf .fBri{animation:none!important;opacity:0;transition:opacity .18s}
+/* letra de color sobre cristal claro: 4,5:1 o más */
+.duo .s.s .cuB:not(.cuR) .cuN small,.duo .s.s .inv .toast b,.duo .s.s .fClH small{color:#8f3f05}.duo .s.s .solc .solh small{color:#2c6239}.duo .s.s .cuL li.vac{color:#5c5866}.duo .s.s .cuL:has(li.vac) ul{padding-left:0!important}.duo .s.s .fLug .info .tipo{color:#1d4e89;opacity:1!important}
+.duo .s.s .fIn::placeholder{color:#7a7683}.pag .campo input::placeholder{color:#67636f}
+.duo .mv .s.s .inv .toast{top:calc(var(--st) + 116*var(--u))}
+/* −1 chispa: en la línea de «Chispas», a su derecha */.duo .s.s .cuN>div{position:relative}.duo .s.s .cuN .menos2{right:calc(12*var(--u));top:calc(8*var(--u));margin:0;font-size:calc(18*var(--u))}
+/* códigos que hay que comparar: tan grandes como quepan */.duo .pc .s.s .hoja .cajas3 .lab.lab .hr{font-size:calc(14.5*var(--u))!important}
+/* número y texto de cada parte, siempre juntos */.duo .mv .s.s .hoja.r .stp2.fTabs button{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u))}.duo .mv .s.s .hoja.r .stp2.fTabs button b{text-align:left;flex:0 1 auto}
+/* final: lo que toca hacer es copiar la nota */
+.duo .s.s .fPts .fCopN.b.p:not(.dis,.hecho){background:var(--gd)!important;color:#fff!important;box-shadow:var(--cantoN)!important}.duo .s.s .fPts .fCopN.b.p.hecho:not(.dis){background:linear-gradient(180deg,#2f6db3,#1d4e89)!important;color:#fff!important;box-shadow:var(--cantoN)!important}
+/* «?» arriba a la derecha, claro, como en el banner: abajo pisaba la furgoneta */
+.duo :is(.pc,.mv) .s.s.s :is(.ayu.ab,.ayu.ab:hover):is(.f-final *){top:calc(var(--st,0px) + 18*var(--u))!important;bottom:auto!important;background:var(--gl2)!important;color:#1d4e89!important;box-shadow:var(--cantoP)!important}.duo .s.s.f-final .fCreC{bottom:auto;top:calc(var(--st,0px) + 78*var(--u));transform-origin:100% 0}.duo .s.s.f-final .fCrX{bottom:auto;top:calc(var(--st,0px) + 18*var(--u))}
+/* portada: «Volver» es un botón como los demás; las motas van detrás de todo lo que se lee */
+.pag .cent .txt{background:var(--gl2);box-shadow:var(--cantoP)}.pag .eqs:empty{display:none}.pag .bor{color:#a82a18!important}
+
+/* ---------- avisos de los jueces, ronda 2 (31-12) ---------- */
+.duo .s.s .cmp .chis{display:none}
+.pag .eq{overflow:hidden;text-overflow:ellipsis}
+.duo .s.s .fCreC :is(.fCrA,.fCrA span,.fCrD),.pag .fCreC :is(.fCrA,.fCrA span,.fCrD){color:#5c5866}
+/* número de la parte pendiente, del color de su texto */.duo .s.s .hoja.r .stp2 .pend:before{color:#8f3f05!important}
+.duo .s.s .cuB .avP s{color:#66636f}
+/* cartón estrecho: la letra y su cabecera, por encima de la raya */
+.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj>i{left:calc(13*var(--u))!important;top:calc(9*var(--u))!important;width:calc(17*var(--u))!important;height:calc(17*var(--u))!important;font-size:calc(10.5*var(--u))!important}.fJuego.fBajo .mv .s.s .hoja .cajas3 .cj.cj.cj .cab2{min-height:calc(17*var(--u));padding-left:calc(22*var(--u))!important}
+.fJuego.fBajo .mv .s.s.f-resp>.fSol{bottom:calc(var(--sb) + 182*var(--u))}.fJuego.fBajo .mv .s.s .solc:has(.lab+.lab) .lab svg{height:calc(20*var(--u))}.fJuego.fBajo .mv .s.s .solc{padding:calc(11*var(--u)) calc(16*var(--u));gap:calc(7*var(--u))}
+/* entregas que hay que comparar: el número del palé, solo en su línea y más grande, en todas igual que en la etiqueta de arriba */
+.duo .mv .s.s .hoja .fLarga .lab .hr .ai:first-child{display:block;font-size:1.18em}
+/* reto en ordenador: el carril mide lo mismo que la pregunta y las etiquetas; las dos columnas, iguales */
+.duo .pc .s.s .hoja.r .stp2.fTabs{margin:calc(2*var(--u)) 0 calc(12*var(--u))!important}.duo .pc .s.s .fHoja .dos{grid-template-columns:1fr 1fr}
+/* portada: el aviso va con su campo, y «Volver», aparte */
+.pag .acc .dice{margin-top:calc(-7*var(--u))}.pag .acc .dice~.txt{margin-top:calc(-7*var(--u))!important}
+.duo .pc .s.s .foco .fSalta.fSalta{right:0;bottom:calc(100% + 14*var(--u))}
+.duo .s.s.cuMorf .barra .obj b{text-overflow:clip}
+.duo .s.f-clave .ic-cuaderno.chOk.chOk img:first-child{animation-duration:.72s}.duo .s.f-clave .ic-cuaderno.chOk img+img{animation-duration:.72s}
+
+/* ---------- avisos de los jueces, ronda 3 (31-12) ---------- */
+/* cuaderno del reto: los números van en un hueco más oscuro, no más claro, para que se lea lo pequeño (4,5:1) */
+.duo .s.s .cuB.cuR .cuN{background:#0b102e52!important}.duo .s.s .cuB.cuR .cuN small,.duo .s.s .cuB.cuR .cuS2>small{color:#ffc791!important}.duo .s.s .cuB.cuR .cuN>div>span,.duo .s.s .cuB.cuR .cuN span{color:#eceef5!important}.duo .s.s .cuB .cuTo{color:#fff!important}
+.duo .s.s .foco :is(.fbN,.quien){color:#1d4e89!important}.pag .acc .dice.mal{color:#a32514}
+.duo .mv .s.s .apPc .apC.fCl{width:100%;max-width:none;box-sizing:border-box}
+.duo .s.s .foco :is(.raton,.tpad){box-shadow:var(--cantoP),0 0 0 calc(1.25*var(--u)) #15131c59,0 calc(4*var(--u)) calc(12*var(--u)) #15131c59!important}
+.duo .s.s .fPts .fN2>b{font:inherit;color:inherit}.duo .s.s .fPts .fN2>i{margin-left:calc(6*var(--u));font:600 .55em/1 Int;font-style:normal;color:#5c5866}
+.duo .mv .s.s.f-resp>.fSol{translate:0 calc(-8*var(--u))}.duo .pc .fLarga .lab svg{shape-rendering:geometricPrecision}
+
+/* ==================== segunda vuelta con la lista de Alberto (1-1-2027). Manda sobre todo lo anterior ====================
+   1. Encima = azul. Nada se levanta ni se mueve al pasar el cursor: cambia de color. Al pulsar, se hunde un poco. Lo elegido, naranja.
+   2. Un borde mide lo mismo en todo su recorrido. En móvil, donde un cuadro llega al filo de la pantalla, el borde se apaga por los lados.
+   3. Las señales son el visor de Dualito (cuatro esquinas que encuadran) y una mano. Ni aros ni ondas. */
+.s,.pag{--azul:linear-gradient(180deg,#2f6db3,#1d4e89);--lavA:#dbe9f7;
+ --cantoA:inset 0 0 0 calc(1.75*var(--u)) #ffffffa6,inset 0 calc(-12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #9fd0ff80,0 0 0 calc(1*var(--u)) #15131c66,0 calc(12*var(--u)) calc(22*var(--u)) calc(-12*var(--u)) #15131ca6}
+/* los botones (Alberto, 2-1): el color de al lado no sustituye al fondo, se enciende encima en una capa propia. Un degradado no se puede fundir con otro y cambiaba de golpe */
+:where(.duo .s.s,.pag) :where(.b,.fGno,.txt){position:relative}.duo .s.s :is(.b,.fGra .fGno),.pag :is(.b,.cent .txt){isolation:isolate}
+.duo .s.s :is(.b,.fGra .fGno):after,.pag :is(.b,.cent .txt):after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .26s ease;background:var(--azul);box-shadow:var(--cantoA)}
+.duo .s.s.s :is(.fPts,.cent,.cmp,.fCine,.fSol~.pie) .b.p:not(.dis,.fCopN):after,.duo .s.s.s .b.at:not(.dis):after,.duo .s.s.s .fGra .fGno:after,.pag.pag .b.s:not([disabled]):after,.pag.pag .cent .txt:after{background:var(--lavA);box-shadow:inset 0 0 0 calc(2*var(--u)) #1d4e8980}
+.duo .s.f-portada.s .cent .b.p:not(.dis):after{background:var(--azul);box-shadow:var(--cantoA)}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s .b.p:not(.dis,[disabled]):hover:after,.duo .s.s.s .fPts .fCopN.b.p:not(.dis,.hecho):hover:after,.duo .s.s.s .fGra .b.p.b:not(.dis):hover:after,.pag.pag .b.p:not([disabled]):hover:after,.duo .s.s.s :is(.fPts,.cent,.cmp,.fCine,.fSol~.pie) .b.p:not(.dis,.fCopN):hover:after,.duo .s.s.s .b.at:not(.dis):hover:after,.duo .s.s.s .fGra .fGno:hover:after,.pag.pag .b.s:not([disabled]):hover:after,.pag.pag .cent .txt:hover:after{opacity:1}}
+/* ---- respuesta al cursor ---- */
+.duo .s.s :is(.b,.fOp,.cj,.fSec,.fGno,.cuNo,.cuVol,.pstC,.cuIc,.cuPk,.cuN>div,.pstB button,.fSalta,.rad2,.ayu,.fCrX,.chev),.pag :is(.b,.pas,.cnF,.at,.txt,.campo){transition:background-color .22s ease,background .22s ease,color .22s ease,box-shadow .22s ease,filter .22s ease,opacity .22s ease,scale .16s cubic-bezier(.3,.8,.4,1)}
+@media(hover:hover) and (pointer:fine){
+.duo .s.s.s :is(.b,.b.p,.b.at,.fOp,.cj):not(.dis,[disabled]):hover,.pag.pag :is(.b,.at):not([disabled]):hover{translate:none;filter:none}
+.duo .s.s.s .b.p:not(.dis,[disabled]):hover,.duo .s.s.s .fPts .fCopN.b.p:not(.dis,.hecho):hover,.duo .s.s.s .fGra .b.p.b:not(.dis):hover,.pag.pag .b.p:not([disabled]):hover{color:#fff!important}
+.duo .s.s.s :is(.fPts,.cent,.cmp,.fCine,.fSol~.pie) .b.p:not(.dis,.fCopN):hover,.duo .s.s.s .b.at:not(.dis):hover,.duo .s.s.s .fGra .fGno:hover,.pag.pag .b.s:not([disabled]):hover,.pag.pag .cent .txt:hover{color:#123a68!important;text-decoration:none}
+.duo .s.f-portada.s .cent .b.p:not(.dis):hover{color:#fff!important}
+.duo .s.s.s .fDec .fOp.fOp:not(.elg):hover{background:var(--lavA)!important;box-shadow:inset 0 0 0 calc(2.5*var(--u)) #1d4e8999,0 calc(6*var(--u)) calc(12*var(--u)) calc(-7*var(--u)) #15131c73!important}
+.duo .s.s.s .cj.fOp:not(.elg):hover{box-shadow:inset 0 0 0 calc(4*var(--u)) #2f6db3,0 calc(2*var(--u)) calc(3*var(--u)) #3f2a0f4d,0 calc(12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #3f2a0f99!important}
+/* cuaderno: todo lo que hay dentro responde igual, sea número, lista, sonido o pantalla */
+.duo .s.s .cuB.cuB:not(.cuR) :is(.cuN>div,.cuPk,.cuIc):hover{background:#1d4e891f!important;color:inherit!important;filter:none}
+.duo .s.s .cuB.cuB.cuR :is(.cuN>div,.cuPk,.pstC,.cuNo,.cuVol):hover{background:#9fd0ff3d!important;color:#fff!important;text-decoration:none}
+.duo .s.s .cuB.cuR .pstC:hover{box-shadow:inset 0 0 0 calc(1.75*var(--u)) #cfe6ffb3!important}
+.duo .s.s .cuN>div:hover b{transform:none}
+.duo .s.s .barra.barra:hover{box-shadow:var(--canto)!important}.duo .s.s .barra.barra.reto:hover{box-shadow:var(--cantoO)!important}.duo .mv .s.s .barra.barra:hover{box-shadow:none!important}.duo .s.s.cuMorf .barra.barra:hover{box-shadow:none!important}
+.duo .s.s.s .barra.barra:hover .chev,.duo .s.s.s .barra.barra.reto:hover .chev{background:var(--azul);color:#fff;translate:none}.duo .s.s .barra:hover .cara{scale:none}
+.duo .s.s.s .pstSi:hover{background:linear-gradient(180deg,#ffb273,#f58b36)!important}.duo .s.s.s .pstNo:hover{background:var(--lavA)!important}
+.duo .s.s.s .fSec:hover{background:#9fd0ff3d}.duo .s.s.s .ayu:hover,.duo .s.s.s .ayu.ab:hover{background:var(--azul)!important;color:#fff!important}
+.duo .s.s .fTabs.fTabs button:not(.act):hover{background:#1d4e8917!important}
+.duo .s.s .rad2:not(.carga):hover{scale:none;background:var(--lavA)!important}}
+.duo .s.s :is(.b,.fOp,.cj,.cuIc,.cuPk,.pstC,.cuNo,.cuVol,.cuN>div,.rad2,.pstB button).pulsa:not(.dis),.pag :is(.b,.pas,.cnF,.at,.txt):active:not([disabled]){scale:.975;filter:brightness(.94)}
+
+/* ---- bordes de móvil: el mismo grosor en la curva y en el tramo recto; por los lados se apaga ---- */
+.duo .mv .s.s .barra.barra,.duo .mv .s.s .barra.barra.reto,.duo .mv .s.s .cuB.cuB,.duo .mv .s.s .cuB.cuB.cuR{box-shadow:0 calc(16*var(--u)) calc(28*var(--u)) calc(-18*var(--u)) #15131cb3!important}
+.duo .mv .s.s .barra.barra:after,.duo .mv .s.s .cuB.cuB:after,.duo .mv .s.s .panel.fPan:after,.duo .mv .s.s .hoja.fHoja:after{content:"";position:absolute;z-index:3;inset:auto 0 0 0;height:calc(54*var(--u));width:auto;background:none;border-radius:0 0 calc(24*var(--u)) calc(24*var(--u));pointer-events:none;clip-path:none;translate:none;opacity:1;
+ box-shadow:inset 0 0 0 calc(2*var(--u)) #fff,inset 0 0 0 calc(3*var(--u)) #1d4e8924;-webkit-mask-image:linear-gradient(0deg,#000 calc(18*var(--u)),transparent calc(46*var(--u)));mask-image:linear-gradient(0deg,#000 calc(18*var(--u)),transparent calc(46*var(--u)))}
+.duo .mv .s.s .barra.barra.reto:after,.duo .mv .s.s .cuB.cuB.cuR:after{box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff85}
+.duo .mv .s.s.cuMorf .barra.barra:after{display:none}
+.duo .mv .s.s .panel.fPan:after,.duo .mv .s.s .hoja.fHoja:after{inset:0 0 auto 0;border-radius:calc(30*var(--u)) calc(30*var(--u)) 0 0;-webkit-mask-image:linear-gradient(180deg,#000 calc(22*var(--u)),transparent calc(50*var(--u)));mask-image:linear-gradient(180deg,#000 calc(22*var(--u)),transparent calc(50*var(--u)))}
+.duo .mv .s.s .panel.fPan.fNarr:after{box-shadow:inset 0 0 0 calc(1.75*var(--u)) #ffffff85}
+/* diálogo y hoja en móvil: casi opacos. Lo de detrás, desenfocado, dejaba rayas verticales en el cristal */
+.duo .mv .s.s .panel.fPan:not(.fNarr){background:linear-gradient(175deg,#fffffffa,#faf7f1f2)!important;box-shadow:0 calc(-16*var(--u)) calc(30*var(--u)) calc(-20*var(--u)) #15131c99!important}
+.duo .mv .s.s .panel.fPan.fNarr{background:linear-gradient(175deg,#3b4570f5,#2b3557f2)!important;box-shadow:0 calc(-16*var(--u)) calc(30*var(--u)) calc(-20*var(--u)) #000c!important}
+.duo .mv .s.s .hoja.fHoja{background:linear-gradient(175deg,#fff,#f9f6f0)!important;border-radius:calc(30*var(--u)) calc(30*var(--u)) 0 0!important;box-shadow:0 calc(-16*var(--u)) calc(30*var(--u)) calc(-18*var(--u)) #000a!important}
+.duo .mv .s.s .fBri{box-shadow:0 calc(8*var(--u)) calc(26*var(--u)) #ef7d22cc;border-radius:0 0 calc(24*var(--u)) calc(24*var(--u))}.duo .mv .s.s .barra:has(.fBri):after{box-shadow:inset 0 0 0 calc(3*var(--u)) #ffb070!important}
+
+/* ---- cámara del móvil: se reserva justo lo que mide (grande.js); a sus lados, el caso y el equipo ---- */
+html.grande,html.grande .fJuego .mv .s{--st:max(env(safe-area-inset-top,0px),var(--camara,0px))}
+.fCam{position:absolute;z-index:2;left:0;right:0;top:0;height:var(--st);display:none;align-items:center;justify-content:space-between;padding:0 calc(22*var(--u));box-sizing:border-box;pointer-events:none;font:750 min(calc(15*var(--u)),calc(var(--st)*.56))/1 Int;color:#15131c}.barra.reto .fCam{color:#fff}
+.fCam b{font:inherit;font-variant-numeric:tabular-nums}.fCam span{max-width:40%;white-space:nowrap}html.grande.conCam .mv .s>.barra>.fCam{display:flex}
+
+/* ---- cuaderno ---- */
+.duo .s.s .barra .ic.cara.cara{--w:calc(38*var(--u));margin-inline:calc(3*var(--u)) calc(1*var(--u))}.duo .mv .s.s .barra .ic.cara.cara{--w:calc(34*var(--u))}
+.duo .s.s .cuB .icC{width:calc(18*var(--u));height:calc(18*var(--u));object-fit:contain;flex:none;margin:calc(-2*var(--u)) 0}
+/* lo que cuesta una pista es un dato, no un botón: el botón es la fila entera */
+.duo .s.s .cuB .pstC em,.duo .s.s .cuB.cuR .pstC em{all:unset;display:inline-flex;align-items:center;gap:calc(5*var(--u));background:none!important;box-shadow:none!important;border:0!important;padding:0!important;font:700 calc(17*var(--u))/1 Int!important;color:#ffd9b0!important}
+.duo .s.s .cuB .pstC em:before{content:none!important}.duo .s.s .cuB .pstC em img{width:calc(23*var(--u));height:calc(23*var(--u));object-fit:contain;display:block}
+/* «Cómo se resuelve»: una sola ficha con tres pasos separados por una línea */
+.duo .s.s .cuB.cuB .pstG{background:var(--gl2)!important;box-shadow:var(--cantoP)!important;border-radius:calc(20*var(--u))!important;padding:calc(4*var(--u)) 0!important;overflow:hidden!important}
+.duo .s.s .cuB.cuB .pstG .pstA{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;position:relative}
+.duo .s.s .cuB.cuB .pstG>*+*{margin-top:0!important}.duo .s.s .cuB .pstG .pstA+.pstA:before{content:"";position:absolute;top:0;left:calc(16*var(--u));right:calc(16*var(--u));height:calc(1.25*var(--u));background:#1d4e892e}
+
+/* ---- partes de un reto: un interruptor. La pastilla blanca se desliza; los nombres no cambian ---- */
+.duo .s.s .hoja.r .stp2.fTabs{position:relative;isolation:isolate;gap:0!important}
+.fPul{position:absolute;z-index:-1;left:calc(5*var(--u));top:calc(5*var(--u));bottom:calc(5*var(--u));width:calc((100% - 10*var(--u))/var(--np));border-radius:99px;background:linear-gradient(180deg,#fff,#fdfbf7);box-shadow:var(--cantoP);translate:calc(var(--ip)*100%) 0}
+.duo .s.s .hoja.r .stp2.fTabs button.act{background:none!important;box-shadow:none!important}
+.duo .s.s .hoja.r .stp2.fTabs button{display:flex!important;align-items:center;justify-content:center;gap:calc(8*var(--u));min-width:0;transition:color .25s}.duo .s.s .hoja.r .stp2.fTabs button:before{content:none!important}
+.duo .s.s .fTabs button em{flex:none;display:grid;place-items:center;box-sizing:border-box;width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;font:800 calc(14*var(--u))/1 Int;font-style:normal;text-decoration:none!important;background:#15131c17;color:#4a4655;transition:background .3s,color .3s}
+.duo .s.s .fTabs button em svg{width:62%;height:62%}.duo .s.s .fTabs .act em{background:linear-gradient(180deg,#ff9a4a,#ef7d22);color:#1c0d02}.duo .s.s .fTabs .ok em{background:var(--azul);color:#fff}
+.duo .s.s .hoja.r .stp2.fTabs button b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a4655!important}.duo .s.s .hoja.r .stp2.fTabs .act b{color:#15131c!important}
+.duo .s.s .hoja.fHoja{overflow:hidden}
+/* elegida: el aro va por dentro del cartón y no pisa a la de al lado */
+.duo .s.s.s .cj.fOp.elg{box-shadow:inset 0 0 0 calc(4.5*var(--u)) #ef7d22,inset 0 0 0 calc(6*var(--u)) #fff,0 calc(3*var(--u)) calc(5*var(--u)) #3f2a0f66,0 calc(12*var(--u)) calc(16*var(--u)) calc(-10*var(--u)) #3f2a0f99!important}
+
+/* ---- pista encontrada: vuelve su giro, como una ficha que alguien deja en la mesa ---- */
+@keyframes entraPi{from{opacity:0;transform:translateY(calc(46*var(--u))) rotate(5deg) scale(.9)}60%{opacity:1}}
+.duo .s.s .inv .pg{rotate:-2.2deg;animation:entraPi .62s cubic-bezier(.22,1.15,.36,1) both!important}
+
+/* ---- chispa: una pieza de ámbar con luz dentro ---- */
+.chV.chV{animation:chV 1.5s cubic-bezier(.5,0,.25,1) both}.chV .chI{position:absolute;width:calc(74*var(--u));height:calc(74*var(--u));left:calc(-37*var(--u));top:calc(-37*var(--u));object-fit:contain;animation:chGi 1.5s cubic-bezier(.3,.7,.3,1) both;filter:drop-shadow(0 calc(6*var(--u)) calc(8*var(--u)) #0006)}
+.chV .chL{position:absolute;left:calc(-90*var(--u));top:calc(-90*var(--u));width:calc(180*var(--u));height:calc(180*var(--u));background:radial-gradient(closest-side,#ffd9a0cc,#ff9a4a55 42%,transparent);z-index:-1;animation:chLu 1.5s ease-out both}
+@keyframes chV{0%{transform:scale(.1)}22%{transform:translateY(calc(-34*var(--u))) scale(1.12)}34%,52%{transform:translateY(calc(-40*var(--u)))}100%{transform:translate(var(--tx),var(--ty)) scale(.34)}}
+@keyframes chGi{from{rotate:-80deg;opacity:0}22%{opacity:1}34%{rotate:0deg}97%{opacity:1}100%{rotate:20deg;opacity:0}}@keyframes chLu{0%{opacity:0;scale:.3}24%{opacity:1;scale:1}60%{opacity:.5}100%{opacity:0;scale:.6}}
+
+/* ---- el visor encuadra: cuatro esquinas blancas con filo oscuro ---- */
+.duo .s.s :is(.tutG,.aroP,.aroG,.hal.hal1){background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+.duo .s.s .tutG{animation:encua 1.5s ease-in-out infinite!important}@keyframes encua{50%{scale:1.045}}
+.duo .s.s .foco.apunta .aroG{width:calc(var(--fr)*2.1);height:calc(var(--fr)*2.1);animation:encua 1.5s ease-in-out infinite}
+.duo .s.s .inv .hal.hal1{width:calc(150*var(--u));animation:encuaE .7s cubic-bezier(.3,1.2,.4,1) both,encuaH 1.4s ease-in-out .7s infinite!important}@keyframes encuaE{from{scale:calc(var(--hz,1)*2.6);opacity:0}to{scale:var(--hz,1)}}@keyframes encuaH{0%,100%{scale:var(--hz,1)}50%{scale:calc(var(--hz,1)*1.07)}}
+.duo .s.s .aroP{width:calc(96*var(--u));height:calc(96*var(--u));margin:calc(-48*var(--u)) 0 0 calc(-48*var(--u));animation:encuaP .8s cubic-bezier(.3,1.3,.4,1) both}@keyframes encuaP{from{scale:1.9;opacity:0}45%{scale:1;opacity:1}75%{opacity:1}to{scale:1;opacity:0}}
+.fOnda.fOnda{display:none}.rad2.on.on:before{display:none!important}
+/* la mano */
+.mano{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(4*var(--u)) calc(6*var(--u)) #15131c8c)}.mano path{fill:none;stroke:#15131c;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.mano .r{fill:#fff}
+.duo .s.s .foco .dedo,.duo .s.s .foco.apunta .manoG{width:calc(58*var(--u))!important;height:calc(58*var(--u))!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0}
+.duo .s.s .foco .gesto.g0 .dedo{position:absolute;left:50%;top:50%;animation:manD 2.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes manD{0%{translate:calc(-50% + 84*var(--u)) -50%;opacity:0}12%{opacity:1;scale:1}20%{translate:calc(-50% + 84*var(--u)) -50%;scale:.88}66%{translate:calc(-50% - 84*var(--u)) -50%;scale:.88}78%{scale:1;opacity:1}90%,100%{translate:calc(-50% - 84*var(--u)) -50%;opacity:0}}
+/* por dónde va el gesto: una estela que se dibuja detrás de la mano */
+.recG{position:absolute;left:50%;top:50%;width:calc(190*var(--u));height:calc(12*var(--u));margin:calc(-24*var(--u)) 0 0 calc(-112*var(--u));border-radius:99px;background:linear-gradient(90deg,#fff,#ffffffb3 40%,#fff0);box-shadow:0 0 calc(8*var(--u)) #15131c59;transform-origin:100% 50%;animation:recG 2.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes recG{0%,20%{scale:0 1;opacity:0}24%{opacity:1}66%{scale:1 1;opacity:1}86%,100%{scale:1 1;opacity:0}}
+/* acercarse: en ordenador, la rueda y los dos dedos en el trackpad; en móvil, dos dedos que se separan desde el centro del objeto */
+.foco .gesto.g0 :is(.raton,.tpad,.pinz),.pc .foco .gesto .pinz,.mv .foco .gesto :is(.raton,.tpad){display:none!important}
+.pinz{position:absolute;left:50%;top:50%;width:calc(54*var(--u));height:calc(54*var(--u));animation:pinz 2.2s cubic-bezier(.5,0,.3,1) infinite}.pinz.otra{rotate:180deg;animation-name:pinzO}
+@keyframes pinz{0%{translate:-22% 8%;opacity:0}14%,24%{translate:-22% 8%;opacity:1}70%,82%{translate:-112% 74%;opacity:1}96%,100%{translate:-112% 74%;opacity:0}}@keyframes pinzO{0%{translate:-78% -108%;opacity:0}14%,24%{translate:-78% -108%;opacity:1}70%,82%{translate:12% -174%;opacity:1}96%,100%{translate:12% -174%;opacity:0}}
+.duo .s.s .foco :is(.raton,.tpad){background:#1b2136e8!important;box-shadow:none!important}
+.duo .s.s .foco .gesto.g1{display:block}.duo .s.s .foco .gesto.g1 :is(.recG,.dedo){display:none}
+.duo .s.s .foco.apunta .manoG{margin:0!important;translate:-12% -6%;animation:manT 1.6s ease-in-out infinite!important}.duo .s.s .foco[data-a="radar"] .manoG{translate:-88% -96%;rotate:180deg}@keyframes manT{0%,100%{transform:translate(18%,22%)}42%,56%{transform:none;scale:.9}}
+/* ayuda: la cara de Dualito y lo que hace, escrito */
+.duo .s.s .rad2.rad2{width:calc(82*var(--u))!important;height:auto!important;min-height:calc(82*var(--u));aspect-ratio:auto!important;border-radius:calc(24*var(--u))!important;padding:calc(10*var(--u)) calc(6*var(--u)) calc(11*var(--u))!important;box-sizing:border-box;display:grid!important;justify-items:center;align-content:center;gap:calc(7*var(--u));overflow:hidden!important;isolation:isolate}
+.duo .pc .s.s .rad2.rad2{width:calc(104*var(--u))!important;min-height:calc(100*var(--u));border-radius:calc(28*var(--u))!important}
+.duo .s.s .rad2 .dcar.dcar{width:calc(50*var(--u));position:relative;margin:0;inset:auto;translate:none}.duo .pc .s.s .rad2 .dcar.dcar{width:calc(60*var(--u))}
+.radT{font:700 calc(14*var(--u))/1 Int;color:#15131c;letter-spacing:0;font-variant-numeric:tabular-nums}.pc .radT{font-size:calc(17*var(--u))}
+.duo .s.s .rad2.mira{box-shadow:var(--canto),0 0 0 calc(4*var(--u)) #2f6db3!important}
+.duo .s.s .rad2.carga{background:#f1eee8f2!important}.duo .s.s .rad2.carga .radT{color:#4a4655}.duo .s.s .rad2.carga .dcar{filter:none!important;opacity:1!important}
+/* mientras descansa, la placa se va llenando de azul de abajo arriba */
+.duo .s.s .rad2 .cdR.cdR{position:absolute;inset:0!important;z-index:-1;border-radius:0;-webkit-mask:none!important;mask:none!important;background:linear-gradient(0deg,#b9d6f2,#dbe9f7)!important;transform-origin:50% 100%;animation-name:cdSube!important;animation-timing-function:linear!important;animation-duration:25s!important}@keyframes cdSube{from{transform:scaleY(0)}}
+
+/* ---- apuntes: lo auxiliar pesa menos que lo principal (Alberto, 1-1) ----
+   El cristal es para lo que se usa o se lee con calma (cuadro, cuaderno, botones). «Saltar tutorial», «Toca aquí» y los comentarios de las cosas van en oscuro plano: sin borde, sin brillo y sin sombra */
+.duo .s.s.s .fSalta.fSalta{display:inline-grid;place-items:center;overflow:visible;isolation:isolate;min-height:calc(44*var(--u))!important;padding:0 calc(13*var(--u))!important;font:550 calc(13*var(--u))/1 Int!important;color:#fff!important;background:none!important;box-shadow:none!important;right:auto!important;left:calc(16*var(--u))!important;transition:none}
+.duo .mv .s.s.s .foco .fSalta.fSalta,.duo .pc .s.s.s .foco .fSalta.fSalta{left:0!important;bottom:calc(100% + 2*var(--u))!important}.duo .pc .s.s.s .fSalta.fSalta{font-size:calc(15*var(--u))!important;left:calc(24*var(--u))!important}
+.duo .s.s .fSalta.fSalta:after,.duo .s.s .fSalta.fSalta:before{content:none!important}
+.fSalta>span{position:relative;z-index:1}.fSalta>i{position:absolute;inset:calc(8*var(--u)) 0;z-index:0;border-radius:99px;background:linear-gradient(#1d6fb8,#1d6fb8) 0 0/0% 100% no-repeat,#15131ca6;transition:background-size .3s cubic-bezier(.22,1,.36,1)}.fSalta.carga>i{background-size:100% 100%,auto;transition:background-size .8s linear}
+.duo .s.s.s .inv .toast.toast.toast{left:var(--tl,0)!important;top:var(--tt,0)!important;translate:0 var(--td,8px);max-width:min(calc(340*var(--u)),78%)!important;padding:calc(9*var(--u)) calc(14*var(--u)) calc(10*var(--u))!important;border-radius:calc(14*var(--u))!important;background:#1b2136e8!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important;color:#fff!important;font:500 calc(15*var(--u))/1.35 Int!important}
+.duo .pc .s.s.s .inv .toast.toast.toast{font-size:calc(17*var(--u))!important;max-width:calc(380*var(--u))!important}
+.duo .s.s.s .inv .toast.toast.toast.on{translate:0 0}.duo .s.s.s .inv .toast.toast b{color:#ffc791}
+
+.duo .s.s.s .fAqui.fAqui{background:#1b2136e8!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important;color:#fff!important}
+
+/* ---- cambio de lugar por la mañana: el mismo cielo que la portada ---- */
+.lgf.lgf.man{background:linear-gradient(#b9ddf6,#d9edf8 30%,#f6f4ea 58%,#ffe3c4 78%,#ffdcb6)}.lgf.man:after{background:none!important}
+
+/* ---- final: el caso con su número, y la calle pasa despacio, al fondo ---- */
+.duo .s.s.f-final .pMov{opacity:0}.duo .s.s.f-final .pMov.va{opacity:.62}.duo .s.s.f-final .pMov .pTira.calle{opacity:.3}
+.duo .s.s .finP h3 small{font:700 .74em/1.15 Bri;letter-spacing:-.015em;color:#15131c}
+.duo :is(.pc,.mv) .s.s.s :is(.ayu.ab,.ayu.ab:hover):is(.f-final *){top:auto!important;right:calc(12*var(--u))!important;bottom:calc(var(--sb,0px) + 9*var(--u))!important;width:calc(32*var(--u))!important;height:calc(32*var(--u))!important;font-size:calc(15*var(--u))!important;background:#ffffffd9!important;color:#1d4e89!important;box-shadow:0 0 0 calc(1*var(--u)) #15131c2e!important}
+.duo .mv .s.s .finP.conSal{padding-top:calc(var(--st) + 56*var(--u))!important}.duo .pc .s.s .finP.conSal{padding-top:calc(48*var(--u))!important}
+.duo .s.s.f-final .fCreC{top:auto;bottom:calc(var(--sb,0px) + 52*var(--u));transform-origin:100% 100%}.duo .s.s.f-final .fCrX{top:auto;bottom:calc(var(--sb,0px) + 9*var(--u))}
+
+.duo .s.s.f-final .pMov.va{opacity:1}.duo .s.s.f-final .pMov .pTira.calle{opacity:.24}.duo .s.s.f-final .pMov .pTira.acera{opacity:.5}
+.duo .s.s .finP h3{white-space:nowrap}.duo .s.s .finP h3 small{white-space:normal}
+/* la zona del tutorial solo se señala mientras dura ese paso */
+.inv:not(:has(.foco)) .tutG.tutG,.inv:has(.pg) .tutG.tutG{display:none}
+/* en móvil el interruptor mide lo mismo que la pregunta y las etiquetas: caben nombres más largos */
+.duo .mv .s.s .hoja.r .stp2.fTabs{margin:calc(14*var(--u)) calc(2*var(--u)) 0!important}.duo .mv .s.s .hoja.r .stp2.fTabs button{padding:0 calc(6*var(--u))!important;gap:calc(7*var(--u))}
+.duo .mv .s.s .hoja.r .stp2.fTabs button{padding:0 calc(3*var(--u))!important;gap:calc(6*var(--u))}.duo .mv .s.s .hoja.r .stp2.fTabs button b{font-size:.93em;letter-spacing:-.012em}
+.duo .s.s .finP h3{margin-top:calc(10*var(--u))}
+/* tras los jueces (1-1) */
+.duo .pc .s.s .foco .fb.fb{left:calc(24*var(--u))!important;translate:none!important}/* el cuadro del tutorial, a un lado: nunca tapa lo que enseña */
+.duo .s.s .hoja.r.r{outline:calc(3*var(--u)) solid #ebe9e7;outline-offset:calc(-1.5*var(--u))}.duo .mv .s.s .hoja.r.r{outline:0}/* tapa la unión entre la hoja y su marco, que dejaba una raya en las curvas */
+.duo .s.s .inv .hal.hal1.caja{translate:none;aspect-ratio:auto;scale:1;animation:encuaC .7s cubic-bezier(.3,1.2,.4,1) both,encua 1.4s ease-in-out .7s infinite!important}@keyframes encuaC{from{scale:1.7;opacity:0}to{scale:1}}
+.duo .s.s .cuB .cuN>div>small{min-height:calc(20*var(--u));align-items:center}.duo .s.s .cuB .cuN>div{align-content:start}
+.duo .s.s .hoja .lab.lab:not(.fOp .lab,.fOp){outline:1px solid #cdb98c8c;outline-offset:-1px}
+.duo .s.s .noelg{opacity:1}
+.duo .s.s .finP .fPeg{margin:0;box-sizing:border-box;padding:calc(12*var(--u)) calc(18*var(--u)) calc(13*var(--u));border-top:1px solid #15131c14;font:500 calc(14.5*var(--u))/1.3 Int;color:#4a4655;text-align:left;width:100%}
+.duo .s.s.f-final .fCrX:before,.duo .s.s.f-final .ayu.ab:before{content:"";position:absolute;inset:calc(-7*var(--u));border-radius:50%}
+.duo .pc .s.s .fGra .fPista,.duo .pc .s.s .fGra .fCuad{font-size:calc(17*var(--u))}
+.duo .pc .s.s .fPts:not(.finP)>.b{min-width:calc(300*var(--u));justify-content:center}
+.duo .pc .s.s .finP .fPeg{font-size:calc(17*var(--u));padding-left:calc(26*var(--u));padding-right:calc(26*var(--u))}
+.recG{height:calc(14*var(--u));background:linear-gradient(90deg,#fff,#fffc 55%,#fff3);box-shadow:0 0 0 calc(1.5*var(--u)) #15131c80,0 0 calc(8*var(--u)) #15131c59}
+.pag .pin small{flex-basis:100%;margin-left:calc(37*var(--u));font:500 calc(13.5*var(--u))/1.2 Int;color:#5c5866}
+/* iPhone: cómo ponerlo en la pantalla de inicio */
+.pag .pin{margin:0;padding:calc(6*var(--u)) calc(18*var(--u));list-style:none;counter-reset:p;width:100%;box-sizing:border-box;text-align:left;border-radius:calc(22*var(--u));background:var(--gl2);box-shadow:var(--cantoP);color:#15131c;font:500 calc(16*var(--u))/1.25 Int}
+.pag .pin li{counter-increment:p;display:flex;align-items:center;flex-wrap:wrap;gap:calc(4*var(--u)) calc(6*var(--u));padding:calc(8*var(--u)) 0}.pag .pin li+li{border-top:1px solid #1d4e892e}.pag .pin li:before{content:counter(p);flex:none;width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff;font:800 calc(14*var(--u))/1 Int;margin-right:calc(5*var(--u))}
+.pag .cent:has(.pin){translate:0 calc(-58*var(--u))}.pag .pin svg{width:calc(21*var(--u));height:calc(21*var(--u));color:#1d4e89;flex:none}
+/* sin transparencia (ajuste del aparato o navegador antiguo): la misma forma, en liso */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.s,.pag{--gl:#fbf9f5;--gl2:#fff;--gd:#15131c;--gn:#343d5e}}
+@media(prefers-reduced-transparency:reduce){.s,.pag{--gl:#fbf9f5;--gl2:#fff;--gd:#15131c;--gn:#343d5e;--bl:none;--bln:none}}
+@media(prefers-reduced-motion:reduce){.cuMas svg{animation:none}}
+/* nada se marca al tocar, ni en azul ni con el menú del móvil */
+.s,.s *,.pag,.pag *{-webkit-tap-highlight-color:transparent}.s :is(img,svg,.hs,.chp,.cur,.lz),.pag :is(img,svg){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-user-drag:none}.s :is(.foto,.ic img,.fImg img,.lab img,.lab svg,.barra svg,.b svg){pointer-events:none}
+
+
+/* ==================== tercera vuelta con la lista de Alberto (1-1-2027, tarde). Manda sobre todo lo anterior ==================== */
+/* ---- barra, cuaderno y diálogo: el cristal suave con borde marcado que eligió Alberto. No se cambia. Contra los parpadeos, la letra va en su propia capa: al escribirse no obliga a rehacer el cristal ---- */
+.duo .s .panel.fPan .dice,.duo .s .barra .obj{will-change:transform}
+.duo .s.s.s.cuMorf .barra.barra.barra{background:none!important}
+.cuB{will-change:auto}.duo .s .cuVelo.cuVelo{animation:none!important}
+.duo .s.s.cuOn .barra .cnt{opacity:0}.duo .s .barra .cnt{transition:opacity .2s}
+/* recuento de pistas: un número a la derecha, sin puntos ni frases */
+.cnt{display:grid;justify-items:center;gap:calc(3*var(--u));flex:none;margin-left:calc(12*var(--u));padding-left:calc(12*var(--u));border-left:calc(1.5*var(--u)) solid #15131c1f;line-height:1}
+.cnt b{font:750 calc(19*var(--u))/1 Bri;color:#15131c;font-variant-numeric:tabular-nums}.cnt .np.np{all:unset;display:inline-block}.cnt small{font:600 calc(12.5*var(--u))/1 Int;letter-spacing:0;color:#4a4655}
+.pc .cnt b{font-size:calc(21*var(--u))}.pc .cnt small{font-size:calc(13.5*var(--u))}.pc .cnt~.chev{margin-left:calc(8*var(--u))}.mv .cnt{margin-left:calc(6*var(--u));padding-left:calc(8*var(--u))}
+/* naranja de «Objetivo» y nombres: los de antes, vivos. Sobre el cuadro casi blanco se leen sin oscurecerlos */
+.duo .s.s.s .barra:not(.reto) .obj small{color:#b94d05!important}.duo .s.s.s .fPan:not(.fNarr) .quien{filter:none}
+/* ---- cuaderno: título como antes; el icono, a tiempo ---- */
+.duo .s.s .barra .obj{transition:opacity .13s,transform .13s}.duo .s.s .barra .obj.is-swapping{opacity:0;transform:translateY(calc(-4*var(--u)))}
+/* dos dibujos, cerrado y abierto: se cambia de uno a otro de golpe, en mitad de un apretón, como en los juegos de siempre. Responde en el acto. Cuando llegue la hoja de Flow con los seis pasos (docs/motor/PROMPTS.md), se cambia solo esta parte */
+.ic-cuaderno.ic-cuaderno.ic-cuaderno{animation:none;transform-origin:50% 88%}.ic-cuaderno.ic-cuaderno.ic-cuaderno img{transition:none;animation:none;transform:none;translate:none;transform-origin:50% 88%;opacity:1}
+.ic-cuaderno.ic-cuaderno.ic-cuaderno img+img{opacity:0;scale:1.14;transform:none}
+.s.cuOn .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno{animation:libA .3s ease-out}.s.cuOn .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno img:first-child{opacity:0}.s.cuOn .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno img+img{opacity:1}
+.s:has(.cuB.cierra) .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno{animation:libC .3s ease-out}
+@keyframes libA{0%{transform:scale(.8,1.08)}45%{transform:scale(1.12,.93)}100%{transform:none}}@keyframes libC{0%{transform:scale(1.14,.9)}50%{transform:scale(.94,1.06)}100%{transform:none}}
+.duo .s .ic-cuaderno.chOk.chOk.chOk.chOk{animation:libR .7s ease-out both!important}.duo .s .ic-cuaderno.chOk.chOk.chOk.chOk img:first-child{animation:libT .7s step-end both!important}.duo .s .ic-cuaderno.chOk.chOk.chOk.chOk img+img{animation:libP .7s step-end both!important}
+@keyframes libT{0%{opacity:0}66%,100%{opacity:1}}@keyframes libP{0%{opacity:1}66%,100%{opacity:0}}
+@keyframes libR{0%{transform:scale(.84,1.08)}14%{transform:scale(1.1,.95)}32%{transform:none}38%{transform:translateY(7%) scale(1.1,.86)}54%{transform:none}65%{transform:none}67%{transform:scale(1.12,.9)}82%{transform:scale(.96,1.05)}100%{transform:none}}
+/* puntos y chispas: negro en el cuaderno claro; en el del reto, blanco */
+.duo .s.s.s .cuB:not(.cuR) .cuN small{color:#15131c}.duo .s.s.s .cuB.cuR .cuN small{color:#fff!important}
+
+/* ---- diálogo de ordenador: como en móvil, pegado abajo y a los lados ---- */
+.duo .pc .s.s.s .panel.fPan.fPan{left:0!important;right:0!important;bottom:0!important;width:auto!important;height:calc(186*var(--u) + var(--sb,0px))!important;padding-left:max(44*var(--u),50% - 560*var(--u))!important;padding-right:max(44*var(--u),50% - 560*var(--u))!important;padding-bottom:calc(var(--sb,0px) + 16*var(--u))!important;border-radius:calc(34*var(--u)) calc(34*var(--u)) 0 0!important;box-shadow:inset 0 calc(2*var(--u)) 0 #fff,0 calc(-1*var(--u)) 0 #15131c26,0 calc(-16*var(--u)) calc(34*var(--u)) calc(-22*var(--u)) #15131c99!important}
+.duo .pc .s.s.s .panel.fPan.fPan.fNarr{box-shadow:inset 0 calc(2*var(--u)) 0 #ffffff73,0 calc(-16*var(--u)) calc(34*var(--u)) calc(-22*var(--u)) #000c!important}
+/* ---- fichas de pista: cada una cae a su manera ---- */
+@keyframes caeP{from{opacity:0;transform:translate(calc(var(--cl,1)*90*var(--u)),calc(60*var(--u))) rotate(calc(var(--cl,1)*9deg)) scale(1.12)}45%{opacity:1}72%{transform:translate(0,0) rotate(calc(var(--cl,1)*-.8deg)) scale(.992)}to{transform:none}}
+.duo .s.s.s .inv .pg{rotate:var(--cg,-2deg);scale:var(--ct,1);margin:var(--cy,0) 0 0 var(--cx,0);animation:none!important;background:linear-gradient(165deg,#fffdf9,#f7f2e9)!important;-webkit-backdrop-filter:none;backdrop-filter:none;will-change:transform}
+/* ---- el visor de Dualito: él mismo, sin placa. La línea que lo rodea dice cuánto le queda de descanso ---- */
+.duo .s.s.s .rad2.rad2.rad2{width:calc(84*var(--u))!important;min-height:0!important;height:auto!important;padding:0!important;border-radius:calc(20*var(--u))!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;gap:calc(21*var(--u))!important;isolation:auto;right:calc(22*var(--u))}
+.duo .pc .s.s.s .rad2.rad2.rad2{width:calc(112*var(--u))!important;min-height:0!important;right:calc(36*var(--u));bottom:calc(var(--sb,0px) + 20*var(--u));gap:calc(26*var(--u))!important}
+.duo .s.s .rad2 .cara.cara{--w:calc(72*var(--u));transition:filter .4s,scale .25s cubic-bezier(.3,1.5,.5,1)}.duo .pc .s.s .rad2 .cara.cara{--w:calc(94*var(--u))}
+.duo .s.s .rad2 .radT.radT{position:static;padding:calc(6*var(--u)) calc(11*var(--u));border-radius:99px;background:#1b2136e8;color:#fff!important;font:650 calc(13*var(--u))/1 Int;text-shadow:none;white-space:nowrap}.duo .pc .s.s .rad2 .radT.radT{font-size:calc(15*var(--u))}
+.duo .s.s .rad2.carga:not(.dice) .radT.radT{background:#1b2136a6;color:#ffffffd9!important}
+.duo .s.s.s .rad2 .cdR.cdR{display:none;position:absolute!important;inset:auto!important;left:50%!important;top:calc(-15*var(--u))!important;width:calc(106*var(--u))!important;height:auto!important;translate:-50% 0;z-index:1;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;animation:none!important;-webkit-mask:none!important;mask:none!important}.duo .pc .s.s.s .rad2 .cdR.cdR{width:calc(138*var(--u))!important;top:calc(-19*var(--u))!important}
+.duo .s.s.s .rad2.carga .cdR.cdR{display:block}.duo .s.s.s .rad2.rad2:before,.duo .s.s.s .rad2.rad2:after{display:none!important}.duo .s.s.s .rad2.rad2 .cdR.cdR path{fill:none;stroke:#ffa457;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:100;animation:radL var(--dsc,60s) linear both!important;filter:drop-shadow(0 0 2px #15131c99)}@keyframes radL{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.duo .s.s.s .rad2.rad2 .cdR.cdR path:first-child{animation:none!important;stroke:#17151ca6;stroke-width:6;filter:none}
+/* descansa: ojos cerrados */.duo .s.s .rad2.carga .ojos,.duo .s.s .rad2.on .ojos{animation:none}.duo .s.s .rad2.carga .ojos i{animation:none;transform:scaleY(.1)}.duo .s.s .rad2.on .ojos i{animation:none}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s .rad2.rad2.rad2:not(.carga):hover{background:none!important}.duo .s.s .rad2:hover .radT.radT{background:#1d4e89}}
+.duo .s.s.s .rad2.mira.mira{box-shadow:none!important}
+.duo .s.s .inv .hal.hal.hal{mix-blend-mode:normal}
+.duo .s.s.s .inv .hal.hal1.hal1{animation:halE .6s cubic-bezier(.3,1.2,.4,1) 1.75s both!important}@keyframes halE{from{opacity:0;scale:calc(var(--hs,1)*1.6)}to{opacity:1;scale:var(--hs,1)}}.inv .hal1:not(.caja){--hs:var(--hz,1)}.inv .hal.va{opacity:0;transition:opacity .4s}
+.duo .s.s.s .inv .hal.va.va{animation:halS .4s both!important}@keyframes halS{to{opacity:0}}
+/* los gestos, del mismo material que el ratón y el panel táctil: pieza oscura y lisa, canto claro y lo que se toca en naranja */
+.duo .s.s .mano path{stroke:#fff;stroke-width:1.7}.duo .s.s .mano .r{fill:#1b2136}.duo .s.s .mano{filter:drop-shadow(0 calc(3*var(--u)) calc(5*var(--u)) #15131c99)}
+.duo .s.s :is(.foco .dedo,.foco .manoG,.foco .pinz):before{content:"";position:absolute;left:33%;top:-2%;width:calc(18*var(--u));height:calc(18*var(--u));translate:-50% -30%;border-radius:50%;background:#ffa457;box-shadow:0 0 0 calc(2*var(--u)) #17151cd9,0 0 calc(14*var(--u)) #ffa457b3;z-index:-1}
+.duo .mv .s.s .foco .fb.fb{right:calc(120*var(--u))!important}
+.icP{width:calc(21*var(--u));height:auto;aspect-ratio:176/130;flex:none;display:block;filter:drop-shadow(0 1px 1.5px #15131c40)}
+/* zona segura también en la disposición de ordenador (iPad y móvil tumbados, desde el icono o en pantalla completa): la píldora, el cuaderno y el botón de volver bajan lo que mida la barra del aparato o la cámara */
+.fJuego .pc .s{--st:max(env(safe-area-inset-top,0px),var(--camara,0px));--sl:env(safe-area-inset-left,0px)}.fJuego .pc .s.s .barra{margin-top:var(--st,0px)}
+.duo .s.s .foco :is(.raton,.tpad){box-shadow:0 0 0 calc(2.5*var(--u)) #fff,0 calc(4*var(--u)) calc(10*var(--u)) #15131c8c!important}
+.duo .s.s.s .inv:has(.pg) .rad2.rad2{opacity:.5;transition:opacity .3s}
+
+
+/* ==================== cuarta vuelta con la lista de Alberto (1-1-2027, noche). Manda sobre todo lo anterior ==================== */
+/* ---- la señal es la luz: se apaga todo menos lo señalado. Sin marcos, rayas ni aros ---- */
+.luz:not(img){position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .55s ease;background:radial-gradient(ellipse var(--a,90px) var(--b,90px) at var(--x,50%) var(--y,50%),#ffe9c42e 0,#ffe9c414 70%,#0a0e1e00 92%,#0a0e1e66 122%,#0a0e1ea6 175%)}
+.luz.on{opacity:1}.luz.on.lejos{opacity:.35}
+.inv .foco{z-index:6}.inv:has(.luz.on.boton) .rad2{z-index:5}
+.zona{position:absolute;width:1px;height:1px;pointer-events:none}
+/* ---- dentro del visor de Dualito: el casco baja, la escena se curva tras su cristal y vuelve ---- */
+.vsD{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.vsD canvas{position:absolute;inset:0;width:100%;height:100%;animation:vsF .16s linear both}
+.vsD .vsM{position:absolute;inset:calc(10*var(--u)) calc(16*var(--u));animation:vsE .62s cubic-bezier(.2,.8,.25,1) both}.mv .vsD .vsM{inset:calc(var(--st,0px) + 70*var(--u)) calc(-96*var(--u)) calc(var(--sb,0px) + 8*var(--u))}
+.vsD svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.vsD path{fill:#0c0e16}.vsD .fi{fill:none;stroke:#3a4358;stroke-width:3;vector-effect:non-scaling-stroke}
+@keyframes vsE{from{transform:scale(1.75)}to{transform:none}}@keyframes vsF{from{opacity:0}}
+.vsD.sale .vsM{animation:vsS .5s cubic-bezier(.6,0,.8,.3) both}.vsD.sale canvas{animation:vsG .14s linear .38s both}@keyframes vsS{to{transform:scale(1.75)}}@keyframes vsG{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.vsD .vsM{animation:vsF .2s both}}
+/* ---- el botón del visor: la cabeza se apoya en su placa de cristal y el nombre va dentro. Una sola pieza ---- */
+.duo .s.s.s .rad2.rad2.rad2{gap:0!important}.duo .s.s .rad2 .cara.cara{z-index:2}
+/* sin palabra ni bloque (Alberto, 2-1): la cara sola. Solo escribe cuando tiene algo que decir, en letra blanca sobre una sombra que se pierde */
+.duo .s.s.s .rad2 .radT.radT{position:absolute;right:0;bottom:calc(100% + 12*var(--u));z-index:1;padding:calc(6*var(--u)) calc(4*var(--u));background:none!important;box-shadow:none;border-radius:0;color:#fff!important;font:650 calc(16*var(--u))/1.1 Int;white-space:nowrap;text-shadow:0 0 calc(3*var(--u)) #15131c,0 0 calc(8*var(--u)) #15131ce6,0 0 calc(20*var(--u)) #15131ce6;opacity:0;pointer-events:none;transition:opacity .2s}.duo .s.s.s .rad2.dice .radT.radT{opacity:1}.duo .pc .s.s.s .rad2 .radT.radT{font-size:calc(18*var(--u))}
+@media(hover:hover) and (pointer:fine){.duo .s.s .rad2:not(.carga):hover .cara.cara{filter:brightness(1.12)}}
+/* ---- el cuaderno en la píldora: centrado en el arco de la izquierda, a la misma distancia del borde que el botón de la derecha ---- */
+.duo .s.s.s .barra .ic-cuaderno.ic-cuaderno{flex:none;width:calc(44*var(--u));height:calc(44*var(--u));margin:0;display:grid;place-items:center;transition:translate .42s cubic-bezier(.3,.9,.3,1)}
+.duo .s.s.s .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno img{position:static;grid-area:1/1;width:86%;height:86%;object-fit:contain}.duo .s.s.s .barra .ic-cuaderno.ic-cuaderno.ic-cuaderno img+img{scale:1.14}
+.duo .pc .s.s.s .barra.barra{height:calc(58*var(--u));padding:0 calc(11*var(--u)) 0 calc(7*var(--u))!important;gap:calc(12*var(--u))}.duo .pc .s.s.s .barra .chev{width:calc(32*var(--u));height:calc(32*var(--u));margin-left:auto}
+.duo .mv .s.s.s .barra.barra{padding-left:calc(14*var(--u))!important;padding-right:calc(14*var(--u))!important}
+/* abierto: la cabecera se separa de la esquina y queda a la misma distancia del borde que los bloques de abajo */
+.duo .s.s .barra :is(.obj,.chev){transition:translate .42s cubic-bezier(.3,.9,.3,1),opacity .13s,transform .13s}
+.duo .s.s.s.cuOn .barra :is(.ic-cuaderno,.obj,.chev){translate:0 calc(9*var(--u))}.duo .pc .s.s.s.cuOn .barra .ic-cuaderno.ic-cuaderno{translate:calc(11*var(--u)) calc(11*var(--u))}.duo .pc .s.s.s.cuOn .barra .obj{translate:calc(11*var(--u)) calc(11*var(--u))}.duo .pc .s.s.s.cuOn .barra .chev{translate:calc(-7*var(--u)) calc(11*var(--u))}
+/* ---- cuaderno del reto: azul de la marca y todos sus bloques del mismo cristal ---- */
+.duo .s.s.s .barra.barra.reto:not(#x),.duo .s.s.s .cuB.cuB.cuR:not(#x){--gn:linear-gradient(165deg,#275c9ef2,#1b467ef2 55%,#173a69f2)}
+.duo .s.s.s .barra.barra.reto{background:var(--gn)!important}.duo .s.s.s.cuMorf .barra.barra.reto{background:none!important}.duo .s.s.s .cuB.cuB.cuR{background:var(--gn)!important}
+.duo .s.s.s .cuB.cuR :is(.cuN,.pstA,.avC2,.pstG,.pstC){background:#ffffff1f!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff47!important;color:#fff!important;border:0!important}
+.duo .s.s.s .cuB.cuR .pstG .pstA{background:none!important;box-shadow:none!important}
+.duo .s.s.s .cuB.cuR :is(.pstA,.avC2,.pstG,.pstQ) :is(b,span,p,s){color:#fff!important}.duo .s.s.s .cuB.cuR :is(.pstA div>span,.avP>span){color:#dbe6f7!important}.duo .s.s.s .cuB.cuR .avP s{color:#c3d3ea!important}.duo .s.s.s .cuB.cuR .avP b{color:#ffc791!important}.duo .s.s.s .cuB .pstA .nm.nm{color:#1c0d02!important}
+.duo .s.s.s .cuB.cuR .cuS2>small{color:#ffd3a3!important}
+.icB{flex:none;width:calc(25*var(--u));height:auto;display:block;filter:drop-shadow(0 0 calc(7*var(--u)) #ffb05c80)}.duo .s.s.s .cuB.cuR .pstA>.icB{width:calc(25*var(--u))!important;height:auto!important;stroke:none;margin-top:calc(1*var(--u))}
+/* la pista que toca ahora destaca; la siguiente espera apagada */
+.duo .s.s.s .cuB.cuR .pstC.pstC{background:#ffffff3d!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #ffc79199!important}.duo .s.s.s .cuB.cuR .pstC.pstC~.pstC{background:#ffffff12!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff2e!important;color:#d5e0f0!important}
+.duo .s.s.s .cuB.cuR .pstC.tocada{scale:.97;background:#ffffff59!important}
+/* dos clases de botón y nada más: el que manda, claro y macizo; el de apoyo, solo texto */
+.duo .s.s.s .cuB.cuR .btP.btP.btP{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:calc(52*var(--u));margin-top:calc(14*var(--u));padding:0 calc(16*var(--u));border-radius:99px;background:linear-gradient(180deg,#fff,#eaf0f8)!important;box-shadow:var(--cantoP)!important;color:#15131c!important;font:700 calc(17*var(--u))/1.2 Int!important;cursor:pointer;text-align:center}
+.duo .s.s.s .cuB.cuR .btA.btA.btA{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:max-content;min-height:calc(44*var(--u));margin:calc(6*var(--u)) auto calc(-6*var(--u))!important;padding:0 calc(16*var(--u));border-radius:99px;background:none!important;box-shadow:none!important;border:0!important;color:#e6eefa!important;font:600 calc(15.5*var(--u))/1.2 Int!important;cursor:pointer;text-decoration:underline!important;text-decoration-color:#ffffff59!important;text-underline-offset:calc(5*var(--u));text-decoration-thickness:calc(1.5*var(--u))}
+.duo .s.s.s .cuB.cuR .mA :is(.btP,.btA) svg{display:none}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s .cuB.cuR .btP.btP.btP:hover{background:#dcebfb!important;color:#123a68!important}.duo .s.s.s .cuB.cuR .btA.btA.btA:hover{background:#9fd0ff3d!important;color:#fff!important}}
+.duo .s.s.s .cuB.cuR :is(.btP,.btA).pulsa{scale:.975}
+/* el cuaderno del reto también se mueve: los bloques suben uno tras otro y la bombilla se enciende */
+@keyframes cuSube{from{opacity:0;translate:0 calc(14*var(--u))}}@keyframes icE{0%{scale:.5;opacity:0;filter:brightness(.5)}55%{scale:1.18;opacity:1;filter:brightness(1.5)}100%{scale:1;filter:none}}
+.duo .s.s.cuOn .cuB.cuR:not(.cierra) :is(.cuN>div,.mR .pstA,.mR .pstT,.mR .cuNo){animation:cuSube .46s cubic-bezier(.2,.85,.3,1) both}
+.cuB.cuR .cuN>div:nth-child(1){animation-delay:.1s!important}.cuB.cuR .cuN>div:nth-child(2){animation-delay:.16s!important}.cuB.cuR .mR .cuS2>:nth-child(2){animation-delay:.22s!important}.cuB.cuR .mR .cuS2>:nth-child(3){animation-delay:.28s!important}.cuB.cuR .mR .cuNo{animation-delay:.36s!important}
+.duo .s.s.cuOn .cuB.cuR .pstA.nueva .icB{animation:icE .6s cubic-bezier(.3,1.3,.5,1) .18s both}.duo .s.s.cuOn .cuB.cuR .pstA.nueva{animation:none!important}
+/* tutorial: una parte encendida y las demás apagadas */
+.cuB.cuR .cuN>div,.cuB.cuR .cuS2,.cuB.cuR .mR>.cuNo{transition:opacity .4s}
+.cuB.cuR[data-mira=puntos] :is(.cuN>div:nth-child(2),.cuS2,.mR>.cuNo),.cuB.cuR[data-mira=chispas] :is(.cuN>div:nth-child(1),.cuS2,.mR>.cuNo),.cuB.cuR[data-mira=pistas] :is(.cuN>div:nth-child(1),.mR>.cuNo),.cuB.cuR[data-mira=ayuda] :is(.cuN>div,.cuS2){opacity:.28!important;animation:none!important}
+.fTutC .cuB{pointer-events:none}.fTutC.fAbreP .cuB :is(.pstT:first-of-type .pstC,.pstSi){pointer-events:auto}
+.duo .s.s.s .cuB.cuR .cuN>div:nth-child(1) .icP{width:calc(23*var(--u))}
+/* Dualito se queda a la vista mientras enseña el cuaderno: por encima del velo y por debajo del cuaderno */
+.fTutC.cuOn>.fcv{z-index:8}
+/* el visor: la mano llega desde su esquina de arriba a la izquierda y lo toca, sin taparle los ojos (Alberto, 2-1) */
+.duo .s.s.s .foco.apunta[data-a="radar"] .manoG{display:block!important;margin:calc(var(--fr)*-.56) 0 0 calc(var(--fr)*-.74)!important;transform-origin:27% 3%;translate:-27% -3%;rotate:135deg;animation:manV 1.5s cubic-bezier(.45,0,.4,1) infinite!important}/* en el móvil el cuadro está a ese lado: la mano baja desde arriba */.duo .mv .s.s.s .foco.apunta[data-a="radar"] .manoG{rotate:186deg;margin:calc(var(--fr)*-.66) 0 0 calc(var(--fr)*-.02)!important}.duo .s.s.s .foco[data-a="radar"] .manoG{z-index:3}@keyframes manV{0%,100%{transform:translate(0,26%)}42%,56%{transform:none}}
+.inv .tutG.tutG.tutG.tutG{display:block!important;pointer-events:none}
+/* con diez pistas o más, la cifra se aprieta para no comerse el objetivo */
+.mv .cnt.muchas b{font-size:calc(16*var(--u));letter-spacing:-.03em}.mv .cnt.muchas{margin-left:calc(3*var(--u));padding-left:calc(6*var(--u))}
+/* las piezas de los gestos, de Flow (1-1-2027): guante crema con el puño azul y ratón, del material de Dualito. Nada se dibuja encima salvo la luz de la rueda */
+.duo .s.s :is(.foco .dedo,.foco .manoG,.foco .pinz):before{display:none}
+.duo .s.s .mano{height:auto;filter:drop-shadow(0 calc(5*var(--u)) calc(8*var(--u)) #15131ca6)}
+.duo .s.s .foco .dedo,.duo .s.s .foco.apunta .manoG{width:calc(62*var(--u))!important;height:calc(98*var(--u))!important}
+.duo .s.s .foco.apunta .manoG{translate:-27% -3%}
+.duo .s.s .foco .raton{background:none!important;box-shadow:none!important;border-radius:0;width:calc(68*var(--u));height:calc(105*var(--u));filter:drop-shadow(0 calc(5*var(--u)) calc(8*var(--u)) #15131ca6)}.foco .raton img{display:block;width:100%;height:auto}
+/* la punta de los dedos cae en el centro de lo que se acerca. --ab: postura de la tira; --ru: vuelta de la rueda. Las mueve muestraZoom (pantallas.js) */
+.duo .s.s .foco .raton i{overflow:hidden;top:16%;left:50%;width:14%;height:21%;translate:-50% 0;border-radius:99px;box-shadow:0 0 calc(9*var(--u)) #ffa457;background:repeating-linear-gradient(#ffe6cb 0 calc(3*var(--u)),#c8641c calc(3*var(--u)) calc(6*var(--u))) 0 calc(var(--ru,0)*-36*var(--u))/100% calc(6*var(--u));animation:none;opacity:var(--gi,0)}
+.duo .s.s .foco .gesto.g1 .raton{left:calc(50% + var(--ow,100px)*.5 + 12*var(--u));top:50%;translate:0 -50%;margin:0;animation:none}
+.duo .s.s .foco .pinz{display:block!important;overflow:hidden;width:calc(118*var(--u));height:calc(144*var(--u));left:50%;top:50%;translate:-19% -24%;transform-origin:19% 24%;rotate:-58deg;animation:none;filter:drop-shadow(0 calc(5*var(--u)) calc(8*var(--u)) #15131ca6)}.duo .pc .s.s .foco .pinz.pinz,.duo .s.s .foco .gesto.g0 .pinz{display:none!important}
+.duo .s.s .foco .pinz img{display:block;width:1400%;max-width:none;height:100%;margin:0;transform:translateX(calc(var(--ab,0)*-100%/14))}
+.duo .s.s.s .icB,.duo .s.s.s .cuB.cuR .pstA>.icB{width:calc(24*var(--u))!important}.duo .s.s.s .cuB.cuR .cuN>div:nth-child(1) .icP{width:calc(29*var(--u));margin:calc(-3*var(--u)) 0 calc(-3*var(--u)) calc(-2*var(--u))}
+.duo .s.s .recG{width:calc(168*var(--u));height:calc(10*var(--u));margin:calc(-43*var(--u)) 0 0 calc(-98*var(--u));background:linear-gradient(90deg,#ffe3c6,#ffd9b0b3 45%,#ffd9b000);box-shadow:0 0 calc(12*var(--u)) #ffa45780}
+.duo .pc .s.s .foco .raton{width:calc(84*var(--u));height:calc(130*var(--u))}.duo .pc .s.s .foco .pinz{width:calc(104*var(--u));height:calc(127*var(--u))}
+.duo .s.s.s .cuB.cuR .icP{filter:brightness(1.28) saturate(1.05) drop-shadow(0 1px 1.5px #15131c59)}
+/* los jueces (1-1-2027): un solo aspecto de botón principal, blanco; el que acompaña va subrayado. «Saltar tutorial» no pisa a Dualito. La bombilla no se aplasta */
+.duo .s.s.s.s .cuB.cuR .pstB .pstSi.pstSi{background:linear-gradient(180deg,#fff,#e9edf5)!important;color:#15131c!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #fff,0 calc(5*var(--u)) calc(10*var(--u)) calc(-5*var(--u)) #0a1a33b3!important}
+.duo .s.s.s.s .cuB.cuR .pstB .pstNo.pstNo{background:none!important;box-shadow:none!important;color:#fff!important;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:calc(4*var(--u))}
+.duo .s.s.s .icB,.duo .s.s.s .cuB.cuR :is(.pstA,.pstQ)>.icB{width:calc(25*var(--u))!important;height:calc(35.4*var(--u))!important;object-fit:contain;max-width:none;align-self:flex-start}
+.duo .mv .s.s.s.fTutC .fPan>.fSalta.fSalta{left:auto!important;right:calc(12*var(--u))!important}
+/* la píldora de ordenador es la cabecera del cuaderno (Alberto, 1-1, varias veces: abierto encaja y cerrado no). Mismo aire, misma esquina y mismo sitio para el icono, el texto y el botón: al abrir no se mueve nada, solo crece la caja */
+.duo .pc .s.s.s.s .barra.barra.barra{height:calc(74*var(--u))!important;min-height:0!important;padding:0 calc(17*var(--u)) 0 calc(17*var(--u))!important;gap:calc(14*var(--u));border-radius:calc(28*var(--u))!important}
+.duo .pc .s.s.s.s .barra .ic-cuaderno.ic-cuaderno{width:calc(46*var(--u));height:calc(46*var(--u))}
+.duo .pc .s.s.s.s .barra .chev{width:calc(36*var(--u));height:calc(36*var(--u))}
+.duo .pc .s.s.s.s.cuOn .barra :is(.ic-cuaderno.ic-cuaderno,.obj,.chev){translate:none}
+/* la píldora, en dos zonas (Alberto, 1-1, eligió la 2): lo que toca hacer a la izquierda y el cuaderno a la derecha, como un botón de la misma pieza.
+   Al abrir, el cuaderno se funde y en su mismo sitio sale el aspa; no se dibuja el cuaderno abierto. Nada de la píldora cambia de sitio ni de tamaño: ni al abrir, ni con el ratón encima, ni al pulsar. Solo cambia de color */
+.duo :is(.pc,.mv) .s.s.s.s.s .barra.barra.barra{padding-right:0!important;padding-left:calc(22*var(--u))!important}
+.cuBt{position:relative;order:5;flex:none;align-self:stretch;display:grid;place-items:center;margin-left:auto;width:calc(76*var(--u));border-radius:0 calc(28*var(--u)) calc(28*var(--u)) 0;cursor:pointer}
+.mv .cuBt{width:calc(72*var(--u));border-radius:0 0 calc(24*var(--u)) 0}
+.cuBt:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#f3c9a000,#f3c9a073 70%);transition:opacity .16s,background-color .2s}/* la separación se pierde por arriba y por abajo: se intuye, no corta (Alberto, 2-1) */.cuBt:after{content:"";position:absolute;left:0;top:16%;bottom:16%;width:calc(1.25*var(--u));background:linear-gradient(#15131c00,#15131c2e 50%,#15131c00);transition:opacity .16s}.reto .cuBt:after{background:linear-gradient(#fff0,#ffffff52 50%,#fff0)}:is(.cuOn,.cuVu) .cuBt:after{opacity:0}
+.reto .cuBt:before{background:linear-gradient(90deg,#0b1d3a00,#0b1d3a40 70%)}
+/* en móvil, el cuaderno se funde con la barra: un tinte cálido que nace abajo y se pierde hacia arriba, igual que la separación, con cámara o sin ella (el dibujo que eligió Alberto el 1-1; no endurecerlo) */
+.mv .cuBt:before,.mv .cuBt:after{inset:calc(-14*var(--u)) 0 calc(-7.5*var(--u));-webkit-mask:linear-gradient(#0000 6%,#000 78%);mask:linear-gradient(#0000 6%,#000 78%)}.mv .cuBt:before{background:linear-gradient(180deg,#ffffffd9,#f6d9bd99)}.mv .reto .cuBt:before,.mv .barra.reto .cuBt:before{background:#0b1d3a33}
+.mv .cuBt:after{right:auto;width:calc(1.5*var(--u));background:#15131c38}.mv .barra.reto .cuBt:after{background:#ffffff66}
+:is(.cuOn,.cuVu) .cuBt:before{opacity:0}
+.duo .s.s.s.s.s.s .barra.barra .cuBt .ic-cuaderno.ic-cuaderno.ic-cuaderno{translate:none!important;scale:none!important;transition:opacity .22s}.duo .s.s.s.s.s.s .barra.barra .cuBt .ic-cuaderno:not(.chOk){animation:none!important}
+.duo .s.s.s.s.s.s:is(.cuOn,.cuVu) .barra.barra .cuBt .ic-cuaderno.ic-cuaderno.ic-cuaderno{opacity:0}.duo .s.s.s.s.s.s:is(.cuOn,.cuVu) .barra.barra .cuBt .ic-cuaderno.ic-cuaderno.ic-cuaderno img:first-child{opacity:1}.duo .s.s.s.s.s.s:is(.cuOn,.cuVu) .barra.barra .cuBt .ic-cuaderno.ic-cuaderno.ic-cuaderno img+img{opacity:0}
+.duo :is(.pc,.mv) .s.s.s.s.s.cuOn .barra.barra .obj{translate:none}
+.duo .s.s.s.s.s .barra.barra .chev.chev{position:absolute!important;right:calc(20*var(--u));top:calc(50% - 18*var(--u));width:calc(36*var(--u));height:calc(36*var(--u));margin:0;border-radius:50%;border:0!important;background:#1d4e89!important;box-shadow:none!important;color:#fff;opacity:0;translate:none!important;scale:none!important;pointer-events:none;transition:opacity .16s,background-color .2s,color .2s}
+.duo .s.s.s.s.s .barra.barra.reto .chev.chev{background:#fff!important;color:#15131c}
+.duo .s.s.s.s.s:is(.cuOn,.cuVu) .barra.barra .chev.chev{opacity:1}
+.duo .mv .s.s.s.s.s .barra.barra .chev.chev{top:auto;bottom:calc(12*var(--u));right:calc(18*var(--u))}
+.duo .s.s.s.s.s .barra .chev svg{width:calc(20*var(--u));height:calc(20*var(--u));stroke-width:2.8}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s.cuOn .barra.barra:hover .chev.chev{background:#2f86cf!important}.duo .s.s.s.s.s.cuOn .barra.barra.reto:hover .chev.chev{background:#cfe6ff!important}}
+.barra.pulsa .cuBt:before{background-color:#2f86cf66}.duo .s.s.s.s.s.cuOn .barra.barra.pulsa .chev.chev{background:#123a6b!important;color:#fff}
+/* en ordenador, píldora suelta arriba a la derecha y del ancho de su texto (Alberto, 2-1: colgada del borde no le gustó). El cuaderno queda siempre en el mismo sitio: la píldora crece hacia la izquierda */
+.duo .pc .s.s.s.s.s .barra.barra.barra{--lado:dcha;top:calc(20*var(--u))!important;left:auto!important;right:calc(24*var(--u))!important;width:max-content;min-width:calc(260*var(--u));max-width:calc(410*var(--u));height:calc(68*var(--u))!important;padding-left:calc(28*var(--u))!important;border-radius:calc(34*var(--u))!important}.pc .cuBt{width:calc(74*var(--u));border-radius:0 calc(34*var(--u)) calc(34*var(--u)) 0}
+.duo .pc .s.s.s.s.s .barra .cuBt .ic-cuaderno.ic-cuaderno{margin-right:calc(6*var(--u))}.duo .pc .s.s.s.s.s .barra.barra .chev.chev{right:calc(18*var(--u))}
+/* nada de lo que se pulsa se levanta, crece ni empuja lo que lleva dentro con el ratón encima: solo cambia de color (máxima de Alberto) */
+@media(hover:hover) and (pointer:fine){.duo .s.s.s :is(.b,.cuPk,.cuN>div,.fOp,.cj,.rad2):hover :is(svg,b),.duo .s.s.s .fDec .fOp:not(.elg):hover,.duo .s.s.s .cj.fOp:not(.elg):hover{translate:none;scale:none}.duo .s.s.s .cuN>div:hover b{transform:none}}
+.duo .pc .s.s.s.s .barra .obj small{margin-bottom:calc(3*var(--u))}
+.duo .mv .s.s.s.s.s .barra.barra .chev.chev{top:auto;bottom:calc(12*var(--u))}
+/* el gorro, del tamaño de la chispa: es más ancho que alto y a la misma medida parecía el doble */
+.duo .s.s.s.s .cuB.cuR .cuN>div:nth-child(1) .icP{width:calc(24*var(--u));margin:0}
+/* lo que cuesta una pista va en su propia etiqueta, hundida en la tarjeta: «Pista 1» es el nombre y «Cuesta 1 chispa», el precio */
+.duo .s.s.s.s .cuB.cuR .pstC em{gap:calc(5*var(--u));padding:calc(5*var(--u)) calc(8*var(--u)) calc(5*var(--u)) calc(11*var(--u))!important;border-radius:99px;background:#0b1d3a80!important;box-shadow:inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #0006!important;margin-left:auto}
+.cuR .pstC em small{font:500 calc(13*var(--u))/1 Int;color:#dbe6f7;margin-right:calc(2*var(--u))}.duo .s.s.s.s .cuB .pstC em img{width:calc(20*var(--u));height:calc(20*var(--u))}
+/* selector de capítulos y casos a pantalla completa: «volver» y el equipo suben a los lados de la cámara (Alberto, 1-1). En los casos no: ahí va la hora */
+html.grande .mv.mapa .at{top:calc(8*var(--u))}
+/* «Toca aquí»: la flecha queda justo debajo del cuaderno, que está a la derecha */
+.duo .s.s.s .fAqui.sube{flex-direction:row-reverse;padding:0 calc(17*var(--u)) 0 calc(20*var(--u))}.duo .pc .s.s.s .fAqui.sube{left:auto;right:calc(28*var(--u));translate:none;top:calc(102*var(--u))}.duo .mv .s.s.s .fAqui.sube{left:auto;right:calc(8*var(--u));translate:none}
+/* el que borra va en auxiliar: letra roja, y se llena mientras se mantiene. Portada: la pieza de los botones auxiliares, en cristal claro y sin sombra; con el ratón solo cambia de color */
+.pag .aux{background:#fffdf9d9;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #fff,0 0 0 calc(1*var(--u)) #1d4e8929}.pag .aux button{transition:background-color .22s ease,color .22s ease}@media(hover:hover) and (pointer:fine){.pag .aux button:hover{background:#1d4e891f;color:#123a68}}.pag .aux button:active{background:#1d4e8933}
+.pag .aux .man.man:active{background:none}@media(hover:hover) and (pointer:fine){.pag .aux .man.man:hover{background:#a82a1817;color:#8f2413}}
+
+
+/* ==================== sexta vuelta (Alberto, 2-1, madrugada) ==================== */
+/* ---- el recuento de pistas va en la zona del cuaderno, a su izquierda: una sola separación. La zona no lleva color, solo un velo que casi no se nota ---- */
+.cuBt:has(.cnt){width:auto;grid-template-columns:auto calc(74*var(--u));padding-left:calc(16*var(--u))}.mv .cuBt:has(.cnt){grid-template-columns:auto calc(68*var(--u));padding-left:calc(13*var(--u))}
+.cuBt .cnt.cnt.cnt{position:relative;margin:0;padding:0;border:0}
+.cuBt:before,.pc .cuBt:before{background:linear-gradient(90deg,#fff0,#ffffff4d 70%)}.mv .cuBt.cuBt:before{background:#ffffff6b}.reto .cuBt.cuBt:before,.mv .barra.reto .cuBt.cuBt:before{background:#0b1d3a1f}
+/* ---- visor: su nombre debajo, sin placa. La recarga, su propio contorno ---- */
+.duo .s.s.s .rad2.rad2.rad2{--vw:calc(72*var(--u));gap:calc(13*var(--u))!important}.duo .pc .s.s.s .rad2.rad2.rad2{--vw:calc(94*var(--u));gap:calc(17*var(--u))!important}
+.duo .s.s.s.s .rad2 .radT.radT{position:static;opacity:1;padding:0;margin:0;font:650 calc(16*var(--u))/1 Int;text-align:center}.duo .pc .s.s.s.s .rad2 .radT.radT{font-size:calc(18*var(--u))}
+.duo .s.s.s.s .rad2 .cdR.cdR{width:calc(var(--vw)*1.2311)!important;top:calc(var(--vw)/2.744)!important;left:50%!important;translate:-50% -50%}
+.duo .s.s.s.s .rad2.rad2 .cdR.cdR path,.duo .s.s.s.s .rad2.rad2 .cdR.cdR path:first-child{stroke-width:22;filter:none}.duo .s.s.s.s .rad2.rad2 .cdR.cdR path:first-child{stroke:#ffffff59}
+/* ---- cuaderno: puntos y chispas son el marcador, no un botón. Van en la pieza de color contrario, con la cifra grande; lo que se toca sigue en claro ---- */
+.duo .s.s.s.s .cuB:not(.cuR) .cuN.cuN{background:linear-gradient(180deg,#25558f,#193c6d)!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff59,0 calc(6*var(--u)) calc(14*var(--u)) calc(-8*var(--u)) #0b1d3a99!important}
+.duo .s.s.s.s .cuB:not(.cuR) .cuN.cuN :is(small,span,b){color:#fff!important}
+.duo .s.s.s.s .cuB .cuN.cuN>div{cursor:default}.duo .s.s.s.s .cuB .cuN.cuN>div>span>b{font-size:calc(40*var(--u))}
+.duo .s.s.s.s .cuB .cuN>div .icP.icP{width:calc(25*var(--u));margin:0;filter:drop-shadow(0 1px 1.5px #15131c59)}
+/* ---- apuntes: la hoja que sube al cuaderno y su microtarjeta, bajo la píldora ---- */
+/* «Añadido a tus apuntes»: rótulo azul, plano y sin borde ni sombra (no es un botón). Se despliega desde la píldora y se recoge en ella */
+.duo .s.s.s .barra .micA{position:absolute;top:calc(100% + 7*var(--u));right:calc(8*var(--u));display:grid;gap:calc(2*var(--u));padding:calc(9*var(--u)) calc(15*var(--u)) calc(10*var(--u));border-radius:calc(9*var(--u));background:#1d4e89;color:#cfe2fa;font:500 calc(14*var(--u))/1.2 Int;text-align:left;white-space:nowrap;pointer-events:none;transform-origin:100% 0;animation:micA 4.4s linear both}.duo .mv .s.s.s .barra .micA{right:calc(14*var(--u))}
+.micA b{font:600 calc(16.5*var(--u))/1.2 Int;color:#fff}
+@keyframes micA{0%{opacity:0;clip-path:inset(0 0 100% 0 round 9px);translate:0 calc(-14*var(--u));animation-timing-function:cubic-bezier(.22,1,.36,1)}14%,86%{opacity:1;clip-path:inset(0 0 0 0 round 9px);translate:0 0}86%{animation-timing-function:cubic-bezier(.5,0,.3,1)}100%{opacity:0;clip-path:inset(0 0 100% 0 round 9px);translate:0 calc(-14*var(--u))}}
+.duo .s.s.s .rad2 .cdR{margin:0}.duo .s.s.s.s .rad2 .radT.radT{text-shadow:0 1px 3px #000c,0 0 10px #0008}
+
+/* ==================== octava vuelta (Alberto, 2-1, 01:06) ==================== */
+/* ---- el separador de la píldora es uno solo, el del móvil a pantalla completa: la línea nace arriba sin verse y baja hasta tocar el borde; el tinte del cuaderno sube desde abajo y se pierde ---- */
+.pc .cuBt.cuBt:before,.pc .cuBt.cuBt:after{inset:0 0 calc(2*var(--u));-webkit-mask:linear-gradient(#0000 8%,#000 82%);mask:linear-gradient(#0000 8%,#000 82%)}.pc .cuBt.cuBt:after{right:auto;width:calc(1.5*var(--u))}
+.cuBt.cuBt.cuBt:before,.mv .cuBt.cuBt.cuBt:before{background:linear-gradient(180deg,#fff0,#f6d9bd8c)}.cuBt.cuBt.cuBt:after,.mv .cuBt.cuBt.cuBt:after{background:#15131c38}
+.barra.reto .cuBt.cuBt.cuBt:before,.mv .barra.reto .cuBt.cuBt.cuBt:before{background:linear-gradient(180deg,#8fc4ff00,#8fc4ff2b)}.barra.reto .cuBt.cuBt.cuBt:after,.mv .barra.reto .cuBt.cuBt.cuBt:after{background:#ffffff73}
+/* en el móvil la barra del reto es más alta que su botón: la línea llega igual hasta el canto */.mv .barra .cuBt.cuBt.cuBt:before,.mv .barra .cuBt.cuBt.cuBt:after{bottom:calc(-7.5*var(--u))}.mv .barra.reto .cuBt.cuBt.cuBt:before,.mv .barra.reto .cuBt.cuBt.cuBt:after{bottom:calc(-10*var(--u))}.mv .cuBt.cuBt.cuBt:before{border-radius:0 0 calc(22*var(--u)) 0}
+.duo .s .barra .cnt{transition:opacity .24s .12s}.duo .s.cuOn .barra .cnt{transition:opacity .12s}
+/* ---- el aspa gira al entrar, al pasar cambia de color y al pulsar da media vuelta ---- */
+.duo .s .barra.barra .chev svg{rotate:-90deg;transition:rotate .42s cubic-bezier(.3,1.25,.5,1),scale .2s}.duo .s:is(.cuOn,.cuVu) .barra.barra .chev svg{rotate:0deg}.duo .s.cuOn .barra.barra.pulsa .chev svg{rotate:90deg;scale:.8;transition-duration:.16s}
+/* ---- colores del cuaderno del reto, de más a menos peso. Todos son cristal: el mismo canto, otra luz dentro ----
+   --k1 marcador (noche, hundido)   --k2 pista que toca abrir (azul vivo)   --k3 lo que se lee o se pregunta (azul claro)   --k4 pista abierta (ámbar)   La pista que aún no toca: solo el canto */
+.cuB.cuR{--k1:linear-gradient(180deg,#123157,#173c6c);--k2:linear-gradient(180deg,#3a75ba,#2d67aa);--k3:linear-gradient(180deg,#e2edfa,#c6daf2);--k4:linear-gradient(180deg,#ffe5c5f5,#ffcd96f5);
+ --cK:inset 0 0 0 calc(1.25*var(--u)) #ffffff73,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #ffffff8c,0 calc(7*var(--u)) calc(14*var(--u)) calc(-9*var(--u)) #06122bcc}
+.duo .s.s.s.s.s .cuB.cuB.cuR .cuN.cuN{background:var(--k1)!important;box-shadow:inset 0 calc(3*var(--u)) calc(8*var(--u)) calc(-2*var(--u)) #030a1ccc,inset 0 0 0 calc(1.25*var(--u)) #ffffff2e!important}
+.duo .s.s.s.s.s .cuB.cuB.cuR .cuN.cuN small{color:#e6effb!important}.duo .s.s.s.s.s .cuB.cuB.cuR .cuN.cuN span{color:#c9d9ef!important}.duo .s.s.s.s.s .cuB.cuB.cuR .cuN.cuN b{color:#ffd6a8!important}
+.duo .s.s.s .cuB.cuB .cuN.cuN>div+div:before{content:"";position:absolute;left:0;top:calc(13*var(--u));bottom:calc(13*var(--u));width:calc(1.5*var(--u));background:linear-gradient(#fff0,#ffffff80 50%,#fff0)}
+/* responden al pasar y al pulsar: se aclaran, el icono se mueve y la cifra bota */
+.duo .s.s.s.s .cuB.cuB .cuN.cuN>div{border-radius:calc(16*var(--u))!important;transition:background-color .25s,opacity .4s}@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s .cuB.cuB .cuN.cuN>div:hover{background:#9fd0ff2e!important}}
+.duo .s.s.s.s.s .cuB.cuB .cuN.cuN>div.pulsa{background:#ffb05c38!important;scale:none;filter:none}
+/* pistas cerradas */
+.duo .s.s.s.s .cuB.cuB.cuR .pstC.pstC.pstC{background:var(--k2)!important;box-shadow:var(--cK)!important;color:#fff!important}.duo .s.s.s.s.s .cuB.cuB.cuR .pstC.pstC.pstC.tras{background:#ffffff12!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff4d!important;color:#e3ecf9!important}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s .cuB.cuB.cuR .pstC.pstC.pstC:hover{box-shadow:var(--cK)!important;filter:brightness(1.13)}.duo .s.s.s.s.s .cuB.cuB.cuR .pstC.pstC.pstC.tras:hover{box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff4d!important;filter:brightness(1.35)}.duo .s.s.s.s.s .cuB .pstB .pstSi.pstSi:hover{filter:brightness(1.13)}}
+/* lo que se lee: pregunta, aviso y pasos */
+.duo .s.s.s.s .cuB.cuB.cuR :is(.avC2,.pstG){background:var(--k3)!important;box-shadow:var(--cK)!important}
+.duo .s.s.s.s .cuB.cuB.cuR .cuS2 :is(.pstA,.avC2,.pstG) :is(b,p,span){color:#10254a!important}.duo .s.s.s.s .cuB.cuB.cuR .cuS2 .pstA div>span{color:#22395f!important}
+.duo .s.s.s.s .cuB.cuB.cuR .pstG .pstA+.pstA{border-top:1px solid #1d4e8933!important;border-radius:0!important}
+/* pista abierta: ámbar, encendida */
+.duo .s.s.s.s .cuB.cuB.cuR .mR .pstA:not(.pstQ,.nueva),.luzP{background:var(--k4)!important;box-shadow:var(--cK)!important}.duo .s.s.s.s .cuB.cuB.cuR .mR .pstA:not(.pstQ) :is(b){color:#3b1c02!important}.duo .s.s.s.s .cuB.cuB.cuR .mR .pstA:not(.pstQ) div>span{color:#4a2a10!important}
+.luzP{position:absolute;inset:0;z-index:3;border-radius:inherit}.pstA.nueva>:not(.luzP,.pstQ){position:relative;z-index:4}.quieta,.quieta *{animation:none!important;transition:none!important}.duo .s.s.s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstA.nueva .pstT.pstT :is(.pstP p,.pstC.pstC>span){color:#fff!important}.cuR .pstA.nueva .pstT .pstC.pstC>span{font-weight:700!important}.vueC{position:absolute;left:0;top:0;z-index:5;pointer-events:none;filter:drop-shadow(0 0 8px #ffb05c)}
+.duo .s.s.s.s .cuB.cuR .pstA>.icB{filter:drop-shadow(0 2px 3px #10254a4d)}.duo .s.s.s.s.cuOn .cuB.cuR .pstA.nueva .icB{animation:icE .7s cubic-bezier(.3,1.3,.5,1) .4s both}
+.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstP p{color:#10254a!important}.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstQ.pstQ{display:block;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstQ .pstC{margin:0!important}.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstQ .pstC>span{color:#fff!important}
+.duo .s.s.s.s.s .cuB.cuR .pstB .pstSi.pstSi{background:linear-gradient(180deg,#2c6cb4,#1d4e89)!important;color:#fff!important;box-shadow:var(--cK)!important}.duo .s.s.s.s.s .cuB.cuR .pstB .pstNo.pstNo{color:#163f73!important}
+/* aviso: el texto arriba y, separado en su propia franja, lo que cuesta */
+.duo .s.s.s.s .cuB.cuR .avC2{overflow:hidden}.duo .s.s.s.s .cuB.cuR .avC2 .avP{margin:calc(14*var(--u)) calc(-16*var(--u)) calc(-14*var(--u));padding:calc(13*var(--u)) calc(16*var(--u));background:#1d4e892e;border-top:calc(1.5*var(--u)) solid #1d4e8940!important}
+.duo .s.s.s.s .cuB.cuB.cuR .cuS2 .avC2 .avP s{color:#3a5079!important}.duo .s.s.s.s .cuB.cuB.cuR .cuS2 .avC2 .avP b{color:#8a3a04!important}.duo .s.s.s.s .cuB.cuB.cuR .cuS2 .avC2 .avP span{font-weight:650!important}
+/* la salida de apoyo es un botón de cristal, no un texto suelto */
+.duo .s.s.s.s .cuB.cuR .btA.btA.btA{margin:calc(14*var(--u)) auto 0!important;padding:0 calc(22*var(--u));background:#ffffff1f!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff73!important;color:#fff!important;text-decoration:none!important}
+
+/* ---- tutoriales del cuaderno: el de fuera también enciende cada parte; el aspa espera apagada hasta la última frase y la mano señala lo que hay que tocar ---- */
+.cuB:not(.cuR) :is(.cuN>div,.cuPkB,.cuPie){transition:opacity .4s}
+.cuB:not(.cuR)[data-mira=puntos] :is(.cuN>div:nth-child(2),.cuPkB,.cuPie),.cuB:not(.cuR)[data-mira=chispas] :is(.cuN>div:nth-child(1),.cuPkB,.cuPie),.cuB:not(.cuR)[data-mira=apuntes] :is(.cuN>div,.cuPie),.cuB:not(.cuR)[data-mira=ajustes] :is(.cuN>div,.cuPkB){opacity:.28!important}
+.duo .s.s.s.s.s.s.fTutC.cuOn:not(.fCierra) .barra.barra .chev.chev{opacity:.3!important;pointer-events:none}.fAbreP .cuB .pstNo{display:none!important}
+.fMano{position:absolute;z-index:44;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .18s}.fMano.on{opacity:1;transition:opacity .3s}.fMano img{position:absolute;left:calc(-17*var(--u));top:0;width:calc(38*var(--u));animation:fMano 1.15s cubic-bezier(.45,0,.4,1) infinite;filter:drop-shadow(0 calc(5*var(--u)) calc(6*var(--u)) #0009)}.pc .fMano img{width:calc(46*var(--u));left:calc(-21*var(--u))}@keyframes fMano{0%,100%{translate:0 calc(9*var(--u))}45%,60%{translate:0 0;scale:.95}}@media(prefers-reduced-motion:reduce){.fMano img{animation:none}}
+/* ---- la píldora al acercarse: una sola capa de luz azul que se enciende y se apaga encima del cristal. Ni la sombra, ni el canto ni el desenfoque cambian: recalcularlos era el parpadeo ---- */
+.duo .s.s.s .barra.barra{transition:none}.duo .pc .s .barra .cuBt{border-radius:0 calc(34*var(--u)) calc(34*var(--u)) 0}
+.duo .s .barra>.luzB{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .32s ease;background:linear-gradient(90deg,#9fd0ff14,#9fd0ff73);box-shadow:inset 0 0 0 calc(2*var(--u)) #fff6}.duo .s .barra.reto>.luzB{background:linear-gradient(90deg,#9fd0ff0a,#9fd0ff42);box-shadow:none}
+@media(hover:hover) and (pointer:fine){.duo .s:not(.cuOn,.cuMorf) .barra:hover>.luzB{opacity:1}}.duo .s:not(.cuOn,.cuMorf) .barra.pulsa>.luzB{opacity:1;transition-duration:.08s}
+/* arriba del todo (juez, 2-1): la hora siempre; las monedas, solo mientras se resuelve un reto y con el cuaderno cerrado, que ahí ya salen */
+
+/* «Visor» en el móvil: la palabra lleva su base oscura, como «Saltar tutorial», y se lee sobre cualquier foto */
+.duo .mv .s.s.s.s .rad2 .radT.radT{padding:calc(5*var(--u)) calc(11*var(--u));border-radius:99px;background:#15131cc7!important;box-shadow:inset 0 0 0 1px #ffffff38!important;text-shadow:none}
+
+/* ---------- capítulos y casos (Alberto, 2-1): piezas de cristal sobre el cristal azul de la pantalla. Blanca, la que toca; translúcidas, las demás que se pueden abrir ---------- */
+.mapa :is(.ya,.otro)>.pas{color:#15131c;background:var(--gl2);box-shadow:var(--cantoP)}.mapa :is(.ya,.otro)>.pas :is(.nu,em){color:#1d4e89}
+/* copiar la nota no es jugar: otro color y sin caja */.mapa .cnF:is(button){color:var(--nv);background:none;box-shadow:none}
+
+.pag.mapa .at{background:var(--gl2);color:#1d4e89;box-shadow:var(--cantoP)}
+/* el ratón por encima (Alberto, 2-1): una sola respuesta para todo lo que se pulsa. Una luz azul se enciende despacio encima de la pieza; ni el fondo, ni el borde, ni el tamaño cambian. Antes cada pieza cambiaba de fondo y, como un degradado no se funde con un color liso, daba un salto */
+.mapa :is(.pas:not(.campo),.cnF,.at):after{content:"";position:absolute;inset:0;border-radius:inherit;background:#4f9be6;opacity:0;pointer-events:none;transition:opacity .28s ease}
+@media(hover:hover) and (pointer:fine){.pag.mapa.mapa .at:not([disabled]):hover{background:var(--gl2)!important;color:#1d4e89!important;box-shadow:var(--cantoP)!important}.mapa .cs:not(.no,.fue,.ya,.otro)>.pas:not(.campo):hover:after,.mapa .at:hover:after,.mapa button.cnF:not(.hecho):hover:after{opacity:.2}}
+
+/* ---- novena vuelta (Alberto, 2-1) ---- */
+/* puntos y chispas, hundidos también en el cuaderno del caso, como en el del reto */
+.duo .s.s.s.s.s .cuB.cuB:not(.cuR) .cuN.cuN{background:linear-gradient(165deg,#3a73b8,#1f4a82 60%,#1b4378)!important;box-shadow:inset 0 calc(4*var(--u)) calc(9*var(--u)) calc(-2*var(--u)) #030a1cb8,inset 0 0 0 calc(1*var(--u)) #0b1d3a40,0 calc(1.25*var(--u)) 0 #ffffffe6!important}
+/* «No sé hacerlo»: la salida más discreta del cuaderno. Solo texto; el fondo aparece al pasar por encima */
+.duo .s.s.s.s.s .cuB.cuB.cuR .mR>.cuNo.cuNo{background:none!important;box-shadow:none!important;font-weight:550!important;font-size:calc(15*var(--u))!important;color:#c9d9ef!important;min-height:calc(44*var(--u))!important;margin-top:calc(2*var(--u))!important;margin-bottom:calc(-6*var(--u))!important}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s .cuB.cuB.cuR .mR>.cuNo.cuNo:hover{background:#ffffff17!important;color:#fff!important}}
+
+/* ---- undécima vuelta (Alberto, 2-1): los retos, en el azul de capítulos y casos ----
+   Un solo azul en cuatro alturas. De más claro a más oscuro: fondo de la pantalla (--crs, el mismo cristal), pista que toca (--k2), cuaderno y píldora (--gn) y marcador hundido (--k1). Lo que se lee va en el azul muy claro (--k3) y lo encendido, en ámbar (--k4). La animación de comprobar se queda a oscuras, como estaba */
+.duo .s.s.palCO:not(.f-comp,.f-toalla) .velo.reto.reto{background:linear-gradient(165deg,#3a73b8e6,#1f4a82e0 46%,#173a69d9)!important;box-shadow:inset 0 calc(90*var(--u)) calc(120*var(--u)) calc(-90*var(--u)) #ffffff52}
+.duo .s.s.palCO:not(.f-comp,.f-toalla) .pts.os :is(h3 small,.quienP){color:#ffd6a8}
+
+/* LA PISTA ES UN SOLO BLOQUE (Alberto, 2-1): la piel va en `.pstT`; el botón y lo que pregunta viven dentro, sin caja propia */
+.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2>.pstT{position:relative;border-radius:calc(16*var(--u));background:var(--k2)!important;box-shadow:var(--cK)!important;overflow:hidden;transition:filter .22s ease}.duo .s.s .cuS2>.pstT~.pstT,.duo .s.s .cuS2>.pstA~.pstT,.duo .s.s .cuS2>.pstT~.pstA{margin-top:calc(10*var(--u))!important}
+.duo .s.s.s.s.s .cuB.cuB.cuR .cuS2>.pstT.tras{background:#ffffff12!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #ffffff4d!important}
+.duo .s.s.s.s.s.s .cuB.cuB.cuR .pstT .pstC.pstC.pstC{background:none!important;box-shadow:none!important;margin:0!important;filter:none!important;scale:none!important;width:100%}
+.duo .s.s.s.s .cuB.cuR .pstT .pstC em{transition:opacity .2s}.duo .s.s.s.s .cuB.cuR .pstT.ab .pstC em{opacity:0}
+.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstT .pstP{margin:0;padding:0 calc(16*var(--u)) calc(15*var(--u));background:none!important;box-shadow:none!important;border:0!important}.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuS2 .pstT .pstP p{color:#fff!important}
+.duo .s.s.s.s.s.s .cuB.cuR .pstT .pstB .pstSi.pstSi{background:linear-gradient(180deg,#fff,#e9edf5)!important;color:#15131c!important}.duo .s.s.s.s.s.s .cuB.cuR .pstT .pstB .pstNo.pstNo{color:#fff!important}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s.s .cuB .pstT:not(.ab):has(.pstC:hover){filter:brightness(1.13)}}
+.duo .s.s.s.s.s .cuB.cuB.cuR .pstA.nueva{background:var(--k2)!important;box-shadow:var(--cK)!important}
+/* «Volver a intentarlo» y «Seguir intentándolo»: el color del ratón se queda dentro del botón (sin esto llenaba todo el cuaderno) */.duo .s.s.s.s .cuB.cuB .cuM .cuVol.b.p{position:relative;overflow:hidden;isolation:isolate}.duo .s.s.s.s .cuB.cuB .cuM .cuVol.b.p:after{z-index:-1;background:#cfe0f5!important;box-shadow:inset 0 0 0 calc(2*var(--u)) #1d4e8966!important}.duo .s.s.s.s .cuB.cuB .cuM .cuVol.b.p:hover{color:#15131c!important}
+/* lo que se podrá ganar, como una frase: «Solo podrás ganar 5 puntos» */.duo .s.s.s.s .cuB.cuR .avC2 .avP{justify-content:flex-start;gap:calc(7*var(--u))}.cuR .avP i{font-style:normal;font-weight:650;color:#10254a}.duo .s.s.s.s .cuB.cuR .avC2 .avP span{flex:none}
+.duo .s.s.s .cuB.cuR .cuM .cuRin{width:100%;box-sizing:border-box}
+/* COMPROBACIÓN (Alberto, 2-1): «desde la figura». La primera pose, en negro; en cada pose siguiente nace de la figura un círculo de luz más claro (0,72 · 1,41 · 2,2 s, al compás de los personajes). Azul hasta el resultado: el naranja del fallo solo entra al final, para no chivarlo */
+.duo .s.s.s:is(.f-comp,.f-toalla) .velo.reto.reto{background:#000!important}.duo .s.s.s:is(.f-comp,.f-toalla) .velo.reto.reto:before,.duo .s.s.s:is(.f-comp,.f-toalla) .velo.reto.reto:after,.duo .s.s:has(.cmp) .bok:before,.duo .s.s .cmp.cmp:before,.duo .s.s .cmp :is(.glows,.rayos){display:none!important}
+.cf{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;background:#000;--a:#4b9ce8;--b:#1c5596}.cf.ko{--a:#e07a2c;--b:#7d3709}.duo .s.s:has(.cmp) .bok{z-index:3}
+.cf i{position:absolute;left:50%;top:56%;width:max(210%,210vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--m),var(--k) 52%,transparent);animation:cfN 1s var(--d) cubic-bezier(.2,.8,.25,1) both}
+.cf i:nth-child(1){--m:#1d5596;--k:#0a2347;--d:.68s;--z:.62}.cf i:nth-child(2){--m:#2f76c2;--k:#103767;--d:1.37s;--z:.95}.cf i:nth-child(3){--m:var(--a);--k:var(--b);--d:2.2s;--z:2}@keyframes cfN{0%{scale:.1;opacity:0}25%{opacity:1}100%{scale:var(--z);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cf i{animation-duration:.01s;animation-delay:0s}}
+/* en los retos, las motas de la portada en vez de las de antes, que casi no se veían. La comprobación conserva las suyas */
+.duo .s.palCO:not(:has(.cmp)) .bok{opacity:1!important}.duo .s.palCO:not(:has(.cmp)) .bok:before{opacity:.35}.duo .s .bok:has(.polvo) .pt{display:none}.duo .s:has(.cmp) .bok .polvo{animation:aparece 3s linear both}
+/* los bloques blancos no cambian de color al pasar el ratón: se enciende despacio un borde azul alrededor (en naranja o rojo parecería un error). Antes cambiaba un degradado por otro, que no se puede fundir y parecía un fallo (Alberto, 2-1) */
+.mapa .cs:is(.ya,.otro)>.pas.pas:not(.campo):after{background:none;box-shadow:inset 0 0 0 calc(3*var(--u)) #2f7fd6,0 0 calc(22*var(--u)) #cfe6ff99;transition:opacity .32s ease}
+@media(hover:hover) and (pointer:fine){.mapa .cs:is(.ya,.otro)>.pas.pas:not(.campo):hover:after{opacity:1}}
+/* puntos y chispas: dos fichas hundidas, una azul y otra ámbar, iguales en los dos cuadernos (Alberto, 2-1) */
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN{display:grid;grid-template-columns:1.25fr 1fr;gap:calc(10*var(--u));background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div{position:relative;display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:calc(104*var(--u));padding:calc(14*var(--u)) calc(16*var(--u)) calc(12*var(--u))!important;border-radius:calc(20*var(--u))!important;background:linear-gradient(170deg,#163a68,#235591)!important;box-shadow:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #030a1cd9,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #030a1c99,0 calc(1.5*var(--u)) 0 #ffffffb3!important}
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div+div{background:linear-gradient(170deg,#eea459,#ffcb92)!important;box-shadow:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #6b2c00a6,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #6b2c0073,0 calc(1.5*var(--u)) 0 #ffffffb3!important}
+.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuN.cuN>div{background:linear-gradient(170deg,#0a2040,#143661)!important}.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuN.cuN>div+div{background:linear-gradient(170deg,#eea459,#ffcb92)!important}.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuN.cuN>div{box-shadow:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #02060fe6,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #02060fa6,0 calc(1.5*var(--u)) 0 #ffffff3d!important}.duo .s.s.s.s.s.s .cuB.cuB.cuR .cuN.cuN>div+div{box-shadow:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #6b2c00a6,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #6b2c0073,0 calc(1.5*var(--u)) 0 #ffffff3d!important}
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div:before{content:none!important}
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN small{display:block;min-height:0;margin:0;font:600 calc(15*var(--u))/1.15 Int;color:#dbe8f8!important}.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN span{margin:0;font:600 calc(17*var(--u))/1 Int;color:#dbe8f8!important;white-space:nowrap}.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN b{font:800 calc(50*var(--u))/.9 Bri!important;letter-spacing:-.03em;color:#fff!important;margin-right:calc(3*var(--u))}
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div+div :is(small,span,b){color:#4a2206!important}.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div+div>.icC{position:absolute;right:calc(11*var(--u));bottom:calc(11*var(--u));width:calc(50*var(--u));height:auto;margin:0;filter:drop-shadow(0 calc(3*var(--u)) calc(4*var(--u)) #5a260099)}
+@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div:hover{filter:brightness(1.06)}}
+/* la moneda se inclina con una transición, no con una animación: si el ratón sale y vuelve a entrar, sigue desde donde está y no salta (Alberto, 2-1) */
+.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN .icC{transition:rotate .55s cubic-bezier(.3,1.5,.5,1),scale .55s cubic-bezier(.3,1.5,.5,1)}@media(hover:hover) and (pointer:fine){.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div:hover .icC.icC{rotate:-14deg;scale:1.12;translate:none}}.duo .s.s.s.s.s.s .cuB.cuB .cuN.cuN>div{transition:filter .3s ease,opacity .4s}
+/* DIÁLOGO SIN BOTONES (Alberto, 2-1): toda la pantalla avanza. Un triángulo naranja abajo a la derecha cuando la frase ha terminado; para releer, la flecha curva pequeña, con la punta a plomo del nombre */
+.duo .s.f-charla:has(.fPan .fSig:not(.dis)):not(.cuOn){cursor:pointer}
+.duo .s.s.f-charla .fPan.fPan.fPan .bots{position:static!important;display:contents!important}
+.duo .s.s.f-charla .fPan.fPan.fPan .bots .fSig.fSig{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;right:0;bottom:0}
+.duo .s.s.f-charla .fPan.fPan.fPan .bots .fAt.fAt{all:unset!important;box-sizing:border-box!important;position:absolute!important;z-index:3!important;left:calc(max(44*var(--u),50% - 560*var(--u)) - 14.6*var(--u))!important;bottom:calc(var(--sb,0px) + 12*var(--u))!important;width:calc(44*var(--u))!important;height:calc(44*var(--u))!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#7d7886!important;cursor:pointer!important;transition:background-color .2s,color .2s,opacity .25s!important}
+.duo .mv .s.s.f-charla .fPan.fPan.fPan .bots .fAt.fAt{left:calc(8*var(--u))!important;bottom:calc(var(--sb,0px) + 5*var(--u))!important}
+.duo .s.s.f-charla .fPan .bots .fAt svg{display:block;width:calc(20*var(--u));height:calc(20*var(--u));stroke-width:1.7px}.duo .mv .s.s.f-charla .fPan .bots .fAt svg{width:calc(17*var(--u));height:calc(17*var(--u))}
+.duo .s.s.f-charla .fPan.fPan.fPan .bots .fAt.fAt.dis{opacity:.28!important;cursor:default!important}html.tec .duo .s.s.f-charla .fPan.fPan.fPan .bots .fAt.fAt:focus-visible,html.tec .fPan .bots:has(.fSig:focus-visible)~.flT{outline:calc(3*var(--u)) solid #ef7d22!important;outline-offset:calc(5*var(--u))}
+@media(hover:hover) and (pointer:fine){.duo .s.s.f-charla .fPan.fPan.fPan .bots .fAt.fAt:not(.dis):hover{background:#1d4e8921!important;color:#1d4e89!important}}
+.flT{position:absolute;right:calc(160*var(--u));bottom:calc(var(--sb,0px) + 24*var(--u));width:calc(27*var(--u));height:calc(20*var(--u));color:#ef7d22;pointer-events:none;opacity:0}.mv .flT{right:calc(22*var(--u));bottom:calc(var(--sb,0px) + 20*var(--u));width:calc(19*var(--u));height:calc(14*var(--u))}.flT svg{display:block;width:100%;height:100%;overflow:visible}
+.fPan.fLis:has(.fSig:not(.dis))>.flT{opacity:1;animation:flB .9s cubic-bezier(.45,0,.55,1) infinite alternate}@keyframes flB{from{translate:0 calc(-2.5*var(--u))}to{translate:0 calc(3*var(--u))}}@media(prefers-reduced-motion:reduce){.fPan.fLis>.flT{animation:none!important}}
+.duo .pc .s.s.f-charla .fPan.fPan.fPan .tx{width:calc(940*var(--u))!important;max-width:none!important;flex:none!important}
+.duo .mv .s.s.f-charla .fPan.fPan.fPan{height:calc(158*var(--u) + var(--sb,0px))!important;min-height:0!important;top:auto!important;bottom:0!important}
+/* LA PÍLDORA (Alberto, 2-1): en ordenador, 24 de redondeo; en móvil, su curva de siempre. En los dos, el cuaderno va sin línea y sin tono: la píldora es una sola superficie. El cuaderno abierto copia el redondeo */
+.duo .pc .s.s.s.s.s.s .barra.barra.barra{border-radius:calc(24*var(--u))!important}.duo .pc .s.s .barra .cuBt.cuBt{border-radius:0 calc(24*var(--u)) calc(24*var(--u)) 0}
+.duo .s .cuBt.cuBt.cuBt:before,.duo .s .cuBt.cuBt.cuBt:after{content:none!important}
+/* LO QUE NO ES BOTÓN VA HUNDIDO (Alberto, 2-1), en los dos cuadernos y en los dos tamaños, como puntos y chispas: se ve a la primera qué se puede tocar. Conserva su color. --hu sobre azul claro, --hn sobre azul, --ha sobre ámbar */
+.cuB.cuR{--br:#ffffff3d;--hu:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #0b2850b3,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #0b285080,0 calc(1.5*var(--u)) 0 var(--br);--hn:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #061a38b3,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #061a3899,0 calc(1.5*var(--u)) 0 var(--br);--ha:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #6b2c0099,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #6b2c0073,0 calc(1.5*var(--u)) 0 var(--br)}
+.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .cuS2 :is(.avC2,.pstG){box-shadow:var(--hu)!important}.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .mR .pstA:not(.pstQ,.nueva),.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .luzP{box-shadow:var(--ha)!important}
+.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .cuS2>.pstT{transition:filter .22s ease,box-shadow .3s ease}.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .cuS2>.pstT.ab,.duo .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x) .pstA.nueva{box-shadow:var(--hn)!important}
+/* EL RETO, EN ORDENADOR, CREMA COMO FUERA (Alberto, 2-1). En móvil sigue en azul. Títulos en naranja oscuro; lo que se lee, en azul claro y hundido; lo que se toca, en azul macizo, y las salidas discretas, en azul sobre crema */
+.duo .pc .s.s.s.s.s.s.s .barra.barra.reto:not(#x):not(#x),.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x){--gn:linear-gradient(165deg,#fffffff5,#fbf8f2f0);-webkit-backdrop-filter:var(--bl)!important;backdrop-filter:var(--bl)!important}.duo .pc .s.s.s.s.s.s.s:not(.cuMorf) .barra.barra.reto:not(#x):not(#x),.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x){background:var(--gn)!important}.duo .pc .s.s.s.s.s.s.s:not(.cuMorf,.cuOn,.cuVu) .barra.barra.reto:not(#x):not(#x),.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x){box-shadow:var(--canto)!important}
+.duo .pc .s.s.s.s.s.s.s .barra.reto:not(#x):not(#x) .obj b{color:#15131c!important}.duo .pc .s.s.s.s.s.s.s .barra.reto:not(#x):not(#x) .obj small{color:#b94d05!important}.duo .pc .s.s.s.s.s.s.s .barra.reto:not(#x):not(#x) .chev.chev{background:#1d4e89!important;color:#fff!important}.duo .pc .s.s.s.s.s.s.s.cuOn .barra.reto.pulsa:not(#x):not(#x) .chev.chev{background:#123a6b!important}.duo .pc .s.s.s.s.s.s.s .barra.reto:not(#x)>.luzB{background:linear-gradient(90deg,#9fd0ff14,#9fd0ff73);box-shadow:inset 0 0 0 calc(2*var(--u)) #fff6}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x){--br:#ffffffe6;--k2:linear-gradient(180deg,#3a79c4,#2b64aa);--k3:linear-gradient(180deg,#cfe0f5,#dce9f9);--hu:inset 0 calc(5*var(--u)) calc(12*var(--u)) calc(-2*var(--u)) #1d4e8999,inset 0 calc(1.5*var(--u)) calc(3*var(--u)) #1d4e8966,0 calc(1.5*var(--u)) 0 var(--br)}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuN.cuN>div:first-child{background:linear-gradient(170deg,#163a68,#235591)!important}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>small{color:#b94d05!important}
+/* la pista que aún no toca: la misma pieza que la otra, en azul claro */.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>.pstT.tras{background:linear-gradient(180deg,#d5e4f7,#bdd3ee)!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #1d4e8940,inset 0 calc(4*var(--u)) calc(5*var(--u)) calc(-3*var(--u)) #fff,0 calc(7*var(--u)) calc(14*var(--u)) calc(-10*var(--u)) #06122b99!important}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>.pstT.tras.ab{box-shadow:var(--hu)!important}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>.pstT.tras :is(.pstC.pstC.pstC,.pstP p){color:#163f73!important}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>.pstT.tras .pstC em{background:#ffffffa6!important;box-shadow:inset 0 0 0 calc(1.25*var(--u)) #1d4e8933!important;color:#163f73!important}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuS2>.pstT.tras .pstC em small{color:#163f73!important}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .mR>.cuNo.cuNo.cuNo{color:#163f73!important;font-weight:650!important}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .btA.btA.btA:not(.mR>.btA){background:#1d4e8914!important;box-shadow:inset 0 0 0 calc(1.5*var(--u)) #1d4e8959!important;color:#163f73!important}
+.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .btP.btP.btP{background:linear-gradient(180deg,#2c6cb4,#1d4e89)!important;box-shadow:var(--cK)!important;color:#fff!important}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .cuM .cuVol.b.p:after{background:#3573bd!important;box-shadow:none!important}
+@media(hover:hover) and (pointer:fine){.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .btP.btP.btP:hover{color:#fff!important;filter:brightness(1.08)}.duo .pc .s.s.s.s.s.s.s .cuB.cuB.cuR:not(#x):not(#x) .btA.btA.btA.btA:hover{background:#1d4e8924!important;color:#163f73!important}}
+

@@ -1,0 +1,23 @@
+/* EL VISOR DE DUALITO, UNO SOLO PARA TODO EL JUEGO (Alberto, 30-12): su forma real, calcada de DUALITO_frontal.jpg: más estrecha arriba y con una curva muy suave abajo.
+   Va la última: manda sobre las formas de cápsula anteriores. Foto: recursos/img/visor.webp (entero).
+   El hueco del cristal mide el 81 % del ancho de la foto y es la caja del elemento; el marco sobresale por fuera */
+.cara.cara,.visor .mini.mini,.dcar.dcar{aspect-ratio:1.372!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;position:relative}
+.visor .mini.mini,.dcar.dcar{position:absolute}
+.cara.cara:before,.visor .mini.mini:before,.dcar.dcar:before{content:"";position:absolute;left:-11.510%;top:50%;width:123.110%;aspect-ratio:1.2867;translate:0 -50%;background:url(img/visor.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+.cara.cara:before{filter:drop-shadow(0 calc(var(--w,96px)*.045) calc(var(--w,96px)*.06) #1a120a40)}
+.cara>*,.visor .mini.mini>*,.dcar>*{position:relative}.cara>.arcos,.cara>.mas1{position:absolute}
+/* LOS OJOS, medidos en su foto frontal (recursos/personajes/referencias/DUALITO_frontal.jpg; Alberto, 30-12): centros separados el 42 % del ancho del visor, cada uno 10 % de ancho y 26 % de alto.
+   SIEMPRE DEL MISMO TAMAÑO (Alberto, 30-12): al mirar a un lado se mueven los dos a la vez, sin estrecharse, sin crecer y sin juntarse. Solo cambian al parpadear. 1em = ancho/150 */
+@keyframes mira{0%,8%,90%,100%{transform:none}16%,28%{transform:translate(-16em,-3em)}36%,46%{transform:translate(16em,-4em)}54%,64%{transform:translate(14em,9em)}72%,82%{transform:translate(-15em,8em)}}
+@keyframes calma{0%,84%,100%{transform:none}88%,91%{transform:translateX(-18em)}94%,97%{transform:translateX(18em)}}
+@keyframes ojM{0%,10%,48%,100%{transform:none}18%,26%{transform:translateX(-18em)}34%,42%{transform:translateX(18em)}}
+.barra .cara.sorpresa .ojos i,.visor.aqui .mini.mini i,.rad2.on .dcar.dcar i{transform:none!important}
+.cara .ojos{gap:48em}
+.cara .ojos i{width:15.3em;height:39em;border-radius:8em}
+.visor .mini.mini,.dcar.dcar{gap:32%!important}.visor .mini.mini i,.dcar.dcar i{width:10.4%!important;height:35.8%!important}
+.cara .arcos{gap:24em!important}.cara .arcos i{width:41em;height:22em}.cara .arcos svg{width:41em!important;height:24em!important}
+@media(prefers-reduced-motion:reduce){.ojos i,.oj i{animation:none!important}}
+/* Norma de todo el juego (Alberto, 31-12: «esto absolutamente nunca puede pasar»): ni los textos ni las imágenes se seleccionan, se arrastran o abren el menú del móvil al dejar el dedo. Los campos donde se escribe o se pega siguen normales */
+*,*:before,*:after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]:not([contenteditable=false]),[contenteditable]:not([contenteditable=false]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,a{-webkit-user-drag:none}

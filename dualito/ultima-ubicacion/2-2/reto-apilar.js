@@ -1,0 +1,27 @@
+/* apilar · repartir cajas en pilas del mismo peso, lo pesado debajo y respetando los pictogramas.
+   {tipo:'apilar', pilas:2, cajas:[{t:'Latas', kg:11, max:3},{t:'Lámpara', kg:6, no:1},…]}
+   Para mezclar ideas: parada:2 en la caja (lo que se entrega antes no puede quedar debajo), lote:'L2648A' en la caja y fuera:'L2648B' en el puzle (las cajas de ese lote no viajan).
+   alto:4 → cajas que caben por pila (si no, las que permita el reparto).
+   no: «No apilar», nada encima. max: «Máximo N apiladas», contando esa caja. */
+(()=>{const R=window.RETOS,e=R.esc;
+const NO=R.NOAP='<svg viewBox="0 0 40 40" role="img" aria-label="No apilar"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M11 7h18v11H11zM11 22h18v11H11z"/><path d="M8 34 32 6" stroke-width="3.6"/></g></svg>';
+const TR=n=>`<svg viewBox="0 0 40 40" role="img" aria-label="Máximo ${n} apiladas"><g fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 29h16v7H12zM12 4h16v7H12z"/></g><text x="20" y="25.4" text-anchor="middle" font-family="Int" font-weight="800" font-size="15" fill="currentColor">${n}</text></svg>`;
+const N=p=>p.pilas||2,van=p=>p.fuera?p.cajas.filter(c=>c.lote!=p.fuera):p.cajas,tope=p=>p.alto||Math.min(van(p).length-N(p)+1,N(p)>2?4:5),kg=(p,q)=>q.reduce((a,t)=>a+p.cajas.find(c=>c.t==t).kg,0);
+/* pila de abajo arriba */
+const vale=(p,q)=>q.every((t,i)=>{const c=p.cajas.find(x=>x.t==t),d=i&&p.cajas.find(x=>x.t==q[i-1]);return (!i||c.kg<=d.kg&&!(c.parada>d.parada))&&(!c.no||i==q.length-1)&&(!c.max||q.length<=c.max)});
+const bien=(p,P)=>P.flat().length==van(p).length&&van(p).every(c=>P.flat().includes(c.t))&&P.every(q=>vale(p,q)&&kg(p,q)==kg(p,P[0]));
+/* el orden dentro de cada pila lo da el peso: basta con probar repartos. Se quitan los que son iguales cambiando las pilas de sitio */
+const sols=p=>{const C=[...van(p)].sort((a,b)=>b.kg-a.kg||(a.no||0)-(b.no||0)),v=new Map();const ve=(i,P)=>{if(i==C.length){if(bien(p,P)){const k=P.map(q=>[...q].sort().join()).sort().join('|');if(!v.has(k))v.set(k,P.map(q=>[...q]))}return}for(let n=0;n<N(p);n++){P[n].push(C[i].t);ve(i+1,P);P[n].pop();if(!P[n].length)break}};ve(0,Array.from({length:N(p)},()=>[]));return [...v.values()]};
+const bx=(p,c,ap)=>`<div class="pzCaja bx${ap?' ap':''}${c.lote?' lo':''}" data-pz="${e(c.t)}" data-peso="${(c.kg/Math.max(...p.cajas.map(x=>x.kg))).toFixed(2)}" role="button" tabindex="0" aria-label="${e(c.t)}, ${c.kg} kg${c.no?', no apilar':c.max?`, máximo ${c.max} apiladas`:''}${c.parada?`, parada ${c.parada}`:''}${c.lote?`, lote ${e(c.lote)}`:''}"><span class="in">${c.parada?`<i class="pzPd">${c.parada}</i>`:''}${c.no?NO:c.max?TR(c.max):''}<b>${e(c.t)}${c.lote?`<small>${e(c.lote)}</small>`:''}</b><u>${c.kg}<s> kg</s></u></span></div>`;
+R.tipo('apilar',{ayuda:'Arrastra las cajas a los palés',nuevo:p=>({P:Array.from({length:N(p)},()=>[])}),
+ dibujo:p=>{const m=p.cajas.find(c=>c.max);return `<div class="pzPics">${p.cajas.some(c=>c.no)?`<div>${NO}<span><b>No apilar</b>Nada encima</span></div>`:''}${m?`<div>${TR(m.max)}<span><b>Máximo ${m.max} apiladas</b>Contando esta caja</span></div>`:''}${p.cajas.some(c=>c.parada)?'<div><i class="pzPd">1</i><span><b>Número de parada</b>La 1 se entrega primero</span></div>':''}</div>`},
+ pinta:(p,s)=>{const f=s.P.flat(),alto=tope(p);return `<div class="pzAp${N(p)>2?' tres':''}" style="--alto:${alto};--c:${N(p)}"><div class="pzMo" data-ps="casa">${p.cajas.map(c=>`<div class="pzSi">${f.includes(c.t)?'':bx(p,c)}</div>`).join('')}</div>${s.P.map((q,i)=>`<div class="pzPl" data-ps="${i}" data-pila role="button" tabindex="0" aria-label="Palé ${i+1}, ${kg(p,q)} kg"><div class="pzSt">${q.map((t,j)=>{const c=p.cajas.find(x=>x.t==t),a=q.slice(j+1).some(u=>p.cajas.find(x=>x.t==u).kg>c.kg);return bx(p,c,a)}).reverse().join('')}</div><div class="pzSuelo"></div><b class="pzTo">${kg(p,q)} kg</b></div>`).join('')}</div>`},
+ /* se mete a la altura que se señala. Si se suelta justo encima de otra caja de otro palé, o si no cabe, se cambian */
+ pon:(p,s,z,l,i,o)=>{const de=s.P.findIndex(q=>q.includes(z)),k=de<0?-1:s.P[de].indexOf(z);if(l=='casa'){if(de>=0)s.P[de].splice(k,1);return}
+  const d=s.P[l],lleno=de!=l&&d.length>=tope(p),so=d.includes(o.sobre)&&o.sobre!=z?o.sobre:lleno?d[d.length-1]:null;
+  if(so&&(lleno||de>=0&&(o.toque||o.centro&&de!=l))){const j=d.indexOf(so);if(de>=0)s.P[de][k]=so;d[j]=z;return}
+  if(de>=0)s.P[de].splice(k,1);d.splice(i==null?d.length:Math.min(i,d.length),0,z)},
+ hecha:(p,s)=>s.P.flat().length==van(p).length,bien:(p,s)=>bien(p,s.P),soluciones:sols,sol:p=>({P:sols(p)[0]}),
+ revisa:p=>{const m=[],t=van(p).reduce((a,c)=>a+c.kg,0),sin=k=>sols({...p,cajas:p.cajas.map(({[k]:_,...c})=>c)}).length;if(t%N(p))m.push(`el peso total (${t} kg) no se puede repartir en ${N(p)} pilas iguales`);if(N(p)>3)m.push('caben 3 pilas');if(p.cajas.length>8)m.push('caben 8 cajas como mucho');if(new Set(p.cajas.map(c=>c.kg)).size<p.cajas.length)m.push('dos cajas pesan lo mismo: el orden dejaría de ser único');
+  const min=Math.min(...p.cajas.map(c=>c.kg));p.cajas.forEach(c=>{/* la más ligera va arriba siempre: su «No apilar» es solo realismo */if(c.kg>min&&(c.no||c.max)&&sols({...p,cajas:p.cajas.map(x=>x==c?{t:x.t,kg:x.kg}:x)}).length==1)m.push(`aviso: el pictograma de «${c.t}» no hace falta para resolverlo`)});if(p.fuera&&van(p).length==p.cajas.length)m.push(`ninguna caja es del lote «${p.fuera}»`);if(p.cajas.some(c=>c.parada)&&sin('parada')==1)m.push('aviso: las paradas no hacen falta para resolverlo');return m}});
+})();
