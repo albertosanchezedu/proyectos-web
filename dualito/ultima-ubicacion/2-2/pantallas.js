@@ -151,7 +151,8 @@ const CARAS=1;const CONBOCA=K=>!!(PZ2[K]&&PZ2[K].boca)||/^(ALB_D(0[1-79]|2[0-3])
 const SUA=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const BOCA=(s,t,hab,txt,n)=>{const dt=Math.min(50,t-(s.t||t));s.t=t;s.o=s.o||[0,0];if(!hab){s.fin=0;s.enl=0;s.b=0;s.n=0;return s.o=s.o.map(v=>Math.max(0,v-dt/80))}
  if(!txt){txt='esta mañana había un palé en la acera y nadie sabe quién lo pidió. ';n=Math.floor(t/28)%txt.length}n=n||0;
- if(t>=(s.fin||0)){const z=n>(s.n||0)?txt.slice(s.n||0,n):'',pa=/[.?!…]/.test(z)?300:/[,;:]/.test(z)?150:0;s.n=n;s.t0=t;if(pa){s.de=s.enl?s.b:0;s.b=0;s.enl=0;s.d=pa}else{const v=(txt.slice(n,n+5).match(/[aeiouáéíóúü]/i)||['e'])[0];s.de=s.enl?s.b:0;s.b=/[aoáó]/i.test(v)?2:1;s.i=(s.i||0)+1;s.enl=s.i%3==2;s.d=155*6/VELB*(.88+Math.random()*.24)}s.fin=t+s.d}
+/* el texto va a 60 letras por segundo: las pausas de puntos y comas son cortas o se comen la frase. suelta: las dos bocas de Aitana se parecen mucho, así que cierra entre sílaba y sílaba para que se note */
+ if(t>=(s.fin||0)){const z=n>(s.n||0)?txt.slice(s.n||0,n):'',pa=/[.?!…]/.test(z)?110:/[,;:]/.test(z)?60:0;s.n=n;s.t0=t;if(pa){s.de=s.enl?s.b:0;s.b=0;s.enl=0;s.d=pa}else{const v=(txt.slice(n,n+5).match(/[aeiouáéíóúü]/i)||['e'])[0];s.de=s.enl?s.b:0;s.b=/[aoáó]/i.test(v)?2:1;s.i=(s.i||0)+1;s.enl=!s.suelta&&s.i%3==2;s.d=155*6/VELB*(.88+Math.random()*.24)}s.fin=t+s.d}
  const k=s.b?s.d/155:1,p=(t-s.t0)/k,u=SUA(p/45),c=s.enl?1:1-SUA((p-95)/60),o=[0,0];
  if(!s.b){if(s.de)o[s.de-1]=1-SUA(p/60)}else if(!s.de)o[s.b-1]=u*c;else if(s.de==s.b)o[s.b-1]=c;else if(s.b==2){o[1]=u*c;o[0]=u<1?1:0}else{o[0]=c;o[1]=1-u}
  return s.o=o};
@@ -463,7 +464,7 @@ document.addEventListener('click',e=>{if(window.FLUJO)return;/* el juego real re
   talk=(Math.abs(Math.sin(T*5.2))*.6+Math.abs(Math.sin(T*3.1+.7))*.4)*.75*el._b,y=el.classList.contains('dua')?-(base*2+talk*4):-(base+talk),sc=1+(Math.sin(ph*.5)*.5+.5)*.003*el._a+talk*.006;
  const py=(y/100*el.offsetHeight).toFixed(2);el.querySelectorAll('img').forEach(im=>im.style.transform=`translateY(${py}px)`);
  /* Dualito enciende los ojos; las personas mueven la boca (BOCA) */if(el.classList.contains('dua')){el.querySelectorAll('.bo').forEach(bo=>bo.style.opacity=hab?Math.min(1,Math.max(0,.5+Math.sin(T*9.4)*.45+Math.sin(T*5.3)*.35)).toFixed(2):0);return}
- const bs=el.querySelectorAll('.bo');if(bs.length==2){const di=hab&&cv.dataset.boca!='no'&&[...el.closest('.s')?.querySelectorAll('.dice')||[]].pop(),o=window.BOCAS=='no'?[0,0]:window.BOCAS=='dos'?DOSB(el._s||(el._s={}),t,!!di&&(!di._full||(di._n||0)<di._full.length)):BOCA(el._s||(el._s={}),t,!!di,di&&di._full,di&&di._n);bs.forEach((bo,i)=>bo.style.opacity=o[i].toFixed(2))}});requestAnimationFrame(mueve)})(0);
+ const bs=el.querySelectorAll('.bo');if(bs.length==2){const di=hab&&cv.dataset.boca!='no'&&[...el.closest('.s')?.querySelectorAll('.dice')||[]].pop(),o=window.BOCAS=='no'?[0,0]:window.BOCAS=='dos'?DOSB(el._s||(el._s={}),t,!!di&&(!di._full||(di._n||0)<di._full.length)):BOCA(el._s||(el._s={suelta:/^AIT/.test(el.dataset.p)}),t,!!di,di&&di._full,di&&di._n);bs.forEach((bo,i)=>bo.style.opacity=o[i].toFixed(2))}});requestAnimationFrame(mueve)})(0);
 
 document.addEventListener('click',e=>{const q=e.target.closest('.ayu,.ico2'),sc=e.target.closest('.s');if(!sc)return;const cv=sc.querySelector('.cv');
  const ov=e.target.closest('.ajV');if(ov){VELB=+ov.dataset.v;sc.querySelectorAll('.ajV').forEach(b=>b.classList.toggle('on',b===ov));return}
