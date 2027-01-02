@@ -311,10 +311,10 @@ const TR={
   a.forEach(x=>x.animate([{translate:'0 -105%'},{translate:'0 0'}],e));b.forEach(x=>x.animate([{translate:'0 105%'},{translate:'0 0'}],e));await espera(400);pone(st,hs);inicia(st,1,ant);const f={duration:520,easing:SALE,fill:'forwards'};
   a.forEach(x=>x.animate([{translate:'0 0'},{translate:'0 -105%'}],f).onfinish=()=>x.remove());b.forEach(x=>x.animate([{translate:'0 0'},{translate:'0 105%'}],f).onfinish=()=>x.remove());listo(480)}};
 
-/* ---------- sonido: todavía no hay. El motor solo avisa de lo que pasa y el futuro módulo de sonido escuchará estos avisos:
+/* ---------- sonido: de momento solo suena el texto de los diálogos (voces.js). Para lo demás, el motor solo avisa de lo que pasa y el futuro módulo de sonido escuchará estos avisos:
    document.addEventListener('dualito:sonido',e=>…) con e.detail = {que:'toc'|'chispa'|'guarda'|'acierto'|'fallo'|'toalla'|'linea', …} ---------- */
 FL.sonido=true;const suena=(que,mas)=>{if(FL.sonido)document.dispatchEvent(new CustomEvent('dualito:sonido',{detail:{que,...mas}}))};
-document.addEventListener('click',e=>{const b=e.target.closest('.cuSon');if(b)setTimeout(()=>{FL.sonido=!b.classList.contains('off');document.querySelectorAll('.cuSon').forEach(x=>{x.classList.toggle('off',!FL.sonido);x.setAttribute('aria-checked',FL.sonido)})},0)});
+document.addEventListener('click',e=>{const b=e.target.closest('.cuSon');if(b)setTimeout(()=>{FL.sonido=!b.classList.contains('off');if(!FL.sonido)VOZ.calla();document.querySelectorAll('.cuSon').forEach(x=>{x.classList.toggle('off',!FL.sonido);x.setAttribute('aria-checked',FL.sonido)})},0)});
 
 /* los apuntes: apuntes.js pinta la hoja; aquí se sabe qué retos están resueltos. Lo que se abre por primera vez se escribe delante del jugador */
 const hechoR=()=>Object.keys(CASO.retos).filter(k=>{const c=CASO.retos[k].clave;return c&&G.claves.some(x=>x[0]==c[0])});
@@ -351,8 +351,8 @@ function inicia(st,modo){camara();if(st.k!='resp')apunta(st);
 function cuenta(){SS().forEach(sc=>{sc.querySelectorAll('.fNum[data-de],.fN2').forEach(e=>{const a=+e.dataset.de,b=+e.dataset.a,b0=e.querySelector('b')||e,t0=performance.now(),d=900;const f=t=>{if(!e.isConnected)return;const x=Math.min(1,(t-t0)/d),n=Math.round(a+(b-a)*(1-Math.pow(1-x,3)));b0.textContent=(e.dataset.pre||'')+n+(e.dataset.pos||'');if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
  sc.querySelectorAll('.fBar').forEach(e=>{e.style.width=e.dataset.a+'%'})})}
 /* texto a máquina */
-function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d.closest('.fPan')?.classList.remove('fLis');d._full=t;d._n=0;d._fin=fin;const pi=d._pi?`<em class="fPi">(${esc(d._pi)})</em>`:'';d.innerHTML=D.tw(t,0)+pi;let n=0;d._t=1;d._w=setTimeout(()=>{d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);return}d.innerHTML=D.tw(t,++n)+pi;d._n=n;if(n>=t.length)acaba(d)},28);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
-function acaba(d){if(!d||!d._t)return false;clearTimeout(d._w);clearInterval(d._t);d._t=null;d.closest('.fPan')?.classList.add('fLis');d.textContent=d._full;if(d._pi)d.insertAdjacentHTML('beforeend',`<em class="fPi ve">(${esc(d._pi)})</em>`);const cv=d.closest('.s')?.querySelector('.fcv');if(cv)delete cv.dataset.hab;if(d._fin)d._fin();return true}
+function escribe(d,t,delay=0,fin){if(!d)return;clearInterval(d._t);clearTimeout(d._w);d.closest('.fPan')?.classList.remove('fLis');d._full=t;d._n=0;d._fin=fin;const pi=d._pi?`<em class="fPi">(${esc(d._pi)})</em>`:'';d.innerHTML=D.tw(t,0)+pi;let n=0;d._t=1;d._w=setTimeout(()=>{const t0=performance.now(),q=(d._hab||'').slice(2),R=VOZ.ritmo(q)/1000;if(FL.sonido)VOZ.habla(q,t);/* por reloj, no por vueltas: así va a la misma velocidad en cualquier aparato y el sonido no se separa de las letras */d._t=setInterval(()=>{if(!d.isConnected){clearInterval(d._t);VOZ.calla();return}const m=Math.min(t.length,Math.floor((performance.now()-t0)*R)+1);if(m==n)return;n=m;d.innerHTML=D.tw(t,n)+pi;d._n=n;if(n>=t.length)acaba(d)},16);const cv=d.closest('.s')?.querySelector('.fcv');if(cv&&d._hab)cv.dataset.hab=d._hab},delay)}
+function acaba(d){if(!d||!d._t)return false;VOZ.calla();clearTimeout(d._w);clearInterval(d._t);d._t=null;d.closest('.fPan')?.classList.add('fLis');d.textContent=d._full;if(d._pi)d.insertAdjacentHTML('beforeend',`<em class="fPi ve">(${esc(d._pi)})</em>`);const cv=d.closest('.s')?.querySelector('.fcv');if(cv)delete cv.dataset.hab;if(d._fin)d._fin();return true}
 
 /* ---------- conversación ---------- */
 /* Dualito: junto a alguien, en su sitio de «Colocar a Dualito»; solo, en el sitio del personaje de ese lado. Siempre el mismo tamaño y nunca en el centro */
