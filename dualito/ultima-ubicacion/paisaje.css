@@ -4,16 +4,18 @@
 .halo.cielo:after{display:none}
 
 /* alturas: --b es la franja libre de asfalto donde se lee la autoría; la acera y la calzada ocupan 52 por encima y los edificios se apoyan en el borde de atrás de la acera */
-.pMov{--b:calc(20*var(--u));position:absolute;left:0;right:0;bottom:0;height:calc(var(--b) + 230*var(--u));overflow:hidden;pointer-events:none;opacity:0;transition:opacity .7s}.mv .pMov{--b:calc(var(--sb,0px) + 16*var(--u))}
+.pMov{--b:calc(20*var(--u));position:absolute;left:0;right:0;bottom:0;height:calc(var(--b) + 230*var(--u));overflow:hidden;pointer-events:none;opacity:0;transition:opacity .7s}.pc .pMov{--b:max(20*var(--u),var(--sb,0px) + 15*var(--u))}.mv .pMov{--b:calc(var(--sb,0px) + 16*var(--u))}
 .pMov.va{opacity:1}.pMov:not(.va) *,.pMov.parado *{animation:none!important}
-.pTira{position:absolute;left:0;bottom:calc(var(--b) + 50*var(--u));height:calc(150*var(--u));display:flex;align-items:flex-end;width:max-content;animation:pPasa var(--t) linear infinite;will-change:transform}.mv .pTira{height:calc(160*var(--u))}
+.pTira{position:absolute;left:0;bottom:calc(var(--b) + 50*var(--u));height:calc(150*var(--u));display:flex;align-items:flex-end;width:max-content;animation:pPasa var(--t) linear infinite}@keyframes pPasa{to{transform:translateX(-50%)}}
+/* suelta: cada pieza, en su sitio y con su propia capa pequeña (arranca, en paisaje.js) */
+.pTira.suelta{display:block;width:100%;animation:none}.pTira.suelta>*{position:absolute;left:0;bottom:0;margin:0!important;animation:pCruza linear infinite;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pTira.quieta>*{transform:translateX(calc(var(--px)*var(--u)))}
+@keyframes pCruza{from{transform:translateX(calc((var(--pp) - var(--pw))*var(--u)))}to{transform:translateX(calc(var(--pw)*-1*var(--u)))}}.mv .pTira{height:calc(160*var(--u))}
 .pTira img{width:auto;max-width:none;display:block;flex:none;margin:0 calc(18*var(--u)) 0 0}
 .pFar{position:relative;display:block;flex:none;margin:0 calc(170*var(--u)) 0 0}.pTira .pFar.pFar img{margin:0}.pFar i{display:none}
 .pTira.acera{bottom:calc(var(--b) + 43*var(--u))}.pTira.acera img{margin-right:calc(170*var(--u))}
 /* profundidad (Alberto, 31-12: «todos los elementos tienen el mismo peso visual»). Tres planos, como el decorado de un teatro: los edificios se funden con el cielo (--lej) y pierden color; farolas, árboles y quiosco, casi enteros; los vehículos, los personajes y la carretera, enteros (Alberto: «va en progresivo»). Las cosas de la acera no se transparentan: se verían los edificios por dentro */
 .pMov{--lej:.42;--med:saturate(.84) contrast(.86) brightness(1.08)}
 .pTira.calle{opacity:var(--lej)}.pTira.calle img{filter:saturate(.62)}.pTira.acera img{filter:var(--med)}
-@keyframes pPasa{to{transform:translateX(-50%)}}
 .pSuelo{position:absolute;inset:auto 0 0;height:calc(var(--b) + 52*var(--u));background:#54586c}
 .pSuelo i{position:absolute;left:0;right:calc(var(--an)*-1*var(--u));top:0;height:calc(52*var(--u));background:0 0/calc(var(--an)*var(--u)) 100% repeat-x;animation:pSuelo var(--t) linear infinite;will-change:transform}@keyframes pSuelo{to{transform:translateX(calc(var(--an)*-1*var(--u)))}}
 /* vehículos: el coche acelera y se queda atrás, y los dos botan con el firme, cada uno a su ritmo */
@@ -21,7 +23,7 @@
 .mv .pCoche{left:var(--xm);width:calc(var(--an)*.56*var(--u));--va2:.4}
 @keyframes pVai{0%{transform:translateX(calc(var(--va)*var(--va2,1)*-.5*var(--u)))}35%{transform:translateX(calc(var(--va)*var(--va2,1)*.2*var(--u)))}55%{transform:translateX(calc(var(--va)*var(--va2,1)*.05*var(--u)))}100%{transform:translateX(calc(var(--va)*var(--va2,1)*.5*var(--u)))}}
 .pCoche:before{content:"";position:absolute;left:3%;right:3%;bottom:calc(-4*var(--u));height:calc(10*var(--u));border-radius:50%;background:radial-gradient(closest-side,#14121cb3,#14121c00)}
-.pBota{position:relative;transform-origin:30% 100%;animation:pBota calc(.92s + var(--n)*.27s) ease-in-out infinite}.pBota>img{display:block;width:100%;height:auto;margin:0}
+.pCoche,.pBota,.pBota i{backface-visibility:hidden;-webkit-backface-visibility:hidden}.pBota{position:relative;transform-origin:30% 100%;animation:pBota calc(.92s + var(--n)*.27s) ease-in-out infinite}.pBota>img{display:block;width:100%;height:auto;margin:0}
 @keyframes pBota{0%,100%{transform:none}22%{transform:translateY(calc(-2.400*var(--u))) rotate(-.5deg)}44%{transform:rotate(.35deg)}66%{transform:translateY(calc(-1.200*var(--u))) rotate(-.2deg)}}
 .pBota i{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden;animation:pRueda .7s linear infinite}.pBota i img{position:absolute;max-width:none;height:auto;margin:0}
 @keyframes pRueda{to{transform:rotate(360deg)}}
@@ -40,6 +42,7 @@
 .mv .pMov~.cent .acc{--ac:min(100vw - 40px,352*var(--u));margin:calc(34*var(--u)) calc(var(--ac)/-2) 0;width:var(--ac);justify-self:center}
 .mv .pTira:not(.acera){height:calc(140*var(--u))}
 .pMov~.pie{color:#fff6e6;font-size:calc(13*var(--u));font-weight:500;bottom:calc(var(--sb,0px) + 7*var(--u))}
+/* ordenador y tableta tumbada: la autoría va sobre el asfalto liso, por debajo de la raya de la carretera */.pc .pMov~.pie{bottom:max(9*var(--u),var(--sb,0px) - 2*var(--u))}
 .tl{display:block}.tl small{font-size:.56em;font-weight:500;letter-spacing:-.01em}
 /* LOGO: el mismo título de la portada, en pequeño, para cualquier otra pantalla (p. ej. la «?»). Lo pinta PAISAJE.logo(); su tamaño es --tt y después hay que llamar a PAISAJE.encaja() con él */
 .logo.logo{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:end;justify-items:center;color:var(--ink,#15131c)}
@@ -49,3 +52,6 @@
 .logo.logo .marca em{grid-column:1/3;font-size:1em;margin-top:-.03em;display:grid;justify-items:center}.logo.logo .tl{font-size:calc(var(--em,.6)*1em);line-height:.95}
 /* el logo responde al tocarlo: se hunde un poco y vuelve con muelle */
 .logo.logo{transition:scale .42s cubic-bezier(.3,1.6,.5,1)}.logo.logo.pulsa{scale:.94;transition:scale .09s ease-out}@media(prefers-reduced-motion:reduce){.logo.logo.pulsa{scale:none}}
+
+/* partículas (`PAISAJE.polvo`): un lienzo; el movimiento está en paisaje.js */
+.polvo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

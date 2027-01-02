@@ -25,7 +25,10 @@ window.GRANDE = (() => {
       /* el móvil dice lo que mide su cámara. Si dice 0 y la página llega hasta arriba del todo, o no tiene o no lo cuenta: se dejan 24 px. Si no llega, el navegador ya la ha apartado */
       if (!c && w.innerHeight > w.innerWidth && w.innerHeight >= screen.height - 2) c = 24; }
     h.style.setProperty('--camara', c + 'px'); h.classList.toggle('conCam', c >= 20); };
-  ['fullscreenchange', 'webkitfullscreenchange', 'resize'].forEach((ev) => { doc.addEventListener(ev, pinta); if (ev === 'resize') addEventListener(ev, pinta); }); if (document.body) pinta(); else addEventListener('DOMContentLoaded', pinta);
+  /* al pasar a pantalla completa o girar, el móvil tarda en decir cuánto mide la cámara: se vuelve a medir mientras se asienta, o unas pantallas la respetaban y otras no */
+  let rep = []; const repinta = () => { rep.forEach(clearTimeout); pinta(); rep = [120, 350, 800, 1600].map((t) => setTimeout(pinta, t)); };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => doc.addEventListener(ev, repinta)); w.addEventListener('resize', repinta); w.addEventListener('orientationchange', repinta); if (dentro) addEventListener('resize', repinta);
+  if (document.body) repinta(); else addEventListener('DOMContentLoaded', repinta);
   /* si se sale de la pantalla completa a propósito, no se insiste. Si se ha perdido al cambiar de página, vuelve sola con el primer toque */
   doc.addEventListener('fullscreenchange', () => { if (!pleno()) setTimeout(() => { if (!pleno() && doc.visibilityState === 'visible') apunta(0); }, 500); });
   if (!dentro && lee() === '1') addEventListener('pointerup', () => { if (!si() && admite() && lee() === '1') pone(); }, { once: true, capture: true });

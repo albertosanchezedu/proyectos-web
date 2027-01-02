@@ -2,9 +2,10 @@
    Script clásico, sin import: lo cargan la portada del juego, cada caso y las pruebas (herramientas/probar-partida.mjs).
    Partida: {v:2, equipo:'LOS LINCES', abiertos:['2.1','2.2'], casos:{'2.1':85}, sellos:{'2.1':'7KQ2'}, curso:'2.2'|null, ult:'2.1'} */
 (() => {
-  const LETRAS = ' ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789'; // 38: las que admite el nombre del equipo
+  const V2 = ' ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789'; // las del nombre en los códigos antiguos (versión 2): se siguen leyendo
+  const LETRAS = V2 + 'abcdefghijklmnñopqrstuvwxyzÁÉÍÓÚÜÇÀÈÒÏáéíóúüçàèòï.-&!'; // las que admite el nombre del equipo (versión 3)
   const ALFA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';          // base 32 de Crockford: sin I, L, O ni U, que se confunden
-  const VERSION = 2, MAX_EQUIPO = 24, MAX_CASOS = 6, MAX_CAP = 15;
+  const VERSION = 3, MAX_EQUIPO = 24, MAX_CASOS = 6, MAX_CAP = 15;
 
   /** Resumen de un texto en 53 bits (cyrb53). No es criptografía: basta para que nadie lo deduzca a ojo. */
   const huella = (s, semilla = 0) => {
@@ -15,7 +16,9 @@
     return 4294967296 * (2097151 & b) + (a >>> 0);
   };
   const sinTilde = (s) => String(s).toUpperCase().replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'Ñ');
-  const limpiaEquipo = (s) => [...sinTilde(s)].filter((c) => LETRAS.includes(c)).join('').replace(/\s+/g, ' ').trimStart().slice(0, MAX_EQUIPO);
+  const limpiaEquipo = (s) => [...String(s).normalize('NFC')].filter((c) => LETRAS.includes(c)).join('').replace(/\s+/g, ' ').trimStart().slice(0, MAX_EQUIPO);
+  /** El mismo equipo, aunque uno lleve tildes o mayúsculas y el otro no. */
+  const mismo = (a, b) => sinTilde(a || '') === sinTilde(b || '');
 
   /* ---------- contraseñas de caso (por dentro, llaves) ---------- */
   const normaLlave = (s) => sinTilde(s).replace(/[^A-ZÑ0-9]/g, '');
@@ -51,8 +54,8 @@
     if (control(juego, cuerpo).join() !== ctl.join()) return null;
     let n = 0n; for (const x of cuerpo) n = n * 32n + BigInt(x);
     const saca = (base) => { const x = Number(n % BigInt(base)); n /= BigInt(base); return x; };
-    if (saca(8) !== VERSION) return null;
-    let equipo = ''; for (let i = saca(MAX_EQUIPO + 1); i > 0; i--) equipo += LETRAS[saca(LETRAS.length)];
+    const ver = saca(8), letras = ver === 2 ? V2 : LETRAS; if (ver !== 2 && ver !== VERSION) return null;
+    let equipo = ''; for (let i = saca(MAX_EQUIPO + 1); i > 0; i--) equipo += letras[saca(letras.length)];
     const p = { v: 2, equipo, abiertos: [], casos: {}, curso: null, ult: null }, tope = saca(MAX_CAP + 1);
     for (let c = 0; c <= tope; c++) { if (!saca(2)) continue; for (let k = 1; k <= MAX_CASOS; k++) { const id = `${c}.${k}`, q = saca(3); if (!q) continue; p.abiertos.push(id); if (q === 2) { p.casos[id] = saca(101); p.ult = id; } } }
     return n === 1n ? p : null;
@@ -73,7 +76,7 @@
   /** El sello de un caso resuelto. Si la partida vino de otro aparato no lo trae: se crea uno y se queda. */
   const sello = (juego, caso, crea) => lee(juego)?.sellos?.[caso] || cambia(juego, (p) => { p.sellos = { ...p.sellos, [caso]: crea() }; })?.sellos[caso];
   /** Borra la partida y lo que hubiera a medias en cada caso (cajas: las claves que usa flujos.js). */
-  const borra = (juego, cajas = []) => { try { [caja(juego), ...cajas].forEach((k) => localStorage.removeItem(k)); } catch { /* sin almacenamiento no hay nada que borrar */ } };
+  const borra = (juego, cajas = []) => { try { [caja(juego), `dualito:${juego}:equipos`, ...cajas].forEach((k) => localStorage.removeItem(k)); } catch { /* sin almacenamiento no hay nada que borrar */ } };
 
   /* ---------- lo que copia y pega el alumnado («Copiar nota», docs/AULA_VIRTUAL.md) ---------- */
   /** La partida y, si se pide un caso resuelto, su nota y la de los demás casos hechos de ese capítulo. Siempre la mejor nota de cada uno. */
@@ -87,29 +90,11 @@
   /** Saca la partida de lo que se pega: con notas detrás o suelta, con guiones o espacios. */
   const leeTexto = (juego, t) => { const s = String(t).trim().replace(/\s+/g, '-'), n = globalThis.NOTA?.separa(s); return n?.partida ? descifra(juego, n.partida) : descifra(juego, s); };
 
-  /* ---------- varios equipos en el mismo aparato: uno a la vista y los demás guardados aparte, con sus casos a medias ---------- */
-  const cajon = (juego) => `dualito:${juego}:equipos`;
-  const aparte = (juego) => { try { return JSON.parse(localStorage.getItem(cajon(juego)) || '{}') || {}; } catch { return {}; } };
-  /** Los nombres de los guardados aparte, del más reciente al más antiguo. */
-  const equipos = (juego) => Object.entries(aparte(juego)).sort((a, b) => b[1].t - a[1].t).map(([n]) => n);
-  const aparta = (juego, cajas = []) => {
-    const p = lee(juego); if (!p) return true;
-    try {
-      const o = aparte(juego), medias = {}; for (const k of cajas) { const v = localStorage.getItem(k); if (v) medias[k] = v; }
-      o[p.equipo] = { p, medias, t: Date.now() }; localStorage.setItem(cajon(juego), JSON.stringify(o));
-    } catch { return false; } // si no cabe, no se toca nada
-    borra(juego, cajas); return true;
-  };
-  const cambiaA = (juego, equipo, cajas = []) => {
-    if (!aparte(juego)[equipo] || !aparta(juego, cajas)) return null;
-    const o = aparte(juego), x = o[equipo]; delete o[equipo]; if (!guarda(juego, x.p)) return null;
-    try { for (const [k, v] of Object.entries(x.medias || {})) localStorage.setItem(k, v); localStorage.setItem(cajon(juego), JSON.stringify(o)); } catch { /* la partida ya está a la vista */ }
-    return x.p;
-  };
+  /* ---------- en cada aparato hay una sola partida (Alberto, 2-1): entrar con otro equipo borra la que había, y la portada lo avisa antes ---------- */
   const orden = (id) => { const [c, k] = (id || '0.0').split('.').map(Number); return c * 100 + k; };
-  /** Llega una partida de fuera. Del mismo equipo: se juntan los casos con la mejor nota de cada uno. De otro: pasa a ser la que se ve. */
+  /** Llega una partida de fuera. Del mismo equipo: se juntan los casos con la mejor nota de cada uno. De otro: sustituye a la que hay. */
   const recibe = (juego, q, cajas = []) => {
-    if (lee(juego)?.equipo !== q.equipo) { if (!aparte(juego)[q.equipo]) return aparta(juego, cajas) ? guarda(juego, q) : null; if (!cambiaA(juego, q.equipo, cajas)) return null; }
+    if (!mismo(lee(juego)?.equipo, q.equipo) || !lee(juego)) { borra(juego, cajas); return guarda(juego, q); }
     return cambia(juego, (p) => {
       p.abiertos = [...new Set([...p.abiertos, ...q.abiertos])];
       for (const [k, v] of Object.entries(q.casos)) { if (p.casos[k] == null && p.curso === k) p.curso = null; if (!(p.casos[k] >= v)) { p.casos[k] = v; if (p.sellos) delete p.sellos[k]; } }
@@ -118,5 +103,5 @@
   };
   const hayMemoria = () => { try { localStorage.setItem('dualito:prueba', '1'); localStorage.removeItem('dualito:prueba'); return true; } catch { return false; } };
 
-  globalThis.PARTIDA = { huella, limpiaEquipo, normaLlave, huellaLlave, codigo, descifra, MAX_EQUIPO, lee, nueva, guarda, abre, puede, empieza, resuelve, sello, borra, texto, leeTexto, equipos, aparta, cambiaA, recibe, hayMemoria };
+  globalThis.PARTIDA = { huella, limpiaEquipo, mismo, normaLlave, huellaLlave, codigo, descifra, MAX_EQUIPO, lee, nueva, guarda, abre, puede, empieza, resuelve, sello, borra, texto, leeTexto, recibe, hayMemoria };
 })();

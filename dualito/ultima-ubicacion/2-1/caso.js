@@ -43,8 +43,11 @@ window.CASO = {
       ['alb','ALB_D02_der','Dualito, apúntalo todo. Los detalles pequeños son los que hablan.'],
       ['dua','dua_03','¡Apuntado! Va directo al cuaderno.'],
       ['dua','dua_06','El cuaderno del caso está aquí arriba. Tócalo y mira qué llevamos.', {esc:{dua:'izq'}, espera:'abrirCuaderno'}],
-      ['dua','dua_09','Tus puntos, tus chispas y todo lo que vayamos descubriendo.'],
-      ['dua','dua_06','Cuando quieras, toca fuera para cerrarlo.', {espera:'cerrarCuaderno'}],
+      ['dua','dua_09','Aquí están tus puntos. Cada reto que resuelvas suma.', {mira:'puntos'}],
+      ['dua','dua_03','Estas son tus chispas. Las hay escondidas por ahí, y se cambian por pistas.', {mira:'chispas'}],
+      ['dua','dua_05','Y estos, mis apuntes. Con cada reto escribo un poco más y al final son tuyos.', {mira:'apuntes'}],
+      ['dua','dua_09','Aquí abajo tienes el sonido y la pantalla completa.', {mira:'ajustes'}],
+      ['dua','dua_06','Toca la cruz o fuera para cerrarlo.', {espera:'cerrarCuaderno'}],
       ['ait','AIT_D04','La repartidora me ha dejado el albarán. Lo tenéis en la mesa.', {esc:{izq:'alb', dua:'conIzq', der:'ait'}}],
       ['alb','ALB_D07_der','Perfecto. Échale un vistazo a todo lo que hay en la mesa.'],
       ['alb','ALB_D09_der','Si algo no cuadra, seguro que lo ves.'],
@@ -54,15 +57,15 @@ window.CASO = {
     { k:'investigar', id:'inv_oficina', fondo:'oficina', objetivo:'Revisa lo que trae Aitana', tutorial:true,
       guia: {
         mueve:  'Arrastra para mirar por la {lugar}. ¡Sin miedo!',
-        zoom:   '¿Ves lo que he marcado? Pellizca para acercarte.',
-        zoomPC: '¿Ves lo que he marcado? Acércate con la rueda o con dos dedos en el trackpad.',
+        zoom:   '¿Ves lo que he iluminado? Pellizca para acercarte.',
+        zoomPC: '¿Ves lo que he iluminado? Acércate con la rueda o con dos dedos en el trackpad.',
         pista:  '¡Ahí hay algo! Tócalo y lo apunto.',
         chispa: 'Lo curioso a veces esconde una chispa. ¡Guárdalas! Con ellas desbloqueas pistas en los retos.',
-        radar:  '¿Una pista se resiste? Toca el visor, abajo a la derecha. Luego descansa 25 segundos.',
+        radar:  '¿Una pista se resiste? Toca el visor, abajo a la derecha. Después tarda un minuto en recargarse.',
         fin:    '¡Listo! A buscar.'
       },
       pistas: [
-        { t:'La carpeta gris', d:'El albarán que trae Aitana: «Distrito Cero · 2 cajas de pintura textil».', mem:'Albarán: 2 cajas.' },
+        { t:'La carpeta gris', d:'El albarán que trae Aitana: «Distrito Cero, 2 cajas de pintura textil».', mem:'Albarán: 2 cajas.' },
         { t:'El portátil', d:'La ficha de Distrito Cero. Último pedido: 2 cajas de pintura textil.', mem:'Pedido: 2 cajas.' },
         { t:'Las cajitas de cartón', d:'Muestras de etiquetas: la de un bote, la de una caja y la de un palé.', mem:'Muestras de etiquetas.', reto:'R1' }
       ],
@@ -190,6 +193,13 @@ window.CASO = {
     { k:'final' }
   ],
 
+  /* la hoja de apuntes que escribe Dualito: un apartado por reto. Si cambias algo, npm run apuntes rehace el PDF */
+  apuntes: { titulo:'Las marcas del palé.', autor:'Alberto Sánchez Cabanillas', cargo:'Docente de Comercio y Marketing', licencia:'CC BY-NC-ND 4.0', pdf:'apuntes.pdf', apartados: [
+    { reto:'R1', t:'Una etiqueta por tamaño', h:'<p>Cada tamaño lleva su propio <mark>código de barras</mark>.</p><table><tr><th>Qué es</th><th>Etiqueta</th><th>Cómo se reconoce</th></tr><tr><td>Unidad</td><td>EAN-13</td><td>13 cifras</td></tr><tr><td>Caja</td><td>ITF-14</td><td>14 cifras y un marco grueso</td></tr><tr><td>Palé</td><td>GS1-128</td><td>Datos entre paréntesis</td></tr></table>' },
+    { reto:'R2', t:'Los datos del palé', h:'<p>En la GS1-128, cada dato va <b>detrás de un número entre paréntesis</b>.</p><table><tr><th>Número</th><th>Qué dice</th></tr><tr><td>(00)</td><td>SSCC: la matrícula del palé</td></tr><tr><td>(37)</td><td>Cuántas cajas trae</td></tr><tr><td>(17)</td><td>Caducidad: año, mes y día</td></tr></table>' },
+    { reto:'R3', t:'La matrícula del palé', h:'<p>El <b>SSCC</b> va detrás del (00). <mark>No hay dos iguales</mark>, así que dice de qué entrega es cada palé.</p><p class="rec"><i>Recuerda:</i> se compara cifra a cifra, hasta la última.</p>' },
+    { reto:'R4', t:'Antes de firmar', h:'<p>Se comparan la etiqueta y el <b>albarán</b>: la cantidad y la caducidad. <mark>Si algo no coincide, no se firma.</mark></p><p class="rec ca"><i>En el caso</i>El (37) decía 48 cajas y el albarán, 2: no se firmó. El segundo envío traía 2 cajas en fecha: se firmó.</p>' }
+  ]},
   retos: {
     R1: { n:1, nombre:'Una etiqueta para cada cosa', puntos:25, quien:'alb', toalla:'Menos mal que Dualito sabía resolverlo.',
       charla: [
