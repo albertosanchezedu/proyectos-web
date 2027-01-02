@@ -39,7 +39,7 @@ TIPOS.encargo={nuevo:()=>1,
 R.monta=M=>{const {SS,act,pie,guarda,REDUCE,suena}=M;let sel=null,aviso='',clicMudo=0,reloj=0;const AR=new Map();
  const caja=sc=>sc.querySelector('.fHoja .pz'),k=sc=>sc.offsetWidth/(sc.getBoundingClientRect().width||1);
  const limpia=()=>{sel=null;aviso=''};R.limpia=limpia;
- const dice=t=>{aviso=t||'';SS().forEach(sc=>{const a=sc.querySelector('.pzAy');if(!a)return;const A=act();a.textContent=aviso||A&&A.T.ayuda&&!A.T.hecha(A.p,A.s,A.v)&&A.T.ayuda||'';a.classList.toggle('no',!!aviso)});clearTimeout(reloj);if(t)reloj=setTimeout(()=>dice(''),3200)};R.dice=dice;
+ const dice=t=>{aviso=t||'';SS().forEach(sc=>{const a=sc.querySelector('.pzAy');if(!a)return;const A=act();a.textContent=aviso||A&&(A.p.ayuda||A.T.ayuda)&&!A.T.hecha(A.p,A.s,A.v)&&(A.p.ayuda||A.T.ayuda)||'';a.classList.toggle('no',!!aviso)});clearTimeout(reloj);if(t)reloj=setTimeout(()=>dice(''),3200)};R.dice=dice;
  const rects=sc=>{const m={};caja(sc)?.querySelectorAll('[data-pz]').forEach(e=>{m[e.dataset.pz]=e.getBoundingClientRect()});return m};
  const marca=()=>SS().forEach(sc=>caja(sc)?.querySelectorAll('[data-pz]').forEach(e=>{const y=e.dataset.pz==sel;e.classList.toggle('sel',y);e.setAttribute('aria-pressed',y)}));
  /* se vuelve a pintar y cada pieza va de donde estaba a donde le toca. La que se suelta cae, se aplasta y se recoloca; lo de debajo lo nota */

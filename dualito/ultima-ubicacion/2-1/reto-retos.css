@@ -216,3 +216,5 @@
 .pz :is(.pzOp,.pzMi):not(.sel,.esc){background:var(--gl2);box-shadow:var(--cantoP)}.pzBn:not(.rj){background:var(--gl2);box-shadow:var(--cantoP)}
 /* con cuatro o cinco pasos, cada uno ocupa lo que mide su nombre: ninguno se parte en dos líneas */
 .duo .s.s .hoja.r .stp2.fTabs:has(button:nth-child(4)){grid-auto-columns:auto;gap:0!important}.duo .s.s .hoja.r .stp2.fTabs:has(button:nth-child(4)) button{padding-inline:calc(6*var(--u))!important;white-space:nowrap}
+/* papelitos en vez de cajas (orden con papel:1): hoja con cuadrícula suave y la esquina doblada */
+.pz .pzCaja.ta.pap,.pzSol .pzCaja.ta.pap{border-radius:calc(2*var(--v));background:linear-gradient(225deg,#d9c486 0 calc(11*var(--v)),#0000 0),repeating-linear-gradient(0deg,#0000 0 calc(8*var(--v)),#7fa3c733 calc(8*var(--v)) calc(9*var(--v))),linear-gradient(180deg,#fffbe9,#fbefc4);box-shadow:inset 0 0 0 1px #e0cf97,0 calc(4*var(--v)) calc(8*var(--v)) calc(-4*var(--v)) #15131c59}.pz .pzCaja.ta.pap.sel{box-shadow:0 0 0 calc(4*var(--v)) var(--nar)}.pzCaja.ta.pap>span{background:none}
