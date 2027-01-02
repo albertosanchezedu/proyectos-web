@@ -581,11 +581,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fAnP{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.1s ease;filter:sepia(.34) saturate(.86) contrast(1.05) brightness(.92)}.fAnP.on{opacity:1}
 /* la foto va despacio hacia un lado y los personajes, un poco más, hacia el otro: da fondo sin mover nada más. Al irse no vuelve a empezar */
 .fAnF{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.fAnP.ya .fAnF{animation:fAnA 15s cubic-bezier(.3,.1,.5,1) both}.fAnP.ya.otra .fAnF{animation-name:fAnB}
-@keyframes fAnA{from{scale:1.2;translate:3.4% 0}to{scale:1.07;translate:-1.6% 0}}@keyframes fAnB{from{scale:1.06;translate:-1.4% .5%}to{scale:1.22;translate:2.6% -2%}}
+/* no se para nunca (Alberto, 2-1: «una escena dinámica en todo momento»): la foto y los personajes van cada uno en su círculo, a velocidad constante y en sentidos contrarios, y el acercamiento va por su cuenta. Nada de idas y vueltas que frenen en los extremos */
+.fAnF{animation:fAnA 15s linear infinite,fAnZ 11s ease-in-out infinite alternate}.otra .fAnF{animation-direction:reverse,alternate}
+@keyframes fAnA{0.0%{translate:3.00% 0.00%}8.33%{translate:2.60% 1.00%}16.67%{translate:1.50% 1.73%}25.0%{translate:0.00% 2.00%}33.33%{translate:-1.50% 1.73%}41.67%{translate:-2.60% 1.00%}50.0%{translate:-3.00% 0.00%}58.33%{translate:-2.60% -1.00%}66.67%{translate:-1.50% -1.73%}75.0%{translate:-0.00% -2.00%}83.33%{translate:1.50% -1.73%}91.67%{translate:2.60% -1.00%}100.0%{translate:3.00% -0.00%}}@keyframes fAnZ{from{scale:1.09}to{scale:1.24}}
 .fAnG{position:absolute;left:var(--gx);top:19%;height:104%;width:auto;max-width:none;translate:-50% 0}
-.fAnP.ya .fAnG{animation:fAnC 13s cubic-bezier(.2,.6,.3,1) both}.fAnP.ya.otra .fAnG{animation-name:fAnD}
-@keyframes fAnC{from{translate:-62% 1%}to{translate:-48% 0}}@keyframes fAnD{from{translate:-40% 1%}to{translate:-52% 0}}
+.fAnG{animation:fAnC 12s linear infinite}.fAnG~.fAnG{animation-delay:-5s;animation-duration:14s}
+@keyframes fAnC{0.0%{translate:-46.80% 0.50%}8.33%{translate:-47.23% 0.25%}16.67%{translate:-48.40% 0.07%}25.0%{translate:-50.00% 0.00%}33.33%{translate:-51.60% 0.07%}41.67%{translate:-52.77% 0.25%}50.0%{translate:-53.20% 0.50%}58.33%{translate:-52.77% 0.75%}66.67%{translate:-51.60% 0.93%}75.0%{translate:-50.00% 1.00%}83.33%{translate:-48.40% 0.93%}91.67%{translate:-47.23% 0.75%}100.0%{translate:-46.80% 0.50%}}
 .mv .fAnG{top:auto;height:60%;bottom:calc(var(--sb,0px) + 70*var(--u))}
 .fAnV{position:absolute;inset:0;background:radial-gradient(75% 75% at 50% 46%,transparent 45%,#0b0704b8),linear-gradient(#0b070433,transparent 30%)}
 .s.f-antes{--fa:calc(172*var(--u) + var(--sb,0px))}.mv .s.f-antes{--fa:calc(178*var(--u) + var(--sb,0px))}
