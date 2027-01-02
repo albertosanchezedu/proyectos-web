@@ -600,5 +600,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fLug.conCar:not(.ya) .info:not(.car){opacity:0;translate:0 30%}.fLug.conCar.ya .info.car{opacity:0;translate:0 -30%}.fLug.conCar.ya .info:not(.car){transition-delay:.35s}
 @media(prefers-reduced-motion:reduce){.fAnF,.fAnG,.fAnT,.fLug.conCar .info.car{animation:none!important}.fAnT,.fLug.conCar .info.info{transition:none}}
 
-/* la persona que está en la foto de investigar: no se señala con marcos, solo con la luz cuando ya toca hablar con ella */
+/* la figura: cabeza y pies caen siempre en el mismo sitio de su imagen (0,086 y 0,974 del alto), así que el recuadro marcado, de la coronilla al suelo, la coloca */
+.inv .ge img{position:absolute;height:112.6%;top:-9.7%;left:50%;translate:-50% 0;max-width:none;pointer-events:none;-webkit-user-select:none;user-select:none;filter:brightness(.97) contrast(.97)}
+.inv .ge>i{position:absolute;left:52%;bottom:-3%;width:86%;height:8%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#1a1008d9,#1a100880 45%,#1a100826 75%,transparent);mix-blend-mode:multiply;pointer-events:none}
+/* las personas del escenario: sin marcos; solo la luz, cuando toca hablar con ellas */
 .inv .ge{position:absolute;translate:-50% -50%;cursor:pointer;border-radius:calc(30*var(--u))}
